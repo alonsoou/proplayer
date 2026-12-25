@@ -73,21 +73,21 @@ const clubPow=()=>{const K=S.K,f=form();let t=0;for(const p of K.ros)t+=p?ovr(p)
 /* ================= Acciones del día ================= */
 const tired=c=>Math.max(3,Math.round((c-S.gear.silla)*.72));
 const ACT={
- solo:{n:'Jugar clasificatoria',e:13,ph:'solo pro',i:'mando',d:'Sube de rango'},
- mec:{n:'Practicar puntería',e:14,ph:'solo pro',i:'mouse',d:'Mecánica'},
- mac:{n:'Estudiar repeticiones',e:9,ph:'solo pro',i:'libro',d:'Visión de juego'},
- stream:{n:'Hacer directo',e:10,ph:'solo pro',i:'cam',d:'Seguidores y dinero'},
- job:{n:'Turno en la taquería',e:18,ph:'solo',i:'taco',d:'Dinero seguro'},
- scrim:{n:'Práctica con equipo',e:13,ph:'pro',i:'audif',d:'Comunicación y confianza'},
- gym:{n:'Salir a correr',e:8,ph:'solo pro',i:'pesa',d:'Temple y ánimo'},
- rest:{n:'Descansar',e:0,ph:'solo pro',i:'cama',d:'Energía y ánimo'},
- kscrim:{n:'Práctica completa',e:14,ph:'club',i:'mando',d:'Todo el equipo mejora'},
- ktac:{n:'Sesión táctica',e:8,ph:'club',i:'libro',d:'Visión y plan del rival'},
- kcont:{n:'Grabar contenido',e:9,ph:'club',i:'cam',d:'Seguidores y dinero'},
- kbbq:{n:'Noche de tacos',e:-6,ph:'club',i:'taco',d:'Ánimo y química, $1,500'},
- kspon:{n:'Reunirse con marcas',e:6,ph:'club',i:'maletin',d:'Ofertas de patrocinio'},
- kscout:{n:'Salir de ojeo',e:7,ph:'club',i:'lupa',d:'Nuevos fichajes'},
- krest:{n:'Día libre',e:0,ph:'club',i:'cama',d:'Energía para todos'}};
+ solo:{c:'Jugar',n:'Jugar clasificatoria',e:13,ph:'solo pro',i:'mando',d:'Sube de rango'},
+ mec:{c:'Apuntar',n:'Practicar puntería',e:14,ph:'solo pro',i:'mouse',d:'Mecánica'},
+ mac:{c:'Videos',n:'Estudiar repeticiones',e:9,ph:'solo pro',i:'libro',d:'Visión de juego'},
+ stream:{c:'Directo',n:'Hacer directo',e:10,ph:'solo pro',i:'cam',d:'Seguidores y dinero'},
+ job:{c:'Turno',n:'Turno en la taquería',e:18,ph:'solo',i:'taco',d:'Dinero seguro'},
+ scrim:{c:'Equipo',n:'Práctica con equipo',e:13,ph:'pro',i:'audif',d:'Comunicación y confianza'},
+ gym:{c:'Correr',n:'Salir a correr',e:8,ph:'solo pro',i:'pesa',d:'Temple y ánimo'},
+ rest:{c:'Dormir',n:'Descansar',e:0,ph:'solo pro',i:'cama',d:'Energía y ánimo'},
+ kscrim:{c:'Entreno',n:'Práctica completa',e:14,ph:'club',i:'mando',d:'Todo el equipo mejora'},
+ ktac:{c:'Táctica',n:'Sesión táctica',e:8,ph:'club',i:'libro',d:'Visión y plan del rival'},
+ kcont:{c:'Grabar',n:'Grabar contenido',e:9,ph:'club',i:'cam',d:'Seguidores y dinero'},
+ kbbq:{c:'Tacos',n:'Noche de tacos',e:-6,ph:'club',i:'taco',d:'Ánimo y química, $1,500'},
+ kspon:{c:'Marcas',n:'Reunirse con marcas',e:6,ph:'club',i:'maletin',d:'Ofertas de patrocinio'},
+ kscout:{c:'Ojeo',n:'Salir de ojeo',e:7,ph:'club',i:'lupa',d:'Nuevos fichajes'},
+ krest:{c:'Dormir',n:'Día libre',e:0,ph:'club',i:'cama',d:'Energía para todos'}};
 const actList=()=>Object.keys(ACT).filter(k=>ACT[k].ph.split(' ').includes(S.fase));
 const blocked=k=>S.hurt&&/^(solo|mec|scrim|stream)$/.test(k)?'Muñeca lastimada':S.energy<8&&ACT[k].e>0?'Sin energía':'';
 function doAct(k){const out=[],g=1+S.gear.pc*.1,add=(s,v)=>{const d=gain(s,v);out.push(['+'+d.toFixed(1)+' '+STATN[s],1])},a=ACT[k];

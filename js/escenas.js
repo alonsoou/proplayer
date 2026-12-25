@@ -29,7 +29,7 @@ const sofa=(m,x,z,ry,c,w=2)=>{const T=new Model();T.box(w,.32,.8,0,.08,0,c,{r:.1
 const board=(m,x,y,z,ry,w=2)=>{const T=new Model();T.box(w,1.1,.06,0,0,0,WD,{r:.02});T.box(w-.12,.98,.04,0,.06,.025,0xfdfdf8,{r:.01});for(let i=0;i<3;i++)T.ring(.09,.012,-w/2+.4+i*.35,.75-i*.2,.06,0x3a7bd5,{rx:H,s:12});for(let i=0;i<3;i++)for(const a of[.8,-.8])T.box(.17,.022,.012,w/2-.4-i*.3,.35+i*.2,.05,0xe0584f,{rz:a,r:.004});T.box(w*.4,.018,.012,0,.5,.05,0x3a3a4a,{rz:.5,r:.004});bake(m,T,x,y,z,ry)};
 
 const SCN={};let sceneKey='';
-const DEF={cuarto:{c:[-.2,.75,-.1],w:4.5,h:4.1},base:{c:[-.1,.8,.1],w:5.7,h:4.9},casa:{c:[-.3,.8,.2],w:8.6,h:6.7},arena:{c:[.4,1.1,.4],w:6.4,h:5.3}};
+const DEF={cuarto:{c:[-.2,.75,-.1],f:[-.1,.75,-.2],w:4.5,h:4.1,m:1.4},base:{c:[-.1,.8,.1],f:[-1.3,.8,-.5],w:5.7,h:4.9,m:1.55},casa:{c:[-.3,.8,.2],f:[-1.6,.8,-.5],w:8.6,h:6.7,m:1.5},arena:{c:[.4,1.1,.4],f:[-.4,.8,-.4],w:6.4,h:5.3,m:1.25}};
 const BUILD={
  cuarto(m){const g=S?S.gear:{pc:0,mon:0,per:0,silla:0,cam:0,cama:0},x0=-3.4,x1=3.3,z0=-3.3,z1=3.2;outside(m,41,x0,x1,z0,z1);
   room(m,x0,x1,z0,z1,{trim:W0,f1:0xdba673,f2:0xd09a66,wall:0xaed4d6,wall2:0x5f9fa8});
@@ -120,8 +120,9 @@ const mark3=(x,y,z)=>draw(ARROW,x,y+(calm?0:Math.sin(time*3)*.05),z,{ry:time});
 /* ================= Cámara y dibujo ================= */
 let cw,ch,hw,hh,cen,wide=false;
 function camera(){cw=cv.clientWidth;ch=cv.clientHeight;const d=Math.min(devicePixelRatio||1,2),w=Math.round(cw*d),h=Math.round(ch*d);if(cv.width!=w||cv.height!=h){cv.width=w;cv.height=h}
-  wide=innerWidth>=880;const D=DEF[at],dk=$('dock').getBoundingClientRect(),x1=wide?dk.left-8:cw,y0=wide?20:Math.min(138,ch*.17),y1=wide?ch-10:Math.max(dk.top,ch*.3),z=draft&&!S?.5:1;
-  const c=draft&&!S?[1.1,1.02,1.1]:D.c,sc=Math.min(x1/(2*D.w*z),(y1-y0)/(2*D.h*z))*zoom*(wide?1:1.12);hw=cw/2/sc;hh=ch/2/sc;const ox=(cw/2-x1/2)/sc,oy=((y0+y1)/2-ch/2)/sc;
+  const bar=document.body.classList.contains('bar1');wide=innerWidth>=880&&!bar;const D=DEF[at],dk=$('dock').getBoundingClientRect(),x1=wide?dk.left-8:cw,y0=wide?20:Math.min(bar?84:112,ch*.15),y1=wide?ch-10:Math.max(dk.top,ch*.3),z=draft&&!S?.5:1;
+  /* En vertical se recorta un poco el cuarto y se centra donde ocurre la acción */
+  const sw=x1/(2*D.w*z),sh=(y1-y0)/(2*D.h*z),crop=cl(sh/sw,1,D.m),c=draft&&!S?[1.1,1.02,1.1]:D.c.map((v,i)=>v+(D.f[i]-v)*(D.m>1?(crop-1)/(D.m-1):0)),sc=Math.min(sw*crop,sh*1.05)*zoom;hw=cw/2/sc;hh=ch/2/sc;const ox=(cw/2-x1/2)/sc,oy=((y0+y1)/2-ch/2)/sc;
   const b=[c[0]+pan[0],c[1],c[2]+pan[1]];cen=b.map((v,i)=>v+CB.r[i]*ox+CB.u[i]*oy)}
 const proj=(x,y,z)=>{const p=[x-cen[0],y-cen[1],z-cen[2]];return[(dot(p,CB.r)/hw+1)*cw/2,(1-dot(p,CB.u)/hh)*ch/2]};
 const unproj=(sx,sy,y)=>{const a=(sx/cw*2-1)*hw,b=(1-sy/ch*2)*hh,p=cen.map((v,i)=>v+CB.r[i]*a+CB.u[i]*b),t=(y-p[1])/CB.f[1];return p.map((v,i)=>v+CB.f[i]*t)};
