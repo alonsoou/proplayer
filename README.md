@@ -1,1 +1,30 @@
-# proplayer
+# Modo leyenda
+
+**Jugar: https://alonsoou.github.io/proplayer/**
+
+Tycoon cozy de esports en 3D. Empiezas solo en tu recámara, subes de rango, firmas con equipos y fundas tu propio club hasta ganar el Mundial.
+
+## Jugar
+
+Abre `index.html` en un navegador con WebGL2, o publica el repositorio con GitHub Pages (Settings > Pages > Deploy from a branch > `main`, carpeta raíz). No hay que instalar ni compilar nada.
+
+La partida se guarda en el navegador de cada jugador.
+
+## Archivos
+
+| Archivo | Qué contiene |
+|---|---|
+| `js/logica.js` | Reglas, economía, ligas y simulación de partidas. No toca la pantalla |
+| `js/motor.js` | Motor 3D propio con WebGL2, sin librerías |
+| `js/modelos.js` | Personajes, muebles e iconos |
+| `js/escenas.js` | Recámara, sede, gaming house, arena y cámara |
+| `js/interfaz.js` | Paneles, tarjetas, partida y guardado |
+| `pruebas/bot.js` | Bot que juega carreras completas para medir la dificultad |
+
+## Ajustar la dificultad
+
+En `js/logica.js`: `DIF` cambia las partidas, `BLK` los bloques del día y `PACE` lo que se aprende por bloque. Para medir el efecto (0 Tranquila, 1 Normal, 2 Leyenda):
+
+```bash
+node pruebas/bot.js 1
+```
