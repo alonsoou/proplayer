@@ -18,11 +18,11 @@ for(let g=0;g<N;g++){newGame("Bot",2,randLook());S.dif=+(process.argv[2]??1);con
    if(S.cash>150000&&K.staff.coach<K.t)K.staff.coach++}
   // bloque
   let a;const m=S.me;
-  if(S.K)a=S.energy<30?'krest':S.mood<40?'kbbq':S.K.sp.length<spSlots()&&!S.K.spo.length?'kspon':S.K.ros.includes(null)?'kscout':pick(['kscrim','kscrim','ktac','kcont']);
-  else{a=S.energy<(goodp?28:15)?'rest':S.fase=='solo'&&S.cash<350?'job':S.C&&S.C.trust<(goodp?55:35)&&!S.hurt?'scrim':pick(goodp?['mec','mac','solo','solo','gym','stream',S.C?'scrim':'mec']:['mec','mac','solo','solo','stream','gym','job'].filter(k=>k!='job'||S.fase=='solo'));if(blocked(a))a='rest'}
+  if(S.K)a=S.energy<30?'krest':S.K.sp.length<spSlots()&&!S.K.spo.length?'kspon':S.K.ros.includes(null)?'kscout':pick(['kscrim','kscrim','ktac','kcont']);
+  else{a=S.energy<(goodp?28:15)?'rest':S.fase=='solo'&&S.cash<350?'stream':pick(goodp?['mec','mac','solo','solo','stream',S.C?'scrim':'mec']:['mec','mac','solo','solo','stream']);if(blocked(a))a='rest'}
   doAct(a);if(a=='solo'){const M=soloMatch();autoMatch(M);finishMatch(M)}
   for(let r=0;r<9;r++)if(S.lp>=RANKS[r][1])mark(RANKS[r][0]);
-  if(S.fase=='solo'&&!S.hurt)for(const t of[1,0])if(canTry(t)&&myPow()>TIERS[t].str-6){S.tried=S.week;const M=autoMatch(tryMatch(t));ms.tr=(ms.tr||0)+1;if(M.ra>=6.8){sign(mkOffer(t));mark('T'+t);break}}
+  if(S.fase=='solo')for(const t of[1,0])if(canTry(t)&&myPow()>TIERS[t].str-6){S.tried=S.week;const M=autoMatch(tryMatch(t));ms.tr=(ms.tr||0)+1;if(M.ra>=6.8){sign(mkOffer(t));mark('T'+t);break}}
   const e=rollEvent();if(e)evDo(e,0);
   if(advance()=='finde'){let f,c=0;while(S.L&&starter()&&(f=fixture())&&c++<4){const M=autoMatch(teamMatch(S.prep?(f.op.st+1)%3:RI(0,2)));finishMatch(M);if(S.C)rat.push(M.ra);if(M.mode!='cup'){S.L.played=1;S.L.done=S.L.sw;break}}
    queue(weekEnd().q)}

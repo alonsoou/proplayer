@@ -94,14 +94,14 @@ function actor(id,l,c,t){let a=actors[id];const same=a&&a.k==t.k;if(!a)a=actors[
 const fl=()=>at=='arena'?.29:.06;let DT=.016;
 const seat=(p,pose,ry=H)=>({k:'s'+pose,x:p.x,z:p.z,ry,p:pose});
 /* Lugar y pose según la acción en curso */
-function placeMe(){const k=act;if(at=='cuarto'){if(k=='rest'||k=='noche')return{k,x:2.25,z:-1.95,ry:0,p:'sleep',y:.47};if(k=='gym')return{k,x:1.1,z:1.2,ry:.8,p:'lift'};if(k=='job')return{k,x:-3,z:1.05,ry:-H,p:'stand',hide:1};if(k)return seat(SEAT,'type');return seat(SEAT,S&&S.mood<28?'sad':'type')}
-  if(k=='rest'||k=='noche')return{k,x:2.6,z:-2.85,ry:0,p:'sit'};if(k=='gym')return{k,x:1.6,z:2.4,ry:.8,p:'lift'};return seat(BS[S.me.role],'type')}
+function placeMe(){const k=act;if(at=='cuarto'){if(k=='rest'||k=='noche')return{k,x:2.25,z:-1.95,ry:0,p:'sleep',y:.47};if(k)return seat(SEAT,'type');return seat(SEAT,S&&S.energy<15?'sad':'type')}
+  if(k=='rest'||k=='noche')return{k,x:2.6,z:-2.85,ry:0,p:'sit'};return seat(BS[S.me.role],'type')}
 function placeTeam(p,i){const k=act,out=n=>({k,x:5.7,z:2.7,ry:H,p:'stand',hide:1});
   if(k=='ktac')return{k,x:-2.2+i*.62,z:-3.95+(i%2)*.0+(S.K.house.tac?1.75:.6),ry:Math.PI,p:i==2?'talk':'stand'};
   if(k=='kcont')return{k,x:.75+i*.4,z:4.5+(i%2)*.5,ry:.7,p:i%2?'cheer':'talk'};
-  if(k=='kbbq'){const a=i*1.257+.3;return{k,x:3.8+Math.cos(a)*1.3,z:-2.55+Math.sin(a)*1.3,ry:Math.atan2(-Math.cos(a),-Math.sin(a)),p:i%2?'sit':'watch',y:-.08}}
+  if(k=='krest'){const a=i*1.257+.3;return{k,x:3.8+Math.cos(a)*1.3,z:-2.55+Math.sin(a)*1.3,ry:Math.atan2(-Math.cos(a),-Math.sin(a)),p:i%2?'sit':'watch',y:-.08}}
   if((k=='kspon'||k=='kscout')&&p.me)return out();
-  if(k=='krest'||k=='noche'){if(i<4)return{k,x:-5.6+i*1.62,z:4.55,ry:0,p:'sleep',y:.47};return{k,x:1.1,z:-.7,ry:0,p:'sit',y:-.06}}
+  if(k=='noche'){if(i<4)return{k,x:-5.6+i*1.62,z:4.55,ry:0,p:'sleep',y:.47};return{k,x:1.1,z:-.7,ry:0,p:'sit',y:-.06}}
   return seat(KS[p.role],'type')}
 function drawActors(){
   if(draft&&!S){person(draft.look,SHIRT[draft.look.sh],1.1,.09,1.1,.75+Math.sin(time*.5)*.25,'stand',time,1.35);draw(CAT,2.2,.1,1.9,{ry:.4});return}
