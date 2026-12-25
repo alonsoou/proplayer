@@ -6,7 +6,7 @@ Tycoon cozy de esports en 3D. Empiezas solo en tu recámara, subes de rango, fir
 
 ## Jugar
 
-Abre `index.html` en un navegador con WebGL2, o publica el repositorio con GitHub Pages (Settings > Pages > Deploy from a branch > `main`, carpeta raíz). No hay que instalar ni compilar nada.
+Abre `index.html` en un navegador con WebGL2. Cada cambio en `main` se publica solo en GitHub Pages. No hay que instalar ni compilar nada.
 
 La partida se guarda en el navegador de cada jugador.
 
