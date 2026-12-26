@@ -1,5 +1,11 @@
 {
-  "admobAppId": "ca-app-pub-3940256099942544~3347511713",
-  "admobPremio": "ca-app-pub-3940256099942544/5224354917",
+  "android": {
+    "admobAppId": "ca-app-pub-3940256099942544~3347511713",
+    "admobPremio": "ca-app-pub-3940256099942544/5224354917"
+  },
+  "ios": {
+    "admobAppId": "ca-app-pub-3940256099942544~1458002511",
+    "admobPremio": "ca-app-pub-3940256099942544/1712485313"
+  },
   "politica": "https://alonsoou.github.io/proplayer/privacidad.html"
 }

@@ -1,0 +1,15 @@
+/* Solo para la compilación automática: juega sola en el simulador. Nunca se incluye en la app que se publica.
+   Primera apertura: crea la partida y pide un anuncio de prueba. Segunda: comprueba que se restaura la partida
+   aunque falte el almacenamiento web, y deja salir el permiso de rastreo real. */
+{const reg=Capacitor.registerPlugin,segunda=localStorage.getItem('ci')=='2',log=(...a)=>console.log('PRUEBA',JSON.stringify(a)),w=ms=>new Promise(r=>setTimeout(r,ms));
+if(segunda)localStorage.removeItem('modo-leyenda-v1');
+Capacitor.registerPlugin=(n,...x)=>{const p=reg(n,...x);return n!='AdMob'||segunda?p:new Proxy(p,{get:(t,k)=>k=='trackingAuthorizationStatus'?async()=>({status:'denied'}):t[k]})};
+addEventListener('error',e=>log('error',e.message));addEventListener('unhandledrejection',e=>log('rechazo',String(e.reason&&e.reason.message||e.reason)));
+addEventListener('load',async()=>{await w(4000);const $1=s=>document.querySelector(s);
+ if(segunda){log('restaurada',S&&S.nick,S&&S.energy);return}
+ log('arranque',Capacitor.getPlatform(),innerWidth,innerHeight,getComputedStyle(document.getElementById('hud')).top);
+ const i=$1('#nick');i.value='Krill';i.oninput();[...document.querySelectorAll('.btn')].find(b=>b.textContent=='Empezar mi carrera').click();await w(1500);$1('#card .btn').click();await w(6000);
+ S.energy=20;__g.refresh();localStorage.setItem('ci','2');log('jugando',S.nick);
+ for(let k=0;k<60&&!Anuncios.listo();k++)await w(1000);log('anuncio listo',Anuncios.listo());
+ if(Anuncios.listo()){$1('#vit').click();await w(1500);$1('#card .btn').click();log('anuncio pedido')}
+ S.nick='Restaurado';__g.refresh();Respaldo.guardar(JSON.stringify(S))})}

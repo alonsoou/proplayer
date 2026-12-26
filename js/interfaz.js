@@ -19,7 +19,7 @@ const say=(t,x,ops)=>card([el('h2','',t),el('p','',x)],ops);
 /* ================= Guardado: navegador y nube ================= */
 const KEY='modo-leyenda-v1';let cloud=null,cloudBusy=false,cloudT=0;
 const pack=()=>{S.t=Date.now();return JSON.stringify(S)};
-function save(force){if(!S)return;const j=pack();try{localStorage.setItem(KEY,j)}catch{}if(cloud&&!cloudBusy&&(force||Date.now()-cloudT>25e3)){cloudBusy=true;cloudT=Date.now();cloud.set({t:S.t,j}).catch(()=>{}).finally(()=>cloudBusy=false)}}
+function save(force){if(!S)return;const j=pack();try{localStorage.setItem(KEY,j)}catch{}globalThis.Respaldo?.guardar(j);if(cloud&&!cloudBusy&&(force||Date.now()-cloudT>25e3)){cloudBusy=true;cloudT=Date.now();cloud.set({t:S.t,j}).catch(()=>{}).finally(()=>cloudBusy=false)}}
 function relink(o){if(!o||o.v!=1||!o.me)return null;if(o.K)o.K.ros=o.K.ros.map(p=>p&&p.me?o.me:p);o.q=o.q||[];return o}
 const read=j=>{try{return relink(typeof j=='string'?JSON.parse(j):j)}catch{return null}};
 async function link(){try{const[db,u]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);if(!db||!u)return;const id=await u.id();if(!id)return;const d=db.doc('data/users/'+id+'/partida'),s=await d.get();if(s.metadata&&s.metadata.fromCache&&!s.exists)return;cloud=d;
@@ -92,7 +92,7 @@ function squad(){const K=S.K,n=[el('p','','Fuerza del equipo '+Math.round(clubPo
    const b=btn(p.me?'Retirarme':'Liberar',async()=>{const k=await say(p.me?'¿Dejar la titularidad?':'¿Liberar a '+p.nick+'?',p.me?'Diriges desde fuera. Puedes volver cuando quieras.':'Pagas '+money(p.sal*2)+' de liquidación.',['Sí, adelante','Cancelar']);if(k==0){releaseP(r);save();refresh()}},'s alt');
    n.push(row(face(p.look,K.c),p.nick+(p.me?' (tú)':''),[ROLES[r]+', '+p.age+' años'+(p.me?'':', '+money(p.sal)+' por semana'),'Mec '+Math.round(p.mec)+', vis '+Math.round(p.mac)+', com '+Math.round(p.com)+', tem '+Math.round(p.tem)+(p.me?'':'. Contrato: '+p.ct+' semanas')],el('span','num',''+Math.round(ovr(p))),b))});
   return[...n,el('h3','','Trayectoria'),el('p','',S.troph.length?'Trofeos: '+S.troph.map(x=>x.n).join(', ')+'.':'La vitrina está vacía.'),weekly(),difBox(),btn('Empezar de nuevo',reset,'alt'),legal()]}
-async function reset(){if(busy)return;const k=await say('¿Empezar de nuevo?','Se borra la partida de '+S.nick+' para siempre.',['Conservar mi partida','Borrar y empezar']);if(k!=1)return;S=null;try{localStorage.removeItem(KEY)}catch{}if(cloud)cloud.delete().catch(()=>{});actors={};start0()}
+async function reset(){if(busy)return;const k=await say('¿Empezar de nuevo?','Se borra la partida de '+S.nick+' para siempre.',['Conservar mi partida','Borrar y empezar']);if(k!=1)return;S=null;try{localStorage.removeItem(KEY)}catch{}globalThis.Respaldo?.guardar('');if(cloud)cloud.delete().catch(()=>{});actors={};start0()}
 
 /* ================= Negociaciones ================= */
 async function nego(p){if(busy)return;const f=x=>money(p.fee*x)+' y '+money(p.sal*x)+' por semana',fc=face(p.look,SHIRT[p.look.sh]);fc.style.width='96px';
@@ -186,7 +186,7 @@ cv.addEventListener('wheel',e=>{e.preventDefault();setZoom(zoom*Math.exp(-e.delt
 function boot(d){let raw=null;try{raw=localStorage.getItem(KEY)}catch{}const a=d&&d.v==1?read(d):null,b=raw?read(raw):null,o=a&&b?(a.t>=b.t?a:b):a||b;$('coin').replaceChildren(icon('coin'));
   if(o)load(o);else start0();camera();
   let last=performance.now(),sv=0;const loop=t=>{const dt=Math.min(.1,(t-last)/1000);last=t;step3(dt);if(playing&&!paused)playing(dt);render();raf=requestAnimationFrame(loop)};let raf=requestAnimationFrame(loop);link();
-  window.__g={get S(){return S},set S(v){S=v},stop:()=>cancelAnimationFrame(raf),frame:dt=>{step3(dt);if(playing&&!paused)playing(dt);render()},refresh,load,setTab:t=>{tab=t;refresh()},act:k=>act=k,playMatch,weekend,get busy(){return busy},pal:P}}
+  window.__g={get S(){return S},set S(v){S=v},stop:()=>cancelAnimationFrame(raf),frame:dt=>{step3(dt);if(playing&&!paused)playing(dt);render()},refresh,load,restaurar:j=>{const o=read(j);if(o&&!S)load(o)},setTab:t=>{tab=t;refresh()},act:k=>act=k,playMatch,weekend,get busy(){return busy},pal:P}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save(1)});
 window.claude?.hot?.snapshot(()=>{if(!S)return{};S.t=Date.now();return JSON.parse(JSON.stringify(S))});
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);

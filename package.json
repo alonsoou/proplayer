@@ -5,14 +5,16 @@
   "description": "Tycoon cozy de esports en 3D, para web y Android",
   "scripts": {
     "web": "node herramientas/preparar-web.mjs",
-    "sync": "npm run web && cap sync android",
+    "sync": "npm run web && cap sync",
     "bot": "node pruebas/bot.js 1"
   },
   "dependencies": {
     "@capacitor-community/admob": "^8.5.1",
     "@capacitor/android": "^8.7.2",
     "@capacitor/app": "^8.1.3",
-    "@capacitor/core": "^8.7.2"
+    "@capacitor/core": "^8.7.2",
+    "@capacitor/ios": "^8.7.2",
+    "@capacitor/preferences": "^8.0.2"
   },
   "devDependencies": {
     "@capacitor/cli": "^8.7.2",

@@ -1,0 +1,59 @@
+name: iPhone
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['ios/**', 'app/**', 'js/**', 'index.html', 'estilo.css', 'package*.json', 'herramientas/**', '.github/workflows/ios.yml']
+permissions:
+  contents: read
+concurrency:
+  group: ios
+  cancel-in-progress: true
+jobs:
+  dispositivo:
+    name: Compila para iPhone real, sin firmar
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && npm run sync
+      - run: |
+          set -o pipefail
+          xcodebuild -version
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath dd CODE_SIGNING_ALLOWED=NO build | tail -40
+          test -f dd/Build/Products/Release-iphoneos/App.app/PrivacyInfo.xcprivacy
+          ! grep -q prueba dd/Build/Products/Release-iphoneos/App.app/public/index.html
+  simulador:
+    name: Juega en el simulador
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && npm run web
+      - run: |
+          cp herramientas/prueba-ios.js www/js/prueba.js
+          sed -i '' 's#<script src="js/config.js">#<script src="js/prueba.js"></script><script src="js/config.js">#' www/index.html
+          npx cap sync ios
+      - run: |
+          set -o pipefail
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath dd CODE_SIGNING_ALLOWED=NO build | tail -40
+      - run: |
+          mkdir -p capturas
+          ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print([x['udid'] for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone') and 'Pro' in x['name'] and 'Max' not in x['name']][-1])")
+          xcrun simctl boot $ID; xcrun simctl bootstatus $ID -b | tail -1
+          xcrun simctl install $ID dd/Build/Products/Debug-iphonesimulator/App.app
+          A=io.github.alonsoou.modoleyenda
+          abrir(){ (xcrun simctl launch --console-pty --terminate-running-process $ID $A > capturas/registro-$1.txt 2>&1 &) ; }
+          foto(){ xcrun simctl io $ID screenshot capturas/$1.png >/dev/null 2>&1; }
+          abrir 1; sleep 3; foto 1-inicio; sleep 9; foto 2-juego
+          for i in $(seq 1 90); do grep -q "anuncio" capturas/registro-1.txt && break; sleep 1; done; sleep 8; foto 3-anuncio
+          xcrun simctl terminate $ID $A; sleep 2; abrir 2; sleep 14; foto 4-restaurada; sleep 10; foto 5-permiso
+          sips -Z 1100 capturas/*.png >/dev/null; grep -h PRUEBA capturas/*.txt || true
+          grep -q 'jugando' capturas/registro-1.txt; grep -q 'restaurada.*Restaurado' capturas/registro-2.txt; ! grep -hE 'PRUEBA.*(error|rechazo)' capturas/*.txt
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: capturas-iphone, path: capturas }
