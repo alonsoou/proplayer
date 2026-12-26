@@ -1,9 +1,10 @@
 /* Solo para la compilación automática: juega sola en el simulador. Nunca se incluye en la app que se publica.
    Primera apertura: crea la partida y pide un anuncio de prueba. Segunda: comprueba que se restaura la partida
-   aunque falte el almacenamiento web, y deja salir el permiso de rastreo real. */
+   aunque falte el almacenamiento web, y deja salir el permiso de rastreo real.
+   Nadie puede tocar la pantalla, así que se salta el aviso de consentimiento de Google. */
 {const reg=Capacitor.registerPlugin,segunda=localStorage.getItem('ci')=='2',log=(...a)=>console.log('PRUEBA',JSON.stringify(a)),w=ms=>new Promise(r=>setTimeout(r,ms));
 if(segunda)localStorage.removeItem('modo-leyenda-v1');
-Capacitor.registerPlugin=(n,...x)=>{const p=reg(n,...x);return n!='AdMob'||segunda?p:new Proxy(p,{get:(t,k)=>k=='trackingAuthorizationStatus'?async()=>({status:'denied'}):t[k]})};
+Capacitor.registerPlugin=(n,...x)=>{const p=reg(n,...x);return n!='AdMob'?p:new Proxy(p,{get:(t,k)=>k=='requestConsentInfo'?async()=>({canRequestAds:true,status:'NOT_REQUIRED'}):k=='trackingAuthorizationStatus'&&!segunda?async()=>({status:'denied'}):t[k]})};
 addEventListener('error',e=>log('error',e.message));addEventListener('unhandledrejection',e=>log('rechazo',String(e.reason&&e.reason.message||e.reason)));
 addEventListener('load',async()=>{await w(4000);const $1=s=>document.querySelector(s);
  if(segunda){log('restaurada',S&&S.nick,S&&S.energy);return}

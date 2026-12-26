@@ -10,25 +10,10 @@ concurrency:
   group: ios
   cancel-in-progress: true
 jobs:
-  dispositivo:
-    name: Compila para iPhone real, sin firmar
-    runs-on: macos-26
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm }
-      - run: npm ci && npm run sync
-      - run: |
-          set -o pipefail
-          xcodebuild -version
-          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath dd CODE_SIGNING_ALLOWED=NO build | tail -40
-          test -f dd/Build/Products/Release-iphoneos/App.app/PrivacyInfo.xcprivacy
-          ! grep -q prueba dd/Build/Products/Release-iphoneos/App.app/public/index.html
   simulador:
-    name: Juega en el simulador
+    name: Juega en el simulador y compila para iPhone real
     runs-on: macos-26
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -49,11 +34,22 @@ jobs:
           A=io.github.alonsoou.modoleyenda
           abrir(){ (xcrun simctl launch --console-pty --terminate-running-process $ID $A > capturas/registro-$1.txt 2>&1 &) ; }
           foto(){ xcrun simctl io $ID screenshot capturas/$1.png >/dev/null 2>&1; }
-          abrir 1; sleep 3; foto 1-inicio; sleep 9; foto 2-juego
-          for i in $(seq 1 90); do grep -q "anuncio" capturas/registro-1.txt && break; sleep 1; done; sleep 8; foto 3-anuncio
+          abrir 0; sleep 45; xcrun simctl terminate $ID $A; xcrun simctl uninstall $ID $A; xcrun simctl install $ID dd/Build/Products/Debug-iphonesimulator/App.app; sleep 3
+          abrir 1; foto 1a-inicio; sleep 1; foto 1b-inicio; sleep 1; foto 1c-inicio; sleep 12; foto 2-juego
+          for i in $(seq 1 90); do grep -q "anuncio pedido\|listo\",false" capturas/registro-1.txt && break; sleep 1; done; sleep 12; foto 3-anuncio
           xcrun simctl terminate $ID $A; sleep 2; abrir 2; sleep 14; foto 4-restaurada; sleep 10; foto 5-permiso
           sips -Z 1100 capturas/*.png >/dev/null; grep -h PRUEBA capturas/*.txt || true
           grep -q 'jugando' capturas/registro-1.txt; grep -q 'restaurada.*Restaurado' capturas/registro-2.txt; ! grep -hE 'PRUEBA.*(error|rechazo)' capturas/*.txt
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: capturas-iphone, path: capturas }
+      - if: always()
+        name: Compila para iPhone real, sin firmar
+        run: |
+          set -o pipefail
+          npm run sync
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath dd CODE_SIGNING_ALLOWED=NO build | tail -15
+          APP=dd/Build/Products/Release-iphoneos/App.app
+          test -f $APP/PrivacyInfo.xcprivacy && test -f $APP/public/index.html
+          if grep -q prueba.js $APP/public/index.html; then echo 'La prueba se coló en la app'; exit 1; fi
+          du -sh $APP
