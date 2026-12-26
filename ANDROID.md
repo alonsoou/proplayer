@@ -19,7 +19,7 @@ Las cantidades están en `js/logica.js` (`AD_E`, `adPts`, `adCash`). El puente c
 `app/config.json` trae los identificadores **de prueba** de Google, que no pagan. Con tu cuenta de AdMob:
 
 1. Crea la app (Android) y un bloque de anuncios **con premio** (Rewarded).
-2. Sustituye `admobAppId` (lleva `~`) y `admobPremio` (lleva `/`).
+2. En la sección `android`, sustituye `admobAppId` (lleva `~`) y `admobPremio` (lleva `/`).
 3. En «Privacidad y mensajes», publica el mensaje de consentimiento europeo.
 4. Ejecuta `npm run sync`.
 
