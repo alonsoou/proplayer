@@ -15,9 +15,10 @@ La partida se guarda en el navegador de cada jugador.
 | Archivo | Qué contiene |
 |---|---|
 | `js/logica.js` | Reglas, economía, ligas y simulación de partidas. No toca la pantalla |
+| `js/escudos.js` | Escudos originales de los equipos, en vectores |
 | `js/motor.js` | Motor 3D propio con WebGL2, sin librerías |
 | `js/modelos.js` | Personajes, muebles e iconos |
-| `js/escenas.js` | Recámara, sede, gaming house, arena y cámara |
+| `js/escenas.js` | Recámara, cuarto de directos, sede, gaming house, arena y cámaras |
 | `js/interfaz.js` | Paneles, tarjetas, partida y guardado |
 | `pruebas/bot.js` | Bot que juega carreras completas para medir la dificultad |
 

@@ -68,7 +68,8 @@ class Model{
 const mk=f=>{const m=new Model();f(m);return m.done()};
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],norm=a=>{const l=Math.hypot(...a);return a.map(v=>v/l)},cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 const basis=f=>{f=norm(f);const r=norm(cross([0,1,0],f));return{f,r,u:cross(f,r)}};
-const ortho=({f,r,u},c,w,h,d)=>new Float32Array([r[0]/w,u[0]/h,-f[0]/d,0,r[1]/w,u[1]/h,-f[1]/d,0,r[2]/w,u[2]/h,-f[2]/d,0,-dot(r,c)/w,-dot(u,c)/h,dot(f,c)/d,1]);
+/* k es 1/distancia de la cámara: con 0 la vista es isométrica y con más hay perspectiva */
+const ortho=({f,r,u},c,w,h,d,k=0)=>new Float32Array([r[0]/w,u[0]/h,-f[0]/d,-k*f[0],r[1]/w,u[1]/h,-f[1]/d,-k*f[1],r[2]/w,u[2]/h,-f[2]/d,-k*f[2],-dot(r,c)/w,-dot(u,c)/h,dot(f,c)/d,1+k*dot(f,c)]);
 const CB=basis([1,.88,1]),LB=basis([-.25,1.25,.85]),PB=basis([.28,.16,1]);
 /* Matrices 4x4 por columnas: T·Ry·Rx·Rz·S */
 const mat=(x,y,z,ry=0,rx=0,rz=0,sx=1,sy=sx,sz=sx)=>{const a=Math.sin(ry),b=Math.cos(ry),c=Math.sin(rx),d=Math.cos(rx),e=Math.sin(rz),f=Math.cos(rz);

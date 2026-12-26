@@ -32,6 +32,7 @@ function parts(l,color){const key=[l.skin,l.hair,l.hc,l.gl,l.beard,l.hs,color].j
   const arm=mk(m=>{m.ball(.07,.15,.075,0,-.12,0,color,{s:10});m.ring(.042,.018,0,-.235,0,dc,{s:10});m.ball(.05,.05,.05,0,-.285,0,sk,{s:9})});
   const leg=mk(m=>{m.ball(.085,.17,.09,0,-.12,0,0x4c5674,{s:10});m.box(.12,.085,.2,0,-.335,.03,W,{r:.04,k:3});m.box(.125,.03,.21,0,-.345,.03,color,{r:.012})});
   return PC_[key]={head,torso,arm,leg}}
+let gesto='juega',MANO=[0,0,0];const SONRISA=mk(m=>{for(let i=0;i<9;i++){const a=(i-4)/4;m.ball(.0125,.0105,.01,a*.05,-.008+a*a*.022,.002-a*a*.006,0x8c3f42,{s:8})}});const BOCA=mk(m=>{m.ball(.042,.03,.014,0,0,0,0x7c2f38,{s:12});m.ball(.024,.013,.008,0,-.01,.012,0xf07f86,{s:8})});
 /* pose: sit, type, walk, cheer, sad, sleep, lift, talk, sip */
 function person(l,color,x,y,z,ry,pose,t,s=1){const p=parts(l,color),c=calm?0:1;let hy=.34,al=0,ar=0,zl=.12,zr=-.12,ll=0,lr=0,hrx=-.13,hry=0,hrz=0,trx=0,bob=0,rx=0;const S=Math.sin;
   if(pose=='walk'){const a=S(t*9)*.7*c;ll=a;lr=-a;al=-a*.8;ar=a*.8;bob=Math.abs(S(t*9))*.05*c}
@@ -45,10 +46,17 @@ function person(l,color,x,y,z,ry,pose,t,s=1){const p=parts(l,color),c=calm?0:1;l
   if(pose=='cheer'){const j=Math.abs(S(t*6))*c;bob=j*.2;al=-2.9+S(t*12)*.2*c;ar=-2.9-S(t*12)*.2*c;zl=.3;zr=-.3;hrx=-.15}
   if(pose=='lift'){const j=S(t*4)*.5+.5;al=ar=-1.2-j*1.7;hrx=-.1;bob=-.02*j}
   if(pose=='sip'){ar=-1.9;zr=.45;al=-.2;hry=S(t*.6)*.2*c}
+  /* Directo: mano derecha en el mouse, izquierda en el teclado; g es el gesto con el chat */
+  let ls=1,boca=.25;const G=pose=='stream'?gesto:null;
+  if(G){hy=.5;ll=lr=-1.45;trx=.1;ls=1.32;const q=S(t*2.1)+S(t*3.7+1)*.6,v=S(t*2.9+2)+S(t*5.3)*.4;ar=-1.2+v*.07*c;zr=-.16+q*.13*c;al=-1.2+(S(t*19)*.5+S(t*7.3)*.5)*.09*c;zl=-.2+S(t*5.1)*.05*c;hrx=-.02+S(t*1.7)*.03*c;hry=q*.05*c;bob=S(t*2.6)*.006*c;
+    if(G=='lee'){hry=.42+S(t*2)*.05*c;hrx=.04;boca=.4+Math.abs(S(t*9))*.9;zr=-.16;ar=-1.2}
+    if(G=='habla'){hrx=-.08+S(t*4)*.04*c;hrz=S(t*2.3)*.09*c;al=-1.7+S(t*5)*.25*c;zl=.35;boca=.4+Math.abs(S(t*10))}
+    if(G=='saluda'){hrx=-.12;hrz=.1+S(t*3)*.05*c;al=-2.75;zl=.35+S(t*11)*.3*c;boca=1.3}
+    if(G=='celebra'){const j=Math.abs(S(t*6))*c;bob=j*.07;al=-2.8+S(t*12)*.15*c;ar=-2.8-S(t*12)*.15*c;zl=.35;zr=-.35;hrx=-.15;boca=1.6}}
   if(pose=='sleep'){rx=-1.5708;hy=0;hrx=-.05;al=ar=-.25;bob=0}
   const M=mat(x,y+(rx?0:hy*s+bob),z,ry,rx,0,s),T=mul(M,mat(0,0,0,0,trx));
-  drawM(p.torso,T);drawM(p.head,mul(T,mat(0,.37+(pose=='sleep'?S(t*1.5)*.004:0),0,hry,hrx,hrz)));
-  drawM(p.arm,mul(T,mat(.19,.29,0,0,al,zl)));drawM(p.arm,mul(T,mat(-.19,.29,0,0,ar,zr)));
+  drawM(p.torso,T);const Hm=mul(T,mat(0,.37+(pose=='sleep'?S(t*1.5)*.004:0),0,hry,hrx,hrz));drawM(p.head,Hm);if(G)drawM(boca>.3?BOCA:SONRISA,mul(Hm,mat(0,.142,.231,0,0,0,1,boca>.3?calm?.6:boca:1,1)));
+  drawM(p.arm,mul(T,mat(.19,.29,0,0,al,zl,1,ls,1)));const Ar=mul(T,mat(-.19,.29,0,0,ar,zr,1,ls,1));drawM(p.arm,Ar);MANO=[0,1,2].map(i=>Ar[12+i]-.285*Ar[4+i]);
   drawM(p.leg,mul(M,mat(.09,-.0,0,0,ll)));drawM(p.leg,mul(M,mat(-.09,-.0,0,0,lr)))}
 
 /* ================= Objetos ================= */
@@ -103,3 +111,8 @@ const IC={
  coach:m=>{m.cyl(.15,.12,.02,.24,.06,0xf2a03d,{rx:Math.PI/2,s:18});m.box(.26,.1,.12,.2,.28,0,0xf2a03d,{r:.03});m.ball(.05,.05,.03,.0,.24,.07,DK,{s:8});m.ring(.06,.014,-.16,.32,0,0xe0584f,{rx:Math.PI/2,s:10})},
  ana:m=>{for(let i=0;i<4;i++)m.box(.12,.12+i*.12,.12,-.24+i*.16,0,0,[0x5fd0c5,0x4a86d8,0xffd257,0xe0584f][i],{r:.03})}};
 IC.dor=IC.cama;IC.gym=IC.pesa;IC.est=IC.cam;
+/* Escudo en una pared: un cuadro de color por píxel del vector, juntando los iguales de cada fila */
+const escudo3=(m,n,c,k,x,y,z,ry,size,glow=.25)=>{const px=ESC.pix(n,c,k),N=ESC.N;if(!px)return;const T=new Model(),u=size/N;
+  for(let j=0;j<N;j++)for(let i=0;i<N;){const o=(j*N+i)*4;if(px[o+3]<128){i++;continue}const q=t=>(px[t]>>4)*256+(px[t+1]>>4)*16+(px[t+2]>>4),h=q(o);let e=i+1;while(e<N&&px[(j*N+e)*4+3]>=128&&q((j*N+e)*4)==h)e++;
+    const a=(i-N/2)*u,b=(e-N/2)*u,t=(N/2-j)*u,f=t-u;T.put([[a,f,0],[b,f,0],[b,t,0],[a,t,0]],[[0,0,1],[0,0,1],[0,0,1],[0,0,1]],[0,1,2,0,2,3],px[o]<<16|px[o+1]<<8|px[o+2],{glow});i=e}
+  bake(m,T,x,y,z,ry)};

@@ -156,7 +156,7 @@ function stepMatch(M){if(M.over||M.dec)return null;M.t++;const t=M.t;
   if(t>=16&&open&&Math.random()<(t>28?.65:.4)){kill(2);M.over=1;M.win=a;e={k:'fin',s,x:a?.9:.1,y:a?.1:.9,m:nm+' destruye el núcleo'}}
   else if([8,14,20,26,32].includes(t)){M.ob[s]++;M.g+=q*(t>=20?1.5:.8);const n=RI(0,2);kill(n);e={k:'obj',s,x:t>=20?.33:.67,y:t>=20?.33:.67,m:nm+(t>=20?' derrota al Titán':' derrota al Guardián')}}
   else if(t>=12&&Math.random()<.5){const n=RI(2,4);kill(n);let m=nm+' gana la pelea ('+n+' bajas)',tr=Math.random()<.75&&tower();if(tr)m+=' y tira torre';const P=LP3[RI(0,2)][RI(0,2)];e={k:'pelea',s,x:P[0],y:P[1],m}}
-  else if(Math.random()<.62){kill(1);const l=RI(0,2),P=LP3[l][RI(0,2)];e={k:'baja',s,l,x:P[0],y:P[1],m:nm+pick([' caza a un rival',' gana el duelo',' castiga un error',' embosca con éxito'])}}
+  else if(Math.random()<.62){kill(1);const l=RI(0,2),P=LP3[l][RI(0,2)];e={k:'baja',s,l,x:P[0],y:P[1],m:nm+pick([' consigue una baja',' gana el duelo',' castiga un error',' embosca con éxito'])}}
   else{const tr=t>7&&Math.random()<.6&&tower();M.g+=q*.3;const l=tr?tr[0]:RI(0,2),P=LP3[l][a?2:0];e={k:tr?'torre':'farm',s,x:P[0],y:P[1],m:tr?nm+' derriba una torre':nm+pick([' domina la línea',' gana visión',' roba campamentos'])}}
   M.g=cl(M.g,-12,12);if(t>=44&&!M.over){M.over=1;M.win=a}
   if(M.over)M.ra=cl(M.ra+(M.win?.6:-.45)+(M.club?0:(M.mep-M.opp)*.035)+R(-.35,.35),1,10);M.evs.push(e);return e}
