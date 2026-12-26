@@ -1,0 +1,20 @@
+// Copia el juego a www/ y le añade lo que solo necesita la app: tipografías locales, Capacitor y anuncios.
+import{cpSync,rmSync,mkdirSync,readFileSync,writeFileSync,existsSync}from'node:fs';
+const cfg=JSON.parse(readFileSync('app/config.json','utf8')),PRUEBA='ca-app-pub-3940256099942544';
+rmSync('www',{recursive:true,force:true});mkdirSync('www/fuentes',{recursive:true});
+cpSync('js','www/js',{recursive:true});cpSync('estilo.css','www/estilo.css');cpSync('app/anuncios.js','www/js/anuncios.js');
+cpSync('node_modules/@capacitor/core/dist/capacitor.js','www/js/capacitor.js');
+cpSync('node_modules/@fontsource/lilita-one/files/lilita-one-latin-400-normal.woff2','www/fuentes/lilita.woff2');
+cpSync('node_modules/@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2','www/fuentes/nunito.woff2');
+writeFileSync('www/fuentes/fuentes.css','@font-face{font-family:"Lilita One";src:url(lilita.woff2) format("woff2")}\n@font-face{font-family:Nunito;font-weight:200 1000;src:url(nunito.woff2) format("woff2")}\n');
+writeFileSync('www/js/config.js','globalThis.CONFIG_APP='+JSON.stringify(cfg)+';\n');
+let h=readFileSync('index.html','utf8');
+const cambia=(a,b)=>{if(!a.test(h))throw Error('No encuentro '+a+' en index.html');h=h.replace(a,b)};
+cambia(/<meta name="claude:search".*\n/,'');cambia(/<link rel="stylesheet" href="https:\/\/fonts[^>]*>/,'<link rel="stylesheet" href="fuentes/fuentes.css">');
+cambia(/\?v=\d+/,'');h=h.replace(/\?v=\d+/g,'');
+cambia(/<script src="js\/logica\.js">/,'<script src="js/capacitor.js"></script>\n<script src="js/config.js"></script>\n<script src="js/logica.js">');
+cambia(/<\/body>/,'<script src="js/anuncios.js"></script>\n</body>');
+writeFileSync('www/index.html',h);
+const f='android/app/src/main/res/values/strings.xml';
+if(existsSync(f))writeFileSync(f,readFileSync(f,'utf8').replace(/(<string name="admob_app_id">)[^<]*/,'$1'+cfg.admobAppId));
+console.log('www/ listo. Anuncios: '+(cfg.admobPremio.startsWith(PRUEBA)?'DE PRUEBA (no generan ingresos)':'reales'));

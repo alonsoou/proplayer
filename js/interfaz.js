@@ -43,13 +43,21 @@ const badge=r=>{const c=hex(RANKS[r][2]);return'<svg viewBox="0 0 40 44" aria-hi
 const rankBox=()=>{const r=rank(S.lp),n=RANKS[r+1],m=el('span','bdg');m.innerHTML=badge(r);return el('div','rk',m,el('div','',el('b','',rankName(S.lp)),bar(n?(S.lp-RANKS[r][1])/(n[1]-RANKS[r][1])*100:100),el('small','',n?'Faltan '+Math.max(1,Math.ceil(n[1]-S.lp))+' puntos para '+n[0]:'El rango más alto')))};
 let tab='hoy',busy=false,shown=0;
 function hud(){$('hud').hidden=!S;if(!S)return;$('cash').textContent=money(S.cash);$('cash').className=S.cash<0?'bad':'';$('date').textContent='Sem. '+(S.week+1)+', '+DAYS[Math.min(5,S.day)].slice(0,3).toLowerCase()+(S.day>4?'':' '+BLK[S.blk]);
-  const v=(i,x)=>{$(i).style.width=x+'%';$(i).className=x<25?'low':''};v('ben',S.energy);let t,p;
+  const v=(i,x)=>{$(i).style.width=x+'%';$(i).className=x<25?'low':''};v('ben',S.energy);$('vit').className=S.energy<95&&(S.ads||{}).e!==adKey('e')?'mas':'';let t,p;
   if(S.K){const m=meI(S.L),L=S.L;t=L.sw<=7?'Lugar '+(table(L).indexOf(m)+1)+' en '+TIERS[S.K.t].s:(fixture()||{t:'Sin partido'}).t;p=(TIERS.length-1-S.K.t?S.K.t/4*100:75)+(8-table(L).indexOf(m))*3}
   else{const r=rank(S.lp),n=RANKS[r+1];t=rankName(S.lp);p=n?(S.lp-RANKS[r][1])/(n[1]-RANKS[r][1])*100:100}
   const r=S.K?-1:rank(S.lp);$('goalm').hidden=r<0;if(r>=0&&$('goalm').dataset.r!=r){$('goalm').dataset.r=r;$('goalm').innerHTML=badge(r)}$('goalt').textContent=t;$('goalb').style.width=cl(p,2,100)+'%';$('waves').style.display=S.snd?'':'none'}
 const nextTxt=()=>{const f=fixture();return f?f.t+' contra '+f.op.n:'sin partido esta semana'};
 $('bsnd').onclick=()=>{S.snd=S.snd?0:1;hud();save()};
 $('goal').onclick=()=>{if(busy)return;tab=S.K?'liga':'yo';refresh()};
+
+/* Anuncios con premio: siempre los pide el jugador y el premio solo llega si termina de verlo */
+async function watch(k,give){const ok=await globalThis.Anuncios.ver();if(ok){adUsed(k);give();chime();save(1)}else pop('Sin premio',0);return ok}
+async function adEnergy(){if(busy)return;if(!adFree('e')||S.energy>=95){pop(S.energy>=95?'Energía llena':'Duerme para recuperarla',S.energy>=95);return}
+  const i=await say('¿Un descanso rápido?','Mira un anuncio completo y recupera '+AD_E+' de energía. Puedes hacerlo una vez por día.',['Ver anuncio','Ahora no']);if(i==0&&!busy){lock(true);await watch('e',()=>{S.energy=cl(S.energy+AD_E,0,100);pop('+'+AD_E+' energía',1)});lock(false)}}
+$('vit').onclick=adEnergy;
+const adRow=()=>adFree('$')?[row(icon('coin'),'Anuncio patrocinado',['Mira un anuncio completo y cobra. Una vez por semana.'],btn('+'+money(adCash()),async()=>{if(busy)return;const t=tab,c=adCash();lock(true);await watch('$',()=>{S.cash+=c;note('Anuncio',c);burst(0,1,0,14)});tab=t;lock(false)},'s sun'))]:[];
+const legal=()=>{const A=globalThis.Anuncios;if(!A)return'';const n=el('div','legal'),b=(t,f)=>{const x=el('button','',t);x.onclick=f;n.append(x)};b('Política de privacidad',A.politica);if(A.opciones())b('Opciones de anuncios',A.opciones());return n};
 
 /* ================= Panel ================= */
 function refresh(){if(S&&at!='arena')setScene(homeScene());hud();document.body.classList.toggle('bar1',!!S&&!playing&&(tab=='hoy'||!TABS().some(t=>t[0]==tab)));if(!S)return creator();if(playing)return;
@@ -63,15 +71,15 @@ const buy=(c,f)=>{if(S.cash<c){beep(180,.15,.05,'square');return}S.cash-=c;f();c
 const shopRows=(D,L,rep)=>Object.keys(D).map(k=>{const l=L[k],c=D[k].c[l],b=c==null?el('small','','Al máximo'):btn(money(c),()=>buy(c,()=>L[k]++),'s'+(S.cash>=c?'':' alt'));if(c!=null)b.disabled=S.cash<c;return row(icon(k),D[k].n,[D[k].d,rep?rep(k,l):D[k].ef||null,pips(l)].filter(Boolean),b)});
 const PAN={
  hoy(){const L=actList(),n=[];if(S.L){const f=fixture();n.push(el('p','next',f?'Sábado: '+f.t+' contra '+f.op.n:'Sin partido este sábado'))}
-  return[...n,el('div','acts',...L.map(k=>{const a=ACT[k],x=blocked(k),b=el('button','act'+(k=='solo'||k=='kscrim'?' main':''),icon(a.i),a.c);b.id='a-'+k;b.title=a.n+': '+a.d;b.setAttribute('aria-label',b.title+(x?'. '+x:''));if(busy||x)b.setAttribute('aria-disabled','true');b.onclick=()=>x&&!busy?(pop(x,0),beep(180,.12)):doIt(k);return b}))]},
+  return[...n,el('div','acts',...L.map(k=>{const a=ACT[k],x=blocked(k),b=el('button','act'+(k=='solo'||k=='kscrim'?' main':''),icon(a.i),a.c);b.id='a-'+k;b.title=a.n+': '+a.d;b.setAttribute('aria-label',b.title+(x?'. '+x:''));if(busy||x)b.setAttribute('aria-disabled','true');b.onclick=()=>x&&!busy?(adFree('e')?adEnergy():(pop(x,0),beep(180,.12))):doIt(k);return b}))]},
  yo(){const m=S.me,t=S.troph;return[el('div','me',face(m.look,S.C?S.C.c:SHIRT[m.look.sh]),el('div','',el('span','num',m.nick),el('small','',title()+', '+ROLES[m.role]+', '+m.age+' años'),el('small','','Nivel '+Math.round(ovr(m))+' de 99'),el('small','',short(S.fans)+' seguidores'))),statBars(m),
-  el('h3','','Carrera'),rankBox(),el('p','','Clasificatorias: '+S.wl[0]+' ganadas, '+S.wl[1]+' perdidas. Mejor rango: '+rankName(S.best)+'.'),el('p','',t.length?'Trofeos: '+t.map(x=>x.n).join(', ')+'.':'Todavía no hay trofeos en la repisa.'),difBox(),btn('Empezar de nuevo',reset,'alt')]},
+  el('h3','','Carrera'),rankBox(),el('p','','Clasificatorias: '+S.wl[0]+' ganadas, '+S.wl[1]+' perdidas. Mejor rango: '+rankName(S.best)+'.'),el('p','',t.length?'Trofeos: '+t.map(x=>x.n).join(', ')+'.':'Todavía no hay trofeos en la repisa.'),difBox(),btn('Empezar de nuevo',reset,'alt'),legal()]},
  equipo(){return S.K?squad():S.C?contract():teams()},
  liga(){const L=S.L,T=table(L),tb=el('table','',el('tr','',el('th','','Equipo'),el('th','','G'),el('th','','P')),...T.map(i=>{const t=L.te[i],s=el('i');s.style.background=hex(t.c);const n=el('td','',s,t.n);const r=el('tr',t.me?'mine':'',n,el('td','',''+t.w),el('td','',''+t.l));return r}));
   const tr=TIERS[L.t];return[el('h3','',tr.n),el('p','',L.sw<=7?'Jornada '+L.sw+' de 7. Los primeros cuatro van a semifinales.':L.sw==8?'Semifinales este sábado.':L.sw==9?'Final este sábado: '+L.fin.map(i=>L.te[i].n).join(' contra ')+'.':L.champ>=0?'Campeón: '+L.te[L.champ].n+'.':''),tb,el('p','','Premio al campeón: '+money(tr.prize)+(S.K?S.K.t<3?'. El campeón asciende y los dos últimos descienden.':'. Los finalistas van al Mundial.':L.t==3?'. Los finalistas van al Mundial.':'.'))]},
- tienda(){return[el('p','','Cada mejora aparece en tu cuarto y se queda contigo.'),...shopRows(GEAR,S.gear)]},
+ tienda(){return[el('p','','Cada mejora aparece en tu cuarto y se queda contigo.'),...adRow(),...shopRows(GEAR,S.gear)]},
  casa(){return[el('h3','','Gaming house'),...shopRows(HOUSE,S.K.house),el('h3','','Personal, se paga cada semana'),...Object.keys(STAFF).map(k=>{const l=S.K.staff[k],D=STAFF[k],c=D.c[l],d=el('div','');d.style.cssText='flex:none;display:grid;gap:6px';if(c!=null)d.append(btn(l?'Mejorar':'Contratar',()=>{S.K.staff[k]++;chime();save();refresh()},'s'));if(l)d.append(btn('Despedir',()=>{S.K.staff[k]=0;save();refresh()},'s alt'));return row(icon(k),D.n,[D.d,(l?'Ahora: '+money(D.c[l-1]):'')+(c!=null?(l?'. Siguiente: ':'Desde ')+money(c):'')+' por semana',pips(l)],d)})]},
- marcas(){const K=S.K,n=spSlots();return[el('h3','','Contratos activos: '+K.sp.length+' de '+n),...(K.sp.length?K.sp.map(s=>row(null,s.n,[money(s.w)+' por semana, quedan '+s.wk,s.ok?'Objetivo cumplido, bono cobrado':s.d+' ('+Math.min(s.p,s.q)+' de '+s.q+')',bar(s.p/s.q*100)])):[el('p','','Nadie patrocina al club todavía.')]),
+ marcas(){const K=S.K,n=spSlots();return[...adRow(),el('h3','','Contratos activos: '+K.sp.length+' de '+n),...(K.sp.length?K.sp.map(s=>row(null,s.n,[money(s.w)+' por semana, quedan '+s.wk,s.ok?'Objetivo cumplido, bono cobrado':s.d+' ('+Math.min(s.p,s.q)+' de '+s.q+')',bar(s.p/s.q*100)])):[el('p','','Nadie patrocina al club todavía.')]),
   el('h3','','Propuestas'),...(K.spo.length?K.spo.map(s=>{const b=btn('Firmar',()=>{K.sp.push(s);K.spo=K.spo.filter(x=>x!=s);chime();save();refresh()},'s');b.disabled=K.sp.length>=n;return row(null,s.n,[money(s.w)+' por semana, '+s.wk+' semanas',s.d+'. Bono: '+money(s.bon)],b)}):[el('p','','Usa «Reunirse con marcas» para conseguir propuestas.')]),K.sp.length>=n?el('p','','Asciende o mejora el estudio para tener más espacios.'):'',weekly()]},
  fich(){const K=S.K;return[el('p','','Fichar cuesta una cláusula única más el sueldo semanal. Quien llega reemplaza al titular de su posición.'),...K.mk.slice().sort((a,b)=>a.role-b.role).map(p=>{const cur=K.ros[p.role],b=btn('Negociar',()=>nego(p),'s');return row(face(p.look,SHIRT[p.look.sh]),p.nick+', '+ROLES[p.role],['Nivel '+Math.round(ovr(p))+(cur?' (el tuyo: '+Math.round(ovr(cur))+')':', puesto libre')+', '+p.age+' años','Techo '+(p.seen?Math.round(p.pot):'desconocido, sal de ojeo'),money(p.fee)+' y '+money(p.sal)+' por semana'],b)})]}
 };
@@ -83,7 +91,7 @@ function contract(){const C=S.C;return[el('div','me',face(S.me.look,C.c),el('div
 function squad(){const K=S.K,n=[el('p','','Fuerza del equipo '+Math.round(clubPow())+', la liga promedia '+TIERS[K.t].str+'. Química '+Math.round(K.syn)+' de 100.',bar(K.syn,'#3f8fd0'))];K.ros.forEach((p,r)=>{if(!p){n.push(row(null,ROLES[r]+' vacante',['Sin titular pierdes mucha fuerza. Ficha a alguien.'],r==S.me.role?btn('Jugar yo',()=>{meIn();save();refresh()},'s'):''));return}
    const b=btn(p.me?'Retirarme':'Liberar',async()=>{const k=await say(p.me?'¿Dejar la titularidad?':'¿Liberar a '+p.nick+'?',p.me?'Diriges desde fuera. Puedes volver cuando quieras.':'Pagas '+money(p.sal*2)+' de liquidación.',['Sí, adelante','Cancelar']);if(k==0){releaseP(r);save();refresh()}},'s alt');
    n.push(row(face(p.look,K.c),p.nick+(p.me?' (tú)':''),[ROLES[r]+', '+p.age+' años'+(p.me?'':', '+money(p.sal)+' por semana'),'Mec '+Math.round(p.mec)+', vis '+Math.round(p.mac)+', com '+Math.round(p.com)+', tem '+Math.round(p.tem)+(p.me?'':'. Contrato: '+p.ct+' semanas')],el('span','num',''+Math.round(ovr(p))),b))});
-  return[...n,el('h3','','Trayectoria'),el('p','',S.troph.length?'Trofeos: '+S.troph.map(x=>x.n).join(', ')+'.':'La vitrina está vacía.'),weekly(),difBox(),btn('Empezar de nuevo',reset,'alt')]}
+  return[...n,el('h3','','Trayectoria'),el('p','',S.troph.length?'Trofeos: '+S.troph.map(x=>x.n).join(', ')+'.':'La vitrina está vacía.'),weekly(),difBox(),btn('Empezar de nuevo',reset,'alt'),legal()]}
 async function reset(){if(busy)return;const k=await say('¿Empezar de nuevo?','Se borra la partida de '+S.nick+' para siempre.',['Conservar mi partida','Borrar y empezar']);if(k!=1)return;S=null;try{localStorage.removeItem(KEY)}catch{}if(cloud)cloud.delete().catch(()=>{});actors={};start0()}
 
 /* ================= Negociaciones ================= */
@@ -155,7 +163,8 @@ function playMatch(M){return new Promise(res=>{const big=M.mode!='solo';
   playing=dt=>{paint(dt);if(ended)return;if(tim&&!tim.stop){tim.t+=dt*tim.v;const q=tim.t%2;tim.p=q>1?2-q:q;tim.m.style.left=tim.p*100+'%';if(tim.t>8)tim.hit()}if(M.dec)return;acc+=dt*speed;if(acc>.85){acc=0;const e=stepMatch(M);if(M.dec)ask();else ev(e);if(M.over)setTimeout(end,900)}};
   async function end(){if(ended)return;ended=true;head();dec.replaceChildren();ctl.hidden=true;const o=finishMatch(M);save();if(big){mood3d=M.win?0:1;if(M.win)confetti()}chime(M.win);await wait(calm?0:big?1700:500);
    const kd=M.club?[]:[el('div','chips',el('span','','Calificación '+M.ra),el('span','',M.kda.join(' / ')))];
-   await card([el('h2','',M.win?'Victoria':'Derrota'),el('div','big '+(M.win?'good':'bad'),M.k[0]+' : '+M.k[1]),...kd,...o.map(x=>el('p',x[1]?'good':'bad',x[0])),M.mode=='solo'&&rankBox()].filter(Boolean));
+   const ad=M.mode=='solo'&&adFree('p')?adPts(M):0,pick=await card([el('h2','',M.win?'Victoria':'Derrota'),el('div','big '+(M.win?'good':'bad'),M.k[0]+' : '+M.k[1]),...kd,...o.map(x=>el('p',x[1]?'good':'bad',x[0])),M.mode=='solo'&&rankBox()].filter(Boolean),ad>0?['Continuar',M.win?'Ver anuncio: +'+ad+' puntos':'Ver anuncio y no perder puntos']:undefined);
+   if(pick==1&&await watch('p',()=>{S.lp+=ad;S.best=Math.max(S.best,S.lp)}))await card([el('h2','','+'+ad+' puntos'),rankBox()]);
    playing=null;act=null;if(big){arena=null;mood3d=null;at=homeScene();sceneKey='';actors={}}refresh();res(M)}})}
 
 /* ================= Creador de personaje ================= */

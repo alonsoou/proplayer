@@ -177,7 +177,7 @@ function tryMatch(t){const T=TIERS[t],me=myPow(),o=T.str-3;return newMatch({mode
 function finishMatch(M){const out=[],r=M.ra=Math.round(M.ra*10)/10;
   if(M.mode=='solo'){const d=myPow()-oppAt(S.lp);S.wl[M.win?0:1]++;S.streak=M.win?Math.max(1,S.streak+1):Math.min(-1,S.streak-1);
     /* Ganar siempre suma bastante más de lo que resta perder */
-    let v=M.win?cl(85+d*1.7,60,150)+Math.min(40,Math.max(0,S.streak-1)*10):-cl(24-d,10,30);v=Math.round(v+(r-6)*3);v=M.win?Math.max(60,v):cl(v,-30,-8);const a=rank(S.lp);S.lp=Math.max(0,S.lp+v);S.best=Math.max(S.best,S.lp);const b=rank(S.lp);
+    let v=M.win?cl(85+d*1.7,60,150)+Math.min(40,Math.max(0,S.streak-1)*10):-cl(24-d,10,30);v=Math.round(v+(r-6)*3);v=M.win?Math.max(60,v):cl(v,-30,-8);const a=rank(S.lp),a0=S.lp;S.lp=Math.max(0,S.lp+v);M.dv=S.lp-a0;S.best=Math.max(S.best,S.lp);const b=rank(S.lp);
     out.push([(v>0?'+':'−')+Math.abs(v)+' puntos de liga',v>0]);if(b!=a)out.push([(b>a?'¡Subes a ':'Bajas a ')+RANKS[b][0]+(b>a?'!':''),b>a]);const g=1+S.gear.pc*.1;gain('mec',.6*g);gain('mac',.5*g);gain('tem',M.win?.3:.55);if(M.win&&b>=5){const f=Math.ceil(b*b*.6);S.fans+=f;out.push(['+'+f+' seguidores',1])}}
   else if(M.mode!='prueba'){const L=S.L,T=TIERS[L.t],cup=M.mode=='cup';S.prep=0;S.energy=cl(S.energy-8,0,100);
     const f=Math.round((M.win?1:.2)*(cup?CUP.fans[M.fx.cup]:T.fans)*(S.K?1.6:r/7)*R(.8,1.2)*(L.sw>7?1.8:1));S.fans+=f;out.push(['+'+short(f)+' seguidores',1]);gain('tem',1);gain('com',.5);
@@ -186,6 +186,15 @@ function finishMatch(M){const out=[],r=M.ra=Math.round(M.ra*10)/10;
     if(cup){if(M.win){S.superpro=1;L.cup=M.fx.cup+1;const p=CUP.prize[M.fx.cup]*(S.K?1:.2);S.cash+=p;note('Premios',p);out.push(['Premio: '+money(p),1]);if(L.cup==3){S.troph.push({n:'Mundial',w:S.week,k:S.K?1:0,g:3});if(S.K)S.won=1}}else L.cupOut=1}
     else{closeRound(M.win);if(L.sw==9&&M.win){const p=T.prize*(S.K?1:.2);S.cash+=p;note('Premios',p);S.troph.push({n:T.n,w:S.week,k:S.K?1:0,g:L.t});out.push(['¡Campeones! Premio: '+money(p),1]);if(L.t>=2)S.superpro=1}else if(L.sw==7&&S.K&&L.po.includes(meI(L)))for(const s of S.K.sp)if(s.k=='semi')s.p++}}
   return out}
+
+/* ================= Premios por anuncio (solo en la app) =================
+   Un premio de cada tipo: energía y puntos una vez por día, dinero una vez por semana */
+const adKey=k=>k=='$'?S.week:S.week*6+S.day;
+const adFree=k=>!!globalThis.Anuncios?.listo()&&(S.ads||{})[k]!==adKey(k);
+const adUsed=k=>{(S.ads=S.ads||{})[k]=adKey(k)};
+const AD_E=35;
+const adCash=()=>S.K?Math.round(TIERS[S.K.t].prize*.08/50)*50:S.C?Math.max(500,Math.round(S.C.sal*.3/50)*50):500;
+const adPts=M=>M.win?Math.round(M.dv*.5):-M.dv;
 
 /* ================= Contratos ================= */
 const usedN=[];

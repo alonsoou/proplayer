@@ -1,0 +1,8 @@
+{
+  "appId": "io.github.alonsoou.modoleyenda",
+  "appName": "Modo leyenda",
+  "webDir": "www",
+  "backgroundColor": "#8fc47a",
+  "android": { "minWebViewVersion": 90, "zoomEnabled": false },
+  "plugins": { "SystemBars": { "style": "LIGHT", "initialViewportFitValueHint": "cover" } }
+}

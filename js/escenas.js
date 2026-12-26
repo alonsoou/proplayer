@@ -120,7 +120,7 @@ const mark3=(x,y,z)=>draw(ARROW,x,y+(calm?0:Math.sin(time*3)*.05),z,{ry:time});
 /* ================= Cámara y dibujo ================= */
 let cw,ch,hw,hh,cen,wide=false;
 function camera(){cw=cv.clientWidth;ch=cv.clientHeight;const d=Math.min(devicePixelRatio||1,2),w=Math.round(cw*d),h=Math.round(ch*d);if(cv.width!=w||cv.height!=h){cv.width=w;cv.height=h}
-  const bar=document.body.classList.contains('bar1');wide=innerWidth>=880&&!bar;const D=DEF[at],dk=$('dock').getBoundingClientRect(),x1=wide?dk.left-8:cw,y0=wide?20:Math.min(bar?84:112,ch*.15),y1=wide?ch-10:Math.max(dk.top,ch*.3),z=draft&&!S?.5:1;
+  const bar=document.body.classList.contains('bar1');wide=innerWidth>=880&&!bar;const D=DEF[at],dk=$('dock').getBoundingClientRect(),x1=wide?dk.left-8:cw,y0=wide?20:Math.min(bar?84:112,ch*.15)+Math.max(0,$('hud').offsetTop-8),y1=wide?ch-10:Math.max(dk.top,ch*.3),z=draft&&!S?.5:1;
   /* En vertical se recorta un poco el cuarto y se centra donde ocurre la acción */
   const sw=x1/(2*D.w*z),sh=(y1-y0)/(2*D.h*z),crop=cl(sh/sw,1,D.m),c=draft&&!S?[1.1,1.02,1.1]:D.c.map((v,i)=>v+(D.f[i]-v)*(D.m>1?(crop-1)/(D.m-1):0)),sc=Math.min(sw*crop,sh*1.05)*zoom;hw=cw/2/sc;hh=ch/2/sc;const ox=(cw/2-x1/2)/sc,oy=((y0+y1)/2-ch/2)/sc;
   const b=[c[0]+pan[0],c[1],c[2]+pan[1]];cen=b.map((v,i)=>v+CB.r[i]*ox+CB.u[i]*oy)}

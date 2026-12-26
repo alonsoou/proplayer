@@ -28,3 +28,7 @@ En `js/logica.js`: `DIF` cambia las partidas, `BLK` los bloques del día y `PACE
 ```bash
 node pruebas/bot.js 1
 ```
+
+## Android
+
+La app con anuncios se explica en [ANDROID.md](ANDROID.md).
