@@ -94,7 +94,7 @@ const row=(pic,t,s,...r)=>el('div','row',pic,el('div','',el('b','',t),...[].conc
 const usd=c=>c>=1e5?money(c):'$'+c.toLocaleString('es-MX');
 /* L: [{k,ic,n,ef,l,c,no,b:[texto,acción],x}] */
 function vitrina(id,L){let q=L.find(x=>x.k==elige[id]);if(!q){q=L.filter(x=>x.c!=null&&!x.no&&S.cash>=x.c).sort((a,b)=>a.c-b.c)[0]||L.find(x=>x.c!=null)||L[0];elige[id]=q.k}
-  const p=!busy&&(id=='sede'||id=='club'?SITIOE:SITIO)[q.k];if(p){conFoco=true;mira=[p[0],p[2]];zoomA=enSede()?1.75:id=='setup'?S.C||S.K?1.7:2:1.5}else sinFoco();
+  const p=!busy&&(id=='sede'||id=='club'?SITIOE:SITIO)[q.k];if(p){conFoco=true;mira=[p[0],p[2]];zoomA=enSede()?2.4:id=='setup'?2:1.5}else sinFoco();
   const fs=L.map(x=>{const b=el('button','ficha',icon(x.ic||x.k),el('b','',x.n),pips(x.l),el('span','pre'+(x.c==null?' max':x.no||S.cash<(x.pone??x.c)?' no':''),x.c==null?'Completo':x.no||usd(x.c)));b.id='f-'+x.k;b.setAttribute('aria-pressed',x==q);b.setAttribute('aria-label',x.n+', nivel '+x.l+' de 3'+(x.c==null?', completo':', '+(x.no||money(x.c))));b.onclick=()=>{if(busy)return;elige[id]=x.k;beep(480,.05,.03);const t=$('body').scrollTop;refresh();$('body').scrollTop=t};return b});
   const go=btn(q.c==null?'Completo':q.no||q.b[0],()=>q.b[1](),'s');go.id='comprar';go.disabled=q.c==null||!!q.no||S.cash<(q.pone??q.c);
   return[el('div','vitrina'+(L.length==6?' tres':''),...fs),el('div','compra',el('div','',el('b','',q.n+(q.c==null?'':', nivel '+(q.l+1))),el('small','',q.ef)),q.x||'',go)]}
@@ -115,7 +115,7 @@ function miTienda(){if(subT!='casa')subT='setup';const h=hogar(),n=casaNv(),t=co
    vitrina('casa',Object.keys(HOGAR).map(k=>{const l=h[k],c=HOGAR[k].c[l],q=pideNv(l);return{k,n:CORTO[k],ef:'Más energía al dormir y mejores directos',l,c,no:c!=null&&n<q?'Nivel '+(q+1):'',b:['Comprar '+(c?usd(c):''),()=>mejora(k)]}}))),
    subT=='casa'?el('div','nivel',el('b','','Nivel '+(n+1)),bar(n<5?(t-n*4)/4*100:100)):'',...adRow()]}
 /* ================= Gaming house ================= */
-const SITIOE={jue:[-6.4,1,3.6],pc:[-6.4,1,3.6],sala:[.2,.6,2.6],tele:[-2.8,1.2,2.6],tac:[-2.8,1.2,2.6],coc:[5.2,.9,-1],luz:[-7.6,1.8,3.6],dor:[0,.6,-4.6],gym:[5.6,.7,5],est:[1.7,.9,5.4],mer:[7.3,.9,2.4],coach:[-1,.8,2.6],ana:[-1,.8,2.6],psi:[5,.8,.5]};
+const SITIOE={jue:[-6.4,1,3.6],pc:[-6.4,1,3.6],sala:[.2,.6,2.6],tele:[-2.8,1.2,2.6],tac:[-2.8,1.2,2.6],coc:[5.2,.9,-1],luz:[-7.6,1.8,3.6],dor:[1,.6,-5],gym:[5.6,.7,5],est:[1.7,.9,5.4],mer:[7.3,.9,2.4],coach:[-1,.8,2.6],ana:[-1,.8,2.6],psi:[5,.8,.5]};
 function subeSede(k){if(busy||!sedeSube(k)){beep(180,.15,.05,'square');return}const D=club().sede,abre=(k=='sala'||k=='tele')&&D[k]==1&&D.sala&&D.tele;chime();save();refresh();burst(...SITIOE[k],16);if(abre){confetti();say('¡Se abre el análisis!','Ya hay tele y sala. Ahora pueden juntarse a ver repeticiones y descubrir el plan del rival.')}}
 function sedeShop(){const C=club();return[el('div','fondo',el('span','','Fondo del equipo'),el('b','',money(C.fon)),el('small','','+'+money(fondoSem())+' cada semana y por victoria')),
   ...vitrina('sede',Object.keys(SEDE).map(k=>{const c=sedeC(k),p=c==null?0:sedePone(k);return{k,ic:{jue:'pc',luz:'luces'}[k],n:CORTO[k],ef:SEDE[k].ef+(p&&p<c?'. El fondo pone '+usd(c-p):''),l:C.sede[k],c,pone:p,b:[p?'Pones '+usd(p):'Mejorar',()=>subeSede(k)]}}))]}
@@ -169,7 +169,7 @@ async function doIt(k){if(busy||blocked(k))return;const e=!!ACT[k].s,dir=/stream
   else if(k=='scrim'||k=='kscrim'){await wait(calm?0:300);await playMatch(practica())}
   else if(dir)await directo(e);
   else if(k=='gym'||k=='erun')await ejercicio(k);
-  else{if(k=='mac')mira=[U.sala[0]-.8,U.sala[1]];if(k=='eanal'||k=='ktac')mira=[-1,2.8];if(k=='econv'||k=='krest')mira=[5,.5];if(k=='kcont')mira=[-1,2.3];if(mira&&at=='casa')zoomA=1.9;await wait(calm?200:/^(eanal|econv)$/.test(k)?3400:k=='mac'?2300:/^(ktac|kcont|krest)$/.test(k)?2600:/^(rest|kspon)$/.test(k)?1500:1000);const o=doAct(k);o.forEach((x,i)=>{pop(x[0],x[1],i)});chime(o.every(x=>x[1]));hud();await wait(900);if(mira){mira=null;zoomA=0;zoom=1;pan=[0,0]}if(k=='kspon'||k=='kscout'){tab=k=='kspon'?'marcas':'fich'}}
+  else{if(k=='mac')mira=[U.sala[0]-.8,U.sala[1]];if(k=='eanal'||k=='ktac')mira=[-1,2.8];if(k=='econv'||k=='krest')mira=[5,.5];if(k=='kcont')mira=[-1,2.3];if(mira&&at=='casa')zoomA=2.6;await wait(calm?200:/^(eanal|econv)$/.test(k)?3400:k=='mac'?2300:/^(ktac|kcont|krest)$/.test(k)?2600:/^(rest|kspon)$/.test(k)?1500:1000);const o=doAct(k);o.forEach((x,i)=>{pop(x[0],x[1],i)});chime(o.every(x=>x[1]));hud();await wait(900);if(mira){mira=null;zoomA=0;zoom=1;pan=[0,0]}if(k=='kspon'||k=='kscout'){tab=k=='kspon'?'marcas':'fich'}}
   await endBlock(dir?0:DUR)}
 async function endBlock(dh=DUR){const e=rollEvent();if(e){const i=await say(e.t,e.x,e.o.map(o=>o[0]));await say(e.t,evDo(e,i))}
   horaR=5;const r=advance(dh);act=null;if(r=='bloque')horaObj=null;else if(S.K)vista=1;if(r!='bloque'){act='noche';hud();await wait(calm?0:900);$('dream').textContent=r=='finde'?'Fin de semana':DAYS[S.day]+', 10:00 am';horaObj=null;$('dream').classList.add('on');await wait(700);act=null;actors={};$('dream').classList.remove('on')}
@@ -301,9 +301,9 @@ function tocar(x,y){if(!S||paused||!(at=='cuarto'||at=='casa'))return;const h=ho
   let m=null,d0=1e9;for(const o of L){const[u,v]=proj(...o[0]),d=Math.hypot(u-x,v-y);if(d<o[1]*Math.max(1,Math.min(1.8,zoom))&&d<d0){d0=d;m=o}}if(m)m[2]()}
 
 /* ================= Cámara táctil ================= */
-const pt=new Map();let gap=0;const setZoom=z=>zoom=cl(z,.7,2.6);
+const pt=new Map();let gap=0;const setZoom=z=>zoom=cl(z,.65,at=='casa'?4:2.6);
 let toque=null;cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);toque=pt.size?null:[e.clientX,e.clientY];pt.set(e.pointerId,[e.clientX,e.clientY]);gap=0};
-cv.onpointermove=e=>{const o=pt.get(e.pointerId);if(!o)return;if(toque&&Math.hypot(e.clientX-toque[0],e.clientY-toque[1])>9)toque=null;if(toma)return;pt.set(e.pointerId,[e.clientX,e.clientY]);if(pt.size==2){const[a,b]=[...pt.values()],g=Math.hypot(a[0]-b[0],a[1]-b[1]);if(gap){zoomA=0;setZoom(zoom*g/gap)};gap=g}else{if(conFoco){mira=null;zoomA=0}const a=unproj(o[0],o[1],0),b=unproj(e.clientX,e.clientY,0);pan[0]=cl(pan[0]+a[0]-b[0],-6,6);pan[1]=cl(pan[1]+a[2]-b[2],-6,6)}};
+cv.onpointermove=e=>{const o=pt.get(e.pointerId);if(!o)return;if(toque&&Math.hypot(e.clientX-toque[0],e.clientY-toque[1])>9)toque=null;if(toma)return;pt.set(e.pointerId,[e.clientX,e.clientY]);if(pt.size==2){const[a,b]=[...pt.values()],g=Math.hypot(a[0]-b[0],a[1]-b[1]);if(gap){zoomA=0;setZoom(zoom*g/gap)};gap=g}else{if(conFoco){mira=null;zoomA=0}const a=unproj(o[0],o[1],0),b=unproj(e.clientX,e.clientY,0);const T=at=='casa'?13:6;pan[0]=cl(pan[0]+a[0]-b[0],-T,T);pan[1]=cl(pan[1]+a[2]-b[2],-T,T)}};
 cv.onpointerup=cv.onpointercancel=e=>{if(toque&&e.type=='pointerup'&&pt.size==1)tocar(e.clientX,e.clientY);toque=null;pt.delete(e.pointerId);gap=0};
 cv.addEventListener('wheel',e=>{e.preventDefault();zoomA=0;setZoom(zoom*Math.exp(-e.deltaY*.001))},{passive:false});
 
