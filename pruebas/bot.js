@@ -12,14 +12,17 @@ for(let g=0;g<N;g++){newGame("Bot",2,randLook());S.dif=+(process.argv[2]??1);con
   if(S.fase!='club'&&foundReq().every(r=>r[1])){foundClub('X',1,1);mark('club')}
   // compras
   if(!S.K)for(const k of['per','pc','silla','cama','mon','cam']){const c=GEAR[k].c[S.gear[k]];if(c&&S.cash>c*1.4+900&&(S.fase=='solo'||c<S.C.sal*3)){S.cash-=c;S.gear[k]++}}
-  else{const K=S.K;while(K.spo.length&&K.sp.length<spSlots())K.sp.push(K.spo.pop());
+  if(!S.K)for(const k of['sala','tele'])if(!hogar()[k]&&S.cash>HOGAR[k].c[0]+900){S.cash-=HOGAR[k].c[0];hogar()[k]=1}
+  if(S.C)for(const k of['sala','tele','jue','coc','luz'])if(sedeC(k)!=null&&sedePone(k)==0)sedeSube(k);
+  if(S.K){const K=S.K;while(K.spo.length&&K.sp.length<spSlots())K.sp.push(K.spo.pop());
    for(let r=0;r<5;r++){const c=K.mk.filter(p=>p.role==r&&p.fee<S.cash*.5&&(!K.ros[r]||(!K.ros[r].me||K.ros[r].age>27)&&ovr(p)>ovr(K.ros[r])+5)).sort((a,b)=>ovr(b)-ovr(a))[0];if(c)bid(c,1)}
    for(const k in HOUSE){const c=HOUSE[k].c[K.house[k]];if(c&&S.cash>c*2+80000){S.cash-=c;K.house[k]++}}
    if(S.cash>150000&&K.staff.coach<K.t)K.staff.coach++}
   // bloque
   let a;const m=S.me;
   if(S.K)a=S.energy<30?'krest':S.K.sp.length<spSlots()&&!S.K.spo.length?'kspon':S.K.ros.includes(null)?'kscout':pick(['kscrim','kscrim','ktac','kcont']);
-  else{a=S.energy<(goodp?28:15)?'rest':S.fase=='solo'&&S.cash<350?'stream':pick(goodp?['mec','mac','solo','solo','stream',S.C?'scrim':'mec']:['mec','mac','solo','solo','stream']);if(blocked(a))a='rest'}
+  else{const L=(S.C&&goodp?['eanal','scrim','scrim','solo','stream','econv','mec']:goodp?['mec','mac','solo','solo','stream','gym']:['mec','mac','solo','solo','stream','gym','rest']).filter(k=>!blocked(k));a=S.energy<(goodp?28:15)||!L.length?'rest':S.fase=='solo'&&S.cash<350&&!blocked('stream')?'stream':pick(L)}
+  if(a=='scrim'){const M=practica();autoMatch(M);finishMatch(M)}else
   doAct(a);if(a=='solo'){const M=soloMatch();autoMatch(M);finishMatch(M)}
   for(let r=0;r<9;r++)if(S.lp>=RANKS[r][1])mark(RANKS[r][0]);
   if(S.fase=='solo')for(const t of[1,0])if(canTry(t)&&myPow()>TIERS[t].str-6){S.tried=S.week;const M=autoMatch(tryMatch(t));ms.tr=(ms.tr||0)+1;if(M.ra>=6.8){sign(mkOffer(t));mark('T'+t);break}}

@@ -110,7 +110,7 @@ La partida y el apodo se quedan en el teléfono; no nos llegan.
 
 1. **Pruebas, Prueba interna, Crear versión.**
 2. Acepta la firma de apps de Google Play.
-3. Sube `be-a-pro-1.0.1.aab`.
+3. Sube `be-a-pro-1.1.0.aab`.
 4. Agrega tu correo como probador, abre el enlace en tu teléfono e instala.
 5. Juega un rato. Revisa que guarde la partida al cerrar y que el anuncio de prueba dé el premio.
 

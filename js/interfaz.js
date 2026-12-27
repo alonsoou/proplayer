@@ -9,7 +9,7 @@ const DAYS=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
 let ac;const beep=(f,d=.12,v=.05,t='sine')=>{if(!S||!S.snd||!ac)return;const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;o.type=t;o.frequency.setValueAtTime(f,n);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(g).connect(ac.destination);o.start();o.stop(n+d)};
 addEventListener('pointerdown',()=>{try{ac=ac||new AudioContext();ac.resume()}catch{}},{passive:true});
 const chime=(up=1)=>(up?[523,659,784]:[440,370,294]).forEach((f,i)=>setTimeout(()=>beep(f,.25,.06,'triangle'),i*80));
-function pop(t,good,i=0){const a=S&&actors.me||{x:0,z:0};let[x,y]=S&&S.K?proj(0,1.8,0):proj(a.x,2,a.z);const e=el('div','pop'+(good?'':' bad'),t);e.style.left=cl(x,110,Math.max(120,cw-110))+'px';e.style.top=(y+i*25)+'px';$('labels').append(e);setTimeout(()=>e.remove(),1700)}
+function pop(t,good,i=0){const a=S&&actors.me||{x:0,z:0};let[x,y]=at=='parque'?proj(Math.cos(ejer.a)*3.3,2,Math.sin(ejer.a)*3.3):at=='gimnasio'?proj(.1,2.2,.75):S&&S.K?proj(0,1.8,0):proj(a.x,2,a.z);const e=el('div','pop'+(good?'':' bad'),t);e.style.left=cl(x,110,Math.max(120,cw-110))+'px';e.style.top=(y+i*25)+'px';$('labels').append(e);setTimeout(()=>e.remove(),1700)}
 
 /* Tarjetas: devuelven una promesa con el índice elegido */
 let paused=false;
@@ -26,7 +26,7 @@ async function link(){try{const[db,u]=await Promise.all([window.claude?.use?.('d
   const o=s.exists?read(s.data().j):null;if(!o)return;if(S&&S.t>=o.t-2000)return;
   while(busy||paused||at=='arena')await wait(400);if(!S){load(o);return}
   const k=await say('Partida más reciente en la nube','Hay un avance de '+o.nick+' en la semana '+(o.week+1)+', guardado desde otro lugar.',['Cargar ese avance','Seguir con este']);if(k==0)load(o)}catch{}}
-function load(o){S=o;draft=null;tab='hoy';busy=false;sceneKey='';refresh();resume()}
+function load(o){S=o;horaV=hora();horaObj=null;draft=null;tab='hoy';busy=false;sceneKey='';refresh();resume()}
 
 /* ================= HUD ================= */
 const TABS=()=>S.fase=='club'?[['hoy','Hoy'],['yo','Yo'],['equipo','Equipo'],['fich','Fichajes'],['liga','Liga'],['casa','Casa'],['marcas','Marcas']]:S.fase=='pro'?[['hoy','Hoy'],['yo','Yo'],['equipo','Equipo'],['liga','Liga'],['tienda','Tienda']]:[['hoy','Hoy'],['yo','Yo'],['equipo','Equipos'],['tienda','Tienda']];
@@ -46,7 +46,9 @@ const crest=(n,c,k)=>{const e=el('span','esc');e.innerHTML=ESC.svg(n,c,k);return
 const crestMe=()=>S.K?crest(S.K.n,S.K.c,S.K.e):crest(S.C.n,S.C.c),crestT=t=>t.me&&S.K?crestMe():crest(t.n,t.c);
 const YO=['yo','equipo'];let subYo='yo';
 let tab='hoy',busy=false,shown=0;
-function hud(){$('hud').hidden=!S;if(!S)return;$('cash').textContent=money(S.cash);$('cash').className=S.cash<0?'bad':'';$('date').textContent='Sem. '+(S.week+1)+', '+DAYS[Math.min(5,S.day)].slice(0,3).toLowerCase()+(S.day>4?'':' '+BLK[S.blk]);
+/* Reloj del marcador: se mueve solo mientras haces algo */
+let relojT='';function reloj2(f){const h=horaV,t=horaT(Math.floor(h*12+.01)/12);if(t==relojT&&!f)return;relojT=t;$('hora').textContent=t;$('mh').setAttribute('transform','rotate('+h%12*30+' 12 12)');$('mm').setAttribute('transform','rotate('+h%1*360+' 12 12)')}
+function hud(){$('hud').hidden=!S;if(!S)return;$('cash').textContent=money(S.cash);$('cash').className=S.cash<0?'bad':'';$('date').textContent=DAYS[Math.min(5,S.day)]+', sem. '+(S.week+1);reloj2(1);
   const v=(i,x)=>{$(i).style.width=x+'%';$(i).className=x<25?'low':''};v('ben',S.energy);$('vit').className=S.energy<95&&(S.ads||{}).e!==adKey('e')?'mas':'';let t,p;
   if(S.K){const m=meI(S.L),L=S.L;t=L.sw<=7?(table(L).indexOf(m)+1)+'.º en '+TIERS[S.K.t].s:(fixture()||{t:'Sin partido'}).t;p=(TIERS.length-1-S.K.t?S.K.t/4*100:75)+(8-table(L).indexOf(m))*3}
   else{const r=rank(S.lp),n=RANKS[r+1];t=rankName(S.lp);p=n?(S.lp-RANKS[r][1])/(n[1]-RANKS[r][1])*100:100}
@@ -69,11 +71,11 @@ const legal=()=>{const A=globalThis.Anuncios;if(!A)return'';const n=el('div','le
 /* ================= Panel ================= */
 /* La tienda muestra siempre lo que estás comprando */
 let subT='casa';const enTienda=()=>tab=='tienda'||(tab=='casa'&&subT=='casa');
-const escena=()=>S&&!busy&&!playing&&enTienda()?'cuarto':homeScene();
-function refresh(){if(S&&at!='arena')setScene(playing?at:escena());hud();document.body.classList.toggle('bar1',!!S&&!playing&&(tab=='hoy'||!TABS().some(t=>t[0]==tab)));if(!S)return creator();if(playing)return;
+const escena=()=>S&&!busy&&!playing&&tab=='tienda'&&subT=='sede'?'base':S&&!busy&&!playing&&enTienda()?'cuarto':homeScene();
+function refresh(){if(subT=='sede'&&!(S&&S.C))subT='casa';if(S&&at!='arena')setScene(playing?at:escena());hud();document.body.classList.toggle('bar1',!!S&&!playing&&(tab=='hoy'||!TABS().some(t=>t[0]==tab)));if(!S)return creator();if(playing)return;
   const T=TABS();if(!T.some(t=>t[0]==tab))tab='hoy';
   const aviso=S.K?S.K.ros.includes(null):foundReq().every(r=>r[1]);$('byo').className=aviso?'dot':'';$('byo').setAttribute('aria-pressed',YO.includes(tab));document.body.classList.toggle('muchos',T.length>5);
-  $('tabs').replaceChildren(...T.filter(t=>t[0]!='hoy'&&!YO.includes(t[0])).map(([k,n])=>{const b=el('button',(k=='marcas'&&S.K.spo.length&&S.K.sp.length<spSlots())||(k=='tienda'&&mejorable())?'dot':'');b.innerHTML=SVG(TI_[k]);b.setAttribute('aria-label',n);b.title=n;b.setAttribute('aria-pressed',k==tab);b.onclick=()=>{if(busy)return;tab=tab==k?'hoy':k;beep(420,.05,.03);refresh();$('body').scrollTop=0};return b}));
+  $('tabs').replaceChildren(...T.filter(t=>t[0]!='hoy'&&!YO.includes(t[0])).map(([k,n])=>{const b=el('button',(k=='marcas'&&S.K.spo.length&&S.K.sp.length<spSlots())||(k=='tienda'&&(mejorable()||S.C&&Object.keys(SEDE).some(k=>sedeC(k)!=null&&sedePone(k)==0)))?'dot':'');b.innerHTML=SVG(TI_[k]);b.setAttribute('aria-label',n);b.title=n;b.setAttribute('aria-pressed',k==tab);b.onclick=()=>{if(busy)return;tab=tab==k?'hoy':k;if(k=='tienda'&&S.C)subT=vista?'sede':subT=='sede'?'casa':subT;beep(420,.05,.03);refresh();$('body').scrollTop=0};return b}));
   $('bsede').hidden=!S.C&&!S.K;if(S.C||S.K){const casa=S.K?vista:!vista,t=casa?'Ver la sede del equipo':'Ver mi casa';$('bsede').title=t;$('bsede').setAttribute('aria-label',t);if(casa)$('bsede').replaceChildren(crestMe());else $('bsede').innerHTML=SVG(TI_.mia)}
   $('body').replaceChildren(...PAN[tab]());avisos();$('dock').querySelector('.top')?.remove();if(tab!='hoy'){const x=el('button');x.id='cerrar';x.innerHTML=SVG('<path d="M6 6l12 12M18 6 6 18"/>');x.setAttribute('aria-label','Cerrar');x.onclick=()=>{if(!busy){tab='hoy';refresh()}};if(YO.includes(tab))subYo=tab;
    $('dock').prepend(el('div','top',YO.includes(tab)?el('div','seg dos',...YO.map(k=>{const b=el('button',k=='equipo'&&aviso?'dot':'',T.find(t=>t[0]==k)[1]);b.setAttribute('aria-pressed',k==tab);b.onclick=()=>{if(busy||k==tab)return;tab=k;beep(420,.05,.03);refresh();$('body').scrollTop=0};return b})):el('h2','',T.find(t=>t[0]==tab)[1]),x))}}
@@ -92,7 +94,7 @@ const buy=(c,f)=>{if(S.cash<c){beep(180,.15,.05,'square');return}S.cash-=c;f();c
 const shopRows=(D,L,rep)=>Object.keys(D).map(k=>{const l=L[k],c=D[k].c[l],b=c==null?el('small','','Al máximo'):btn(money(c),()=>buy(c,()=>L[k]++),'s'+(S.cash>=c?'':' alt'));if(c!=null)b.disabled=S.cash<c;return row(icon(k),D[k].n,[D[k].d,rep?rep(k,l):D[k].ef||null,pips(l)].filter(Boolean),b)});
 const clubShop=()=>[...shopRows(HOUSE,S.K.house),el('h3','','Personal, se paga cada semana'),...Object.keys(STAFF).map(k=>{const l=S.K.staff[k],D=STAFF[k],c=D.c[l],d=el('div','');d.style.cssText='flex:none;display:grid;gap:6px';if(c!=null)d.append(btn(l?'Mejorar':'Contratar',()=>{S.K.staff[k]++;chime();save();refresh()},'s'));if(l)d.append(btn('Despedir',()=>{S.K.staff[k]=0;save();refresh()},'s alt'));return row(icon(k),D.n,[D.d,(l?'Ahora: '+money(D.c[l-1]):'')+(c!=null?(l?'. Siguiente: ':'Desde ')+money(c):'')+' por semana',pips(l)],d)})];
 /* ================= Tu casa ================= */
-const segT=(a,b)=>el('div','seg',...[['casa',a],['otro',b]].map(([k,n])=>{const x=el('button','',n);x.setAttribute('aria-pressed',subT==k);x.onclick=()=>{if(busy||subT==k)return;subT=k;beep(420,.05,.03);refresh();$('body').scrollTop=0};return x}));
+const segT=(a,b,c)=>el('div','seg',...[['casa',a],['otro',b],...(c?[['sede',c]]:[])].map(([k,n])=>{const x=el('button','',n);x.setAttribute('aria-pressed',subT==k);x.onclick=()=>{if(busy||subT==k)return;subT=k;beep(420,.05,.03);refresh();$('body').scrollTop=0};return x}));
 const hogarC=k=>HOGAR[k].c[hogar()[k]],hogarOk=k=>{const c=hogarC(k);return c!=null&&S.cash>=c&&casaNv()>=pideNv(hogar()[k])};
 const mejorable=()=>Object.keys(HOGAR).some(k=>hogarOk(k)&&hogarC(k)<S.cash*.35);
 /* Dónde queda cada cosa: sirve para tocarla y para celebrar la compra */
@@ -102,15 +104,24 @@ async function mejora(k){const h=hogar(),c=hogarC(k);if(busy||!hogarOk(k))return
 function casaShop(){const h=hogar(),n=casaNv(),t=confort(),f=n<5?(t-n*4)/4*100:100;return[el('div','rk',icon('sala'),el('div','',el('b','','Nivel '+(n+1)+': '+CASAN[n]),bar(f),el('small','','+'+Math.floor(t/3)+' energía por noche y +'+Math.round(t*1.5)+'% en directos'))),
   el('p','',S.C||S.K?'Esta casa es tuya, no del equipo: lo que compres se queda contigo aunque cambies de club.':'Lo que compres se queda contigo toda la carrera.'),
   ...Object.keys(HOGAR).map(k=>{const D=HOGAR[k],l=h[k],c=D.c[l],q=pideNv(l),cerrado=c!=null&&n<q,b=c==null?el('small','','Al máximo'):cerrado?el('small','cand','Abre en casa nivel '+(q+1)):btn(money(c),()=>mejora(k),'s');if(c!=null&&!cerrado)b.disabled=S.cash<c;return row(icon(k),D.n,[D.d,pips(l)],b)}),el('p','','Toca las cosas de tu casa: casi todas responden.')]}
+/* ================= Sede del equipo que te fichó ================= */
+const SITIOE={jue:[-2.4,1,0],sala:[2.15,.6,-.55],tele:[2.15,1.4,-3.5],coc:[2.6,.8,2.1],luz:[-2,1.7,-3.6]};
+function subeSede(k){if(busy||!sedeSube(k)){beep(180,.15,.05,'square');return}const D=club().sede,abre=(k=='sala'||k=='tele')&&D[k]==1&&D.sala&&D.tele;chime();save();refresh();burst(...SITIOE[k],16);if(abre){confetti();say('¡Se abre el análisis!','La sede ya tiene tele y sala. Ahora pueden juntarse a ver repeticiones y descubrir el plan del rival.')}}
+function sedeShop(){const C=club();return[el('div','rk',crestMe(),el('div','',el('b','','Fondo del equipo: '+money(C.fon)),el('small','','El club pone '+money(fondoSem())+' por semana y lo mismo por cada partido oficial que ganen'))),
+  el('p','','El fondo paga primero. Si no alcanza, puedes poner el resto de tu bolsa. Las mejoras son del equipo: si te vas, se quedan.'),
+  ...Object.keys(SEDE).map(k=>{const D=SEDE[k],l=C.sede[k],c=sedeC(k),p=c==null?0:sedePone(k),b=c==null?el('small','','Al máximo'):btn(p?p==c?money(c):'Pones '+money(p):'Mejorar',()=>subeSede(k),'s'+(p?' alt':''));b.id='se-'+k;if(c!=null)b.disabled=S.cash<p;return row(icon({jue:'pc',luz:'luces'}[k]||k),D.n,[D.d,D.ef+(p&&p<c?'. Cuesta '+money(c):!p&&c!=null?'. El fondo paga '+money(c):''),pips(l)],b)})]}
 const PAN={
  hoy(){const L=actList(),n=[];if(S.L){const f=fixture();n.push(f?el('p','next',crest(f.op.n,f.op.c),el('span','','Sábado: '+f.t+' contra '+f.op.n)):el('p','next','Sin partido este sábado'))}
-  return[...n,el('div','acts',...L.map(k=>{const a=ACT[k],x=blocked(k),b=el('button','act'+(k=='solo'||k=='kscrim'?' main':''),icon(a.i),a.c);b.id='a-'+k;b.title=a.n+': '+a.d;b.setAttribute('aria-label',b.title+(x?'. '+x:''));if(busy||x)b.setAttribute('aria-disabled','true');b.onclick=()=>x&&!busy?(adFree('e')?adEnergy():(pop(x,0),beep(180,.12))):doIt(k);return b}))]},
+  /* En la sede salen las actividades de los cinco; en tu casa, las tuyas y la puerta a la sede */
+  const ir=(id,ic,t,x,v)=>{const b=el('button','act ir',ic,t);b.id=id;b.title=x;b.setAttribute('aria-label',x);b.onclick=()=>{if(busy)return;vista=v;beep(420,.05,.03);refresh()};return b},svg=k=>{const e=el('span','ico');e.innerHTML=SVG(TI_[k]);return e};
+  return[...n,el('div','acts',...actList(vista).map(k=>{const a=ACT[k],x=blocked(k),c=cerrado(k),b=el('button','act'+(/^(solo|kscrim|scrim)$/.test(k)?' main':''),icon(k=='mac'||k=='eanal'?'tele':a.i),k=='rest'&&S.blk<TARDE?'Siesta':a.c);b.id='a-'+k;b.title=a.n+': '+a.d;b.setAttribute('aria-label',b.title+(x?'. '+x:''));if(c)b.append(el('i','cuando',c[1]));else if(k=='scrim'||k=='kscrim')b.append(el('i','cuando','Los 5'));if(busy||x)b.setAttribute('aria-disabled','true');b.onclick=()=>x&&!busy?(!c&&adFree('e')?adEnergy():(pop(x,0),beep(180,.12))):doIt(k);return b}),
+   S.C&&(vista?ir('a-casa',svg('mia'),'Mi casa','Volver a tu casa',0):ir('a-sede',svg('equipo'),'Equipo','Ir a la sede: jugar los cinco, análisis, correr, directo y convivir',1)))]},
  yo(){const m=S.me,t=S.troph;return[el('div','me',face(m.look,S.K?S.K.c:S.C?S.C.c:SHIRT[m.look.sh]),el('div','',el('span','num',m.nick),el('small','',title()+', '+ROLES[m.role]+', '+m.age+' años'),el('small','','Nivel '+Math.round(ovr(m))+' de 99'),el('small','',short(S.fans)+' seguidores'))),statBars(m),
   el('h3','','Carrera'),rankBox(),el('p','','Clasificatorias: '+S.wl[0]+' ganadas, '+S.wl[1]+' perdidas. Mejor rango: '+rankName(S.best)+'.'),el('p','',t.length?'Trofeos: '+t.map(x=>x.n).join(', ')+'.':'Todavía no hay trofeos en la repisa.'),difBox(),btn('Empezar de nuevo',reset,'alt'),legal()]},
  equipo(){return S.K?squad():S.C?contract():teams()},
  liga(){const L=S.L,T=table(L),tb=el('table','',el('tr','',el('th','','Equipo'),el('th','','G'),el('th','','P')),...T.map(i=>{const t=L.te[i],n=el('td','',crestT(t),t.n);const r=el('tr',t.me?'mine':'',n,el('td','',''+t.w),el('td','',''+t.l));return r}));
   const tr=TIERS[L.t];return[el('h3','',tr.n),el('p','',L.sw<=7?'Jornada '+L.sw+' de 7. Los primeros cuatro van a semifinales.':L.sw==8?'Semifinales este sábado.':L.sw==9?'Final este sábado: '+L.fin.map(i=>L.te[i].n).join(' contra ')+'.':L.champ>=0?'Campeón: '+L.te[L.champ].n+'.':''),tb,el('p','','Premio al campeón: '+money(tr.prize)+(S.K?S.K.t<3?'. El campeón asciende y los dos últimos descienden.':'. Los finalistas van al Mundial.':L.t==3?'. Los finalistas van al Mundial.':'.'))]},
- tienda(){return[segT('Mi casa','Mi equipo gamer'),...adRow(),...(subT=='casa'?casaShop():[el('p','','Todo esto aparece en tu cuarto gamer y se queda contigo.'),...shopRows(GEAR,S.gear)])]},
+ tienda(){return[segT('Mi casa','Mi setup',S.C&&'Sede'),...adRow(),...(subT=='sede'?sedeShop():subT=='casa'?casaShop():[el('p','','Todo esto aparece en tu cuarto gamer y se queda contigo.'),...shopRows(GEAR,S.gear)])]},
  casa(){return[segT('Mi casa','Casa del club'),...(subT=='casa'?casaShop():clubShop())]},
  marcas(){const K=S.K,n=spSlots();return[...adRow(),el('h3','','Contratos activos: '+K.sp.length+' de '+n),...(K.sp.length?K.sp.map(s=>row(null,s.n,[money(s.w)+' por semana, quedan '+s.wk,s.ok?'Objetivo cumplido, bono cobrado':s.d+' ('+Math.min(s.p,s.q)+' de '+s.q+')',bar(s.p/s.q*100)])):[el('p','','Nadie patrocina al club todavía.')]),
   el('h3','','Propuestas'),...(K.spo.length?K.spo.map(s=>{const b=btn('Firmar',()=>{K.sp.push(s);K.spo=K.spo.filter(x=>x!=s);chime();save();refresh()},'s');b.disabled=K.sp.length>=n;return row(null,s.n,[money(s.w)+' por semana, '+s.wk+' semanas',s.d+'. Bono: '+money(s.bon)],b)}):[el('p','','Usa «Reunirse con marcas» para conseguir propuestas.')]),K.sp.length>=n?el('p','','Asciende o mejora el estudio para tener más espacios.'):'',weekly()]},
@@ -118,9 +129,13 @@ const PAN={
 };
 const weekly=()=>{const i=S.K.sp.reduce((s,x)=>s+x.w,0)+merch(),o=houseRent()+payroll()+staffPay();return el('p','','Cada semana entran '+money(i)+' y salen '+money(o)+'.')};
 const difBox=()=>el('div','',el('h3','','Dificultad de las partidas'),el('div','seg',...DIF.map((d,i)=>{const b=el('button','',d.n);b.id='dif-'+i;b.setAttribute('aria-pressed',i==(S.dif??1));b.onclick=()=>{S.dif=i;beep(500,.06);save();refresh()};return b})));
-function foundBox(){const r=foundReq(),b=btn('Fundar mi equipo',found,'sun');b.disabled=!r.every(x=>x[1])||busy;return[el('h3','','Tu propio equipo'),...r.map(x=>el('p',x[1]?'ok':'nok',x[0],bar(x[2]*100))),b]}
-function teams(){return[el('p','','Pide una prueba por semana. Es una partida real: necesitas calificación de 6.8 o más para que te firmen.'),...[0,1].map(t=>{const T=TIERS[t],k=S.lp>=T.min,b=btn('Pedir prueba',()=>tryout(t),'s');b.disabled=!canTry(t)||busy||S.energy<15;return row(null,T.n,[k?(S.tried==S.week?'Vuelve a intentarlo la próxima semana':S.energy<15?'Necesitas 15 de energía':'Te reciben'):'Desde rango '+RANKS[rank(T.min)][0],'Nivel típico '+T.str+', paga unos '+money(T.sal)+' por semana'],b)}),row(null,TIERS[2].n+' e '+TIERS[3].s,['Solo contratan a quien destaca una temporada completa en la división anterior.']),...foundBox()]}
-function contract(){const C=S.C;return[el('div','me',crestMe(),el('div','',el('span','num',C.n),el('small','',TIERS[C.t].n),el('small','',money(C.sal)+' por semana'),el('small','','Calificación media: '+(C.rs.length?(C.rs.reduce((a,b)=>a+b)/C.rs.length).toFixed(1):'sin partidos')))),el('p','','Con '+RENEW+' o más te renuevan al final de la temporada. Si destacas, te buscan equipos mejores.'),el('h3','','Compañeros'),...C.mates.filter(p=>p.role!=S.me.role).map(p=>row(face(p.look,C.c),p.nick,[ROLES[p.role]+', '+p.age+' años'],el('span','num',''+Math.round(ovr(p))))),...foundBox()]}
+/* Metas en dos columnas: dibujo, avance y lo que falta */
+const meta=(ic,t,x,p,ok,b)=>{const c=el('div','meta'+(ok?' listo':''),ic,el('b','',t),el('small','',x),b||bar(p*100));if(ok&&!b){const k=el('i','lista');k.innerHTML=SVG('<path d="m5 12.500 4.500 4.500L19 7.500"/>');c.append(k)}return c};
+const insig=r=>{const m=el('span','bdg');m.innerHTML=badge(r);return m};
+function foundBox(){const r=foundReq(),ok=r.every(x=>x[1]),b=btn('Fundar',found,'s sun');b.id='fundar';b.disabled=!ok||busy;const n=r.filter(x=>x[1]).length,T=[['copa','Súper pro',r[0][1]?'Logrado':'Gana la Liga Nacional o un partido del Mundial'],['coin',money(FOUND.cash),r[1][1]?'Logrado':'Llevas '+money(S.cash)],['cam',short(FOUND.fans)+' fans',r[2][1]?'Logrado':'Llevas '+short(S.fans)]];
+  return[el('h3','','Tu propio equipo'),el('div','metas',...T.map((t,i)=>meta(icon(t[0]),t[1],t[2],r[i][2],r[i][1])),meta(crest('Mi club',0xffca3a,'lobo'),'Mi club',ok?'Todo listo':n+' de 3 metas',n/3,ok,b))]}
+function teams(){return[el('h3','','Que te fiche un equipo'),el('div','metas',...[0,1].map(t=>{const T=TIERS[t],k=S.lp>=T.min,b=k&&btn('Pedir prueba',()=>tryout(t),'s');if(b){b.id='prueba-'+t;b.disabled=!canTry(t)||busy||S.energy<15}return meta(insig(rank(T.min)),T.n,k?S.tried==S.week?'Otra vez la próxima semana':S.energy<15?'Necesitas 15 de energía':'Paga '+money(T.sal)+' por semana':'Llega a '+RANKS[rank(T.min)][0]+', faltan '+Math.ceil(T.min-S.lp).toLocaleString('es-MX')+' puntos',cl(S.lp/T.min,0,1),k,b)})),el('p','','La prueba es una partida real, una vez por semana. Con calificación de 6.8 o más te firman. A la Liga Nacional y a la Internacional se llega destacando.'),...foundBox()]}
+function contract(){const C=S.C;return[el('div','me',crestMe(),el('div','',el('span','num',C.n),el('small','',TIERS[C.t].n),el('small','',money(C.sal)+' por semana'),el('small','','Calificación media: '+(C.rs.length?(C.rs.reduce((a,b)=>a+b)/C.rs.length).toFixed(1):'sin partidos')))),el('p','','Química del equipo: '+Math.round(club().syn)+' de 100. Jugar y convivir la suben; con más química juegan mejor los sábados.',bar(C.syn,'#3f8fd0')),(()=>{const b=btn('Mejorar la sede',()=>{if(busy)return;tab='tienda';subT='sede';refresh();$('body').scrollTop=0},'alt');b.id='ver-sede';return b})(),el('p','sep','Con '+RENEW+' o más te renuevan al final de la temporada. Si destacas, te buscan equipos mejores.'),el('h3','','Compañeros'),...C.mates.filter(p=>p.role!=S.me.role).map(p=>row(face(p.look,C.c),p.nick,[ROLES[p.role]+', '+p.age+' años'],el('span','num',''+Math.round(ovr(p))))),...foundBox()]}
 function squad(){const K=S.K,n=[el('div','me',crestMe(),el('div','',el('span','num',K.n),el('small','',TIERS[K.t].n))),el('p','','Fuerza del equipo '+Math.round(clubPow())+', la liga promedia '+TIERS[K.t].str+'. Química '+Math.round(K.syn)+' de 100.',bar(K.syn,'#3f8fd0'))];K.ros.forEach((p,r)=>{if(!p){n.push(row(null,ROLES[r]+' vacante',['Sin titular pierdes mucha fuerza. Ficha a alguien.'],r==S.me.role?btn('Jugar yo',()=>{meIn();save();refresh()},'s'):''));return}
    const b=btn(p.me?'Retirarme':'Liberar',async()=>{const k=await say(p.me?'¿Dejar la titularidad?':'¿Liberar a '+p.nick+'?',p.me?'Diriges desde fuera. Puedes volver cuando quieras.':'Pagas '+money(p.sal*2)+' de liquidación.',['Sí, adelante','Cancelar']);if(k==0){releaseP(r);save();refresh()}},'s alt');
    n.push(row(face(p.look,K.c),p.nick+(p.me?' (tú)':''),[ROLES[r]+', '+p.age+' años'+(p.me?'':', '+money(p.sal)+' por semana'),'Mec '+Math.round(p.mec)+', vis '+Math.round(p.mac)+', com '+Math.round(p.com)+', tem '+Math.round(p.tem)+(p.me?'':'. Contrato: '+p.ct+' semanas')],el('div','lado',el('span','num',''+Math.round(ovr(p))),b)))});
@@ -139,15 +154,17 @@ async function found(){if(busy||!foundReq().every(r=>r[1]))return;let c=0x3fa7b5
 
 /* ================= Día a día ================= */
 const lock=b=>{busy=b;refresh()};
-async function doIt(k){if(busy||blocked(k))return;tab='hoy';vista=0;lock(true);act=k;beep(480,.08,.05,'triangle');
+async function doIt(k){if(busy||blocked(k))return;const e=!!ACT[k].s;tab='hoy';vista=e?1:0;horaObj=horaFin();lock(true);act=k;beep(480,.08,.05,'triangle');
   if(k=='solo'){doAct(k);hud();await wait(calm?0:250);const M=soloMatch();await playMatch(M);}
-  else if(k=='stream')await directo();
-  else{if(k=='scrim'){vista=1;setScene('base');toma='equipo';document.body.classList.add('juego')}await wait(calm?200:k=='scrim'?3200:/^(rest|ktac|kcont|krest|kspon)$/.test(k)?1500:1000);const o=doAct(k);o.forEach((x,i)=>{pop(x[0],x[1],i)});chime(o.every(x=>x[1]));hud();await wait(900);if(k=='scrim'){toma='';vista=0;document.body.classList.remove('juego');refresh()}if(k=='kspon'||k=='kscout'){tab=k=='kspon'?'marcas':'fich'}}
+  else if(k=='scrim'||k=='kscrim'){await wait(calm?0:300);await playMatch(practica())}
+  else if(k=='stream'||k=='estream')await directo(e);
+  else if(k=='gym'||k=='erun')await ejercicio(k);
+  else{if(k=='mac')mira=[-1.9,2.3];if(k=='eanal')mira=[1.7,-2];if(k=='econv')mira=[2.2,1.6];await wait(calm?200:/^(eanal|econv)$/.test(k)?3400:k=='mac'?2300:/^(rest|ktac|kcont|krest|kspon)$/.test(k)?1500:1000);const o=doAct(k);o.forEach((x,i)=>{pop(x[0],x[1],i)});chime(o.every(x=>x[1]));hud();await wait(900);if(mira){mira=null;pan=[0,0]}if(k=='kspon'||k=='kscout'){tab=k=='kspon'?'marcas':'fich'}}
   await endBlock()}
 async function endBlock(){const e=rollEvent();if(e){const i=await say(e.t,e.x,e.o.map(o=>o[0]));await say(e.t,evDo(e,i))}
-  const r=advance();act=null;if(r!='bloque'){act='noche';hud();await wait(calm?0:900);$('dream').textContent=r=='finde'?'Fin de semana':DAYS[S.day];$('dream').classList.add('on');await wait(700);act=null;actors={};$('dream').classList.remove('on')}
+  const r=advance();act=null;if(r=='bloque')horaObj=null;else vista=0;if(r!='bloque'){act='noche';hud();await wait(calm?0:900);$('dream').textContent=r=='finde'?'Fin de semana':DAYS[S.day]+', 10:00 am';horaObj=null;$('dream').classList.add('on');await wait(700);act=null;actors={};$('dream').classList.remove('on')}
   save();if(r=='finde')await weekend();lock(false);save()}
-async function resume(){if(S.q.length||S.day>=5){busy=true;refresh();if(S.day>=5)await weekend();else await runQueue();lock(false);save()}}
+async function resume(){horaObj=null;if(S.q.length||S.day>=5){busy=true;refresh();if(S.day>=5)await weekend();else await runQueue();lock(false);save()}}
 async function weekend(){hud();let f;
   while(S.L&&S.L.done!==S.L.sw&&(f=fixture())){const plan=await prematch(f),M=teamMatch(plan);await playMatch(M);if(f.cup==null)S.L.done=S.L.sw;save();if(f.cup!=null&&S.L.cup==3){await winCup()}}
   const w=weekEnd();S.q=w.q;save(1);refresh();const sum=w.lines.reduce((s,l)=>s+l[1],0);
@@ -162,24 +179,24 @@ async function runQueue(){while(S&&S.q.length){const c=S.q[0];
   if(c.k=='temporada'&&S.L){const L=S.L,champ=L.te[L.champ];if(S.K){const r=clubSeason();if(r.mv>0||r.pos==1)confetti();await say(r.mv>0?'¡Ascenso!':r.mv<0?'Descenso':'Fin de temporada','Terminas en el lugar '+r.pos+' de la '+TIERS[r.old].n+'. '+(r.mv>0?'Suben los sueldos, los rivales y las marcas.':r.mv<0?'Toca reconstruir.':'Campeón: '+champ.n+'.')+' Empieza la '+TIERS[r.t].n+'.')}
     else if(S.C){const{o,av}=seasonOffers(),n=S.C.n;if(!o.length){leaveTeam();await say('Nadie renueva','Calificación media de '+av.toFixed(1)+'. '+n+' no te ofrece contrato y vuelves a tu recámara.')}else{const x=await offers(o,'Fin de temporada','Campeón: '+champ.n+'. Tu calificación media fue '+av.toFixed(1)+'. Elige dónde sigue tu carrera.');if(x){sign(x);await say('Firmas con '+x.n,TIERS[x.t].n+'. La temporada empieza este sábado.')}else leaveTeam()}}}
   S.q.shift();actors={};refresh();save(1)}}
-async function tryout(t){if(busy||!canTry(t))return;lock(true);act='solo';S.tried=S.week;S.energy=cl(S.energy-12,0,100);save();const M=tryMatch(t);await playMatch(M);if(M.ra>=6.8){const o=await offers([mkOffer(t)],'¡Pasaste la prueba!','Calificación '+M.ra+'. El entrenador quiere firmarte.');if(o){sign(o);confetti();await say('Firmas con '+o.n,'Ya eres profesional. Juega bien los sábados y te renovarán.')}}else await say('No esta vez','Calificación '+M.ra+' y pedían 6.8. Entrena y vuelve la próxima semana.');
+async function tryout(t){if(busy||!canTry(t))return;lock(true);act='solo';S.tried=S.week;S.energy=cl(S.energy-12,0,100);save();const M=tryMatch(t);await playMatch(M);if(M.ra>=6.8){const o=await offers([mkOffer(t)],'¡Pasaste la prueba!','Calificación '+M.ra+'. El entrenador quiere firmarte.');if(o){sign(o);confetti();await say('Firmas con '+o.n,'Ya eres profesional. Toca «Equipo» para ir a la sede: ahí juegan los cinco, conviven y la van mejorando.')}}else await say('No esta vez','Calificación '+M.ra+' y pedían 6.8. Entrena y vuelve la próxima semana.');
   await endBlock()}
-async function prematch(f){const L=S.L,know=S.prep||(S.K&&S.K.staff.ana),mine=S.K?clubPow():(()=>{const C=S.C,m=C.mates.filter(p=>p.role!=S.me.role).reduce((s,p)=>s+ovr(p),0)/4;return myPow()*.34+m*.66})();
-  const st=know?'Analizaste a '+f.op.n+': suelen jugar '+STRAT[f.op.st][0].toLowerCase()+'.':'No sabes cómo juegan. '+(S.K?'Una sesión táctica o un analista lo revela.':'Estudiar repeticiones durante la semana lo revela.');
+async function prematch(f){const L=S.L,know=S.prep||(S.K&&S.K.staff.ana),mine=S.K?clubPow():equipoPow();
+  const st=know?'Analizaste a '+f.op.n+': suelen jugar '+STRAT[f.op.st][0].toLowerCase()+'.':'No sabes cómo juegan. '+(S.K?'Una sesión táctica o un analista lo revela.':'Un análisis en la sede lo revela.');
   return card([el('h2','',f.t),el('div','vs',el('div','',crestMe(),el('span','num',''+Math.round(mine)),el('b','',S.K?S.K.n:S.C.n)),el('span','num','vs'),el('div','',crest(f.op.n,f.op.c),el('span','num',''+Math.round(f.op.s)),el('b','',f.op.n))),el('p','',st),el('h3','','Elige el plan')],STRAT.map(s=>{const e=el('span','',s[0],el('small','',s[1]));return e}))}
 
 /* ================= Partida ================= */
 let playing=null,speed=1;
 function lineup(M){const t=(c)=>[0,1,2,3,4].map(()=>({look:{...randLook(),hs:1}})),B=t();let A;if(S.K)A=S.K.ros.map(p=>p&&{look:{...p.look,hs:1},me:p.me});else{A=t();if(S.C)S.C.mates.forEach(p=>A[p.role]={look:{...p.look,hs:1}});A[S.me.role]={look:{...S.me.look,hs:1},me:1}}return[A,B]}
-function playMatch(M){return new Promise(res=>{const big=M.mode!='solo';
-  if(big){let cb=M.cb;if(cb==M.ca)cb=0x8a78d6;M.cb=cb;const fin=M.mode=='cup'?4:M.mode=='liga'&&S.L.sw==9?S.L.t+1:0;ARC=[M.ca,cb,fin,M.na,M.nb,S.K?S.K.e:undefined];arena=lineup(M);mood3d=null;setScene('arena',true)}else{setScene('cuarto');zoom=1;pan=[0,0];toma='cam';gesto='juega'}
+function playMatch(M){return new Promise(res=>{const pr=M.mode=='practica',big=M.mode!='solo'&&!pr;
+  if(big){let cb=M.cb;if(cb==M.ca)cb=0x8a78d6;M.cb=cb;const fin=M.mode=='cup'?4:M.mode=='liga'&&S.L.sw==9?S.L.t+1:0;ARC=[M.ca,cb,fin,M.na,M.nb,S.K?S.K.e:undefined];arena=lineup(M);mood3d=null;setScene('arena',true)}else if(pr){setScene(S.K?'casa':'base');zoom=1;pan=[0,0];toma=S.K?'club':'equipo';gesto='juega'}else{setScene('cuarto');zoom=1;pan=[0,0];toma='cam';gesto='juega'}
   document.body.classList.add('juego');
   $('tabs').replaceChildren();$('avisos').replaceChildren();document.body.classList.remove('bar1');$('dock').querySelector('.top')?.remove();const map=el('canvas');map.width=map.height=380;map.setAttribute('role','img');map.setAttribute('aria-label','Mapa de la partida');const feed=el('div');feed.id='feed';feed.setAttribute('aria-live','polite');
   const ks=el('span','num'),gb=el('b'),gb2=el('b'),tm=el('small'),ctl=el('div','ctl'),dec=el('div','dec');gb.style.background=hex(M.ca);gb2.style.cssText='flex:1;background:'+hex(M.cb);
   const sp=btn('Velocidad ×'+speed,()=>{speed=speed==1?2:speed==2?4:1;sp.textContent='Velocidad ×'+speed},'alt'),sk=btn('Saltar',()=>{autoMatch(M);end()},'alt');ctl.append(sp,sk);
-  $('body').replaceChildren(el('div','score',el('span','',...(big?[crest(M.na,M.ca,S.K?S.K.e:undefined)]:[]),M.na),el('div','',ks),el('span','',M.nb,...(big?[crest(M.nb,M.cb)]:[]))),el('div','gold',gb,gb2),el('div','play',map,feed),dec,ctl);
-  const O=big?null:capa(el('b','cla','Clasificatoria'),el('span','',rankName(S.lp)));let tb=3.5;
-  if(O&&S.C){const cam=btn('Ver equipo',()=>{const cu=at=='cuarto';setScene(cu?'base':'cuarto');vista=cu?1:0;zoom=1;pan=[0,0];toma=cu?'equipo':'cam';cam.textContent=cu?'Mi cámara':'Ver equipo'},'alt');ctl.prepend(cam)}
+  $('body').replaceChildren(el('div','score',el('span','',...(big||pr?[crest(M.na,M.ca,S.K?S.K.e:undefined)]:[]),M.na),el('div','',ks),el('span','',M.nb,...(big||pr?[crest(M.nb,M.cb)]:[]))),el('div','gold',gb,gb2),el('div','play',map,feed),dec,ctl);
+  const O=big?null:capa(el('b','cla',pr?'Práctica de los cinco':'Clasificatoria'),el('span','',pr?'Química '+Math.round((S.K||S.C).syn):rankName(S.lp)));let tb=3.5;
+  if(O&&S.C&&!pr){const cam=btn('Ver equipo',()=>{const cu=at=='cuarto';setScene(cu?'base':'cuarto');vista=cu?1:0;zoom=1;pan=[0,0];toma=cu?'equipo':'cam';cam.textContent=cu?'Mi cámara':'Ver equipo'},'alt');ctl.prepend(cam)}
   /* Lo que dice y hace el personaje según la partida */
   const reac=e=>{if(!O)return;const m=['pelea','obj','fin','bien','mal'].includes(e.k);if(!m&&Math.random()<.55)return;if(e.s)O.haz('sufre',pick(['¡No puede ser!','Uy, casi','Respira...','¿De dónde salió?','Esa dolió']),m?1.8:1.2);else O.haz('celebra',pick(m?['¡Vamos!','¡Eso, equipo!','¡Qué jugada!','¡A la torre!']:['¡Buena!','¡Lo tengo!','Fácil','¡Sí!']),m?1.8:1.1)};
   /* Oportunidades: tocarlas a tiempo da una pequeña ventaja */
@@ -207,7 +224,7 @@ function playMatch(M){return new Promise(res=>{const big=M.mode!='solo';
    const kd=M.club?[]:[el('div','chips',el('span','','Calificación '+M.ra),el('span','',M.kda.join(' / ')))];
    const ad=M.mode=='solo'&&adFree('p')?adPts(M):0,pick=await card([el('h2','',M.win?'Victoria':'Derrota'),el('div','big '+(M.win?'good':'bad'),M.k[0]+' : '+M.k[1]),...kd,...o.map(x=>el('p',x[1]?'good':'bad',x[0])),M.mode=='solo'&&rankBox()].filter(Boolean),ad>0?['Continuar',M.win?'Ver anuncio: +'+ad+' puntos':'Ver anuncio y no perder puntos']:undefined);
    if(pick==1&&await watch('p',()=>{S.lp+=ad;S.best=Math.max(S.best,S.lp)}))await card([el('h2','','+'+ad+' puntos'),rankBox()]);
-   playing=null;act=null;toma='';vista=0;gesto='juega';if(O)O.fin();document.body.classList.remove('juego');if(big){arena=null;mood3d=null;at=homeScene();sceneKey='';actors={}}refresh();res(M)}})}
+   playing=null;act=null;toma='';vista=pr&&S.C?1:0;gesto='juega';if(O)O.fin();document.body.classList.remove('juego');if(big){arena=null;mood3d=null;at=homeScene();sceneKey='';actors={}}refresh();res(M)}})}
 
 /* ================= Directo: cámara web, chat y reacciones ================= */
 const GENTE=['lunita_gg','panfilo77','sofi.mid','elprofe','maxcoffee','gato_ninja','tere_main','dondelag','ari.exe','kiwi23','nopalito','juanpi_tv'],TINTE=['#c2359b','#2d6fd1','#a8590a','#1b7f58','#7a4fd0','#c23b2a'];
@@ -217,7 +234,7 @@ function capa(...et){const L=$('live'),dice=el('div','dice');let t=0,fin=0;L.rep
   const haz=(g,x,d=2.2)=>{gesto=g;fin=t+d;dice.textContent=x||'';dice.classList.toggle('on',!!x)};
   return{haz,tick:dt=>{t+=dt;if(gesto!='juega'&&t>fin)haz('juega','')},fin:()=>{L.hidden=true;L.replaceChildren()},
    amor:n=>{if(calm)return;for(let i=0;i<n;i++){const h=el('i','cor');h.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 21C5 15.500 2.500 12 2.500 8.300 2.500 5.300 4.700 3.500 7.200 3.500c2 0 3.700 1.100 4.800 3 1.100-1.900 2.800-3 4.800-3 2.500 0 4.700 1.800 4.700 4.800 0 3.700-2.500 7.200-9.500 12.700z" fill="'+pick(['#ff5f87','#ffb23e','#8f7bf0','#46c8bd'])+'"/></svg>';h.style.right=R(12,64)+'px';h.style.animationDelay=i*.13+'s';L.append(h);setTimeout(()=>h.remove(),2600)}}}}
-function directo(){return new Promise(async res=>{const D=calm?8:18;zoom=1;pan=[0,0];gesto='juega';vista=0;setScene('cuarto');toma='cam';document.body.classList.add('juego','vivo');$('avisos').replaceChildren();
+function directo(eq){return new Promise(async res=>{const D=calm?8:18;zoom=1;pan=[0,0];gesto='juega';vista=eq?1:0;setScene(eq?'base':'cuarto');toma=eq?'equipo':'cam';document.body.classList.add('juego','vivo');$('avisos').replaceChildren();
   $('dock').querySelector('.top')?.remove();document.body.classList.remove('bar1');
   const ver=el('span','',''),rel=el('span',''),{haz,tick,amor,fin:quita}=capa(el('b','','En vivo'),ver,rel);
   const chat=el('div');chat.id='chat';chat.setAttribute('aria-live','off');const ctl=el('div','ctl');
@@ -229,9 +246,19 @@ function directo(){return new Promise(async res=>{const D=calm?8:18;zoom=1;pan=[
     if(cola&&t>cola.t){const c=cola;cola=null;haz(c.g,c.x.replace('%',c.n),2.4);amor(c.g=='celebra'?5:2)}
     if(t>nx){if(!cola&&gesto=='juega'&&mz.length&&Math.random()<.62){const m=mz.pop(),n=nm();linea(n,m[0]);cola={t:t+1,g:m[1],x:m[2],n};haz('lee','',3)}else linea(nm(),pick(SUELTO));nx=t+R(.55,1.25)}
     if(t>D)cierra()};
-  async function cierra(){if(fuera)return;fuera=true;ctl.hidden=true;haz('saluda','¡Gracias por venir!',9);amor(6);const o=doAct('stream');o.forEach((x,i)=>pop(x[0],x[1],i));chime();await wait(calm?600:1700);
+  async function cierra(){if(fuera)return;fuera=true;ctl.hidden=true;haz('saluda','¡Gracias por venir!',9);amor(6);const o=doAct(eq?'estream':'stream');o.forEach((x,i)=>pop(x[0],x[1],i));chime();await wait(calm?600:1700);
     playing=null;quita();toma='';gesto='juega';document.body.classList.remove('juego','vivo');refresh();res()}
-  if(S.C||hogar().luces)ctl.prepend(luz())})}
+  if(!eq&&(S.C||hogar().luces))ctl.prepend(luz())})}
+
+/* ================= Ejercicio: parque por la mañana, gimnasio por la tarde =================
+   Tocar el botón sube el ritmo; el ritmo medio mejora un poco el resultado */
+function ejercicio(k){return new Promise(res=>{const eq=k=='erun',par=eq||S.blk==0,D=calm?4:9;ejer.t=0;ejer.r=.35;ejer.a=-.9;ejer.eq=eq;toma='';setScene(par?'parque':'gimnasio');zoom=1;document.body.classList.add('juego');document.body.classList.remove('bar1');$('avisos').replaceChildren();$('dock').querySelector('.top')?.remove();
+  const cu=el('span',''),{haz,tick,fin:quita}=capa(el('b','cla',par?'En el parque':'En el gym'),cu),b=el('b'),ctl=el('div','ctl');let t=0,suma=0,n=0,reps=0,fuera=false,ultimo=-9;b.style.background='var(--verde)';
+  const mas=btn(par?'¡Más rápido!':'¡Una más!',()=>{if(fuera)return;ejer.r=Math.min(1,ejer.r+.13);reps++;beep(420+ejer.r*420,.07,.05,'triangle');if(t-ultimo>1.6){ultimo=t;haz('juega',pick(par?eq?['¡Vamos juntos!','¡No se queden!','¡Buen paso!']:['¡Buen ritmo!','Qué rico aire','¡Una vuelta más!']:['¡Sí se puede!','¡Arriba!','Fuerza...']),1.4)}});mas.id='ritmo';
+  ctl.append(mas,btn('Terminar',()=>cierra(),'alt'));$('body').replaceChildren(el('h2','',eq?'Corren los cinco':par?'Correr en el parque':'Pesas en el gym'),el('p','','Toca el botón para subir el ritmo: a mejor ritmo, más temple.'),el('i','bar alta',b),ctl);
+  let dq=0;playing=dt=>{t+=dt;tick(dt);dq=dt;ejer.r=Math.max(.2,ejer.r-dt*.17);suma+=ejer.r*dt;n+=dt;b.style.width=ejer.r*100+'%';cu.textContent=par?(ejer.t*.09).toFixed(2)+' km':Math.floor(ejer.t*4/6.283)+' repeticiones';if(t>D)cierra()};
+  async function cierra(){if(fuera)return;fuera=true;ctl.hidden=true;haz('juega',par?'¡Listo, a casa!':'¡Terminé!',9);S.ritmo=n?cl((suma/n-.2)/.6,0,1):0;const o=doAct(k);S.ritmo=0;o.forEach((x,i)=>pop(x[0],x[1],i));chime();await wait(calm?600:1700);
+    playing=null;quita();gesto='juega';pan=[0,0];document.body.classList.remove('juego');at=homeScene();sceneKey='';actors={};refresh();res()}})}
 const luz=()=>{const b=btn('Luces',()=>{color();beep(620,.06)},'alt');return b};
 
 /* ================= Creador de personaje ================= */
@@ -240,7 +267,7 @@ function creator(){const l=draft.look,step=(n,k,m,names)=>{const s=el('span'),up
   const inp=el('input');inp.id='nick';inp.maxLength=12;inp.placeholder='Tu apodo de jugador';inp.setAttribute('aria-label','Tu apodo');inp.value=draft.nick;inp.oninput=()=>draft.nick=inp.value;
   const seg=el('div','seg',...ROLES.map((r,i)=>{const b=el('button','',r);b.setAttribute('aria-pressed',i==draft.role);b.onclick=()=>{draft.role=i;[...seg.children].forEach((x,j)=>x.setAttribute('aria-pressed',i==j))};return b}));
   $('dock').querySelector('.top')?.remove();$('tabs').replaceChildren();$('body').replaceChildren(el('h2','','Be a Pro'),el('p','','Tienes 18 años, $1,200 y una computadora prestada. Llega a ser el mejor del mundo.'),inp,seg,el('div','grid',step('Pelo','hair',9,HAIRN),step('Color','hc',8),step('Piel','skin',5),step('Lentes','gl',3,['No','Redondos','Cuadrados']),step('Barba','beard',2,['No','Sí']),step('Sudadera','sh',6)),
-   btn('Empezar mi carrera',async()=>{const d=draft;newGame(d.nick.trim(),d.role,d.look);S.q=[];draft=null;actors={};tab='hoy';save(1);refresh();chime();await say('Cuatro bloques por día','Abajo están tus acciones: juega para subir de rango, entrena y duerme. Toca tu cara para ver tu perfil y los equipos; arriba a la derecha está la tienda, con mejoras para tu casa. Cada semana pagas $300: los directos dan dinero. En Oro puedes pedir tu primera prueba.',['A jugar'])}))}
+   btn('Empezar mi carrera',async()=>{const d=draft;newGame(d.nick.trim(),d.role,d.look);S.q=[];draft=null;actors={};tab='hoy';save(1);refresh();chime();await say('Despiertas a las 10:00 am','Cada cosa que haces gasta unas horas. Hasta las 6:00 pm puedes jugar, practicar, ir al gym o echar una siesta; desde las 6:00 pm haces directo. Toca tu cara para ver tu perfil y los equipos; arriba a la derecha está la tienda, con mejoras para tu casa. Cada semana pagas $300: los directos dan dinero. En Oro puedes pedir tu primera prueba.',['A jugar'])}))}
 
 /* ================= Tocar la casa ================= */
 function color(){const h=hogar();h.hue=(h.hue+1)%HUES.length;setScene('cuarto');save()}
@@ -266,8 +293,8 @@ cv.addEventListener('wheel',e=>{e.preventDefault();setZoom(zoom*Math.exp(-e.delt
 /* ================= Arranque ================= */
 function boot(d){let raw=null;try{raw=localStorage.getItem(KEY)}catch{}const a=d&&d.v==1?read(d):null,b=raw?read(raw):null,o=a&&b?(a.t>=b.t?a:b):a||b;$('coin').replaceChildren(icon('coin'));
   if(o)load(o);else start0();camera();
-  let last=performance.now(),sv=0;const loop=t=>{const dt=cl((t-last)/1000,0,.1);last=t;step3(dt);if(playing&&!paused)playing(dt);render();raf=requestAnimationFrame(loop)};let raf=requestAnimationFrame(loop);link();
-  window.__g={get S(){return S},set S(v){S=v},stop:()=>cancelAnimationFrame(raf),frame:dt=>{step3(dt);if(playing&&!paused)playing(dt);render()},refresh,load,restaurar:j=>{const o=read(j);if(o&&!S)load(o)},setTab:t=>{tab=t;refresh()},act:k=>act=k,playMatch,weekend,get busy(){return busy},pal:P}}
+  let last=performance.now(),sv=0;const loop=t=>{const dt=cl((t-last)/1000,0,.1);last=t;step3(dt);if(playing&&!paused)playing(dt);render();if(S)reloj2();raf=requestAnimationFrame(loop)};let raf=requestAnimationFrame(loop);link();
+  window.__g={get S(){return S},set S(v){S=v},stop:()=>cancelAnimationFrame(raf),frame:dt=>{step3(dt);if(playing&&!paused)playing(dt);render()},refresh,load,doIt,restaurar:j=>{const o=read(j);if(o&&!S)load(o)},setTab:t=>{tab=t;refresh()},act:k=>act=k,playMatch,weekend,get busy(){return busy},pal:P}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save(1)});
 window.claude?.hot?.snapshot(()=>{if(!S)return{};S.t=Date.now();return JSON.parse(JSON.stringify(S))});
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);

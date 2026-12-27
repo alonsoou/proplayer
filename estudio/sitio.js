@@ -10,7 +10,7 @@ outside=(m,seed,x0,x1,z0,z1)=>{m.box(120,.4,120,0,-.52,0,0x8fc47a,{r:0});const R
   m.cyl(.06,2.2,5.4,0,.4,0x4a4458,{s:8});m.ball(.2,.2,.2,5.4,2.3,.4,0xffe49a,{glow:.9})};
 for(const k of['sun','sky','gnd'])LT.noche[k]=LT.noche[k].map(v=>v*.62);
 newGame('Soou',2,{skin:1,hair:5,hc:5,gl:1,beard:0,hs:0,sh:1});
-S.gear={pc:3,mon:2,per:2,silla:2,cam:1,cama:2};S.hogar={luces:3,sala:3,tele:3,asis:3,pecera:3,masc:3,deco:3,pet:'perro',hue:0};S.blk=1;
+S.gear={pc:3,mon:2,per:2,silla:2,cam:1,cama:2};S.hogar={luces:3,sala:3,tele:3,asis:3,pecera:3,masc:3,deco:3,pet:'perro',hue:0};S.blk=1;horaV=13;
 
 /* Encuadre: abajo en el teléfono, abajo a la derecha en pantallas anchas */
 camera=()=>{cw=cv.clientWidth;ch=cv.clientHeight;const d=Math.min(devicePixelRatio||1,2),w=Math.round(cw*d),h=Math.round(ch*d);if(cv.width!=w||cv.height!=h){cv.width=w;cv.height=h}
@@ -27,7 +27,7 @@ cv.onclick=ev=>{const r=cv.getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clie
   for(const k of['gato','perro']){const q=actors[k];if(q)mete([q.x,.3,q.z],()=>{casaT.salto=time;burst(q.x,.5,q.z,7);globo(k=='gato'?'Miau':'¡Guau!',[q.x,.9,q.z])})}
   let m=null,d0=Math.max(44,cw/hw/18);for(const o of L){const[u,v]=proj(...o[0]),d=Math.hypot(u-x,v-y);if(d<d0){d0=d;m=o}}if(m)m[1]()};
 
-$('luz').onclick=()=>{const n=raiz.classList.toggle('noche');S.blk=n?3:1;$('luz').textContent=n?'Prender el sol':'Apagar el sol';$('luz').setAttribute('aria-pressed',n)};
+$('luz').onclick=()=>{const n=raiz.classList.toggle('noche');S.blk=n?4:1;horaV=hora();$('luz').textContent=n?'Prender el sol':'Apagar el sol';$('luz').setAttribute('aria-pressed',n)};
 
 /* Los lentes del nombre siguen al cursor o al dedo */
 const ojos=document.querySelector('.ojos'),mira=(x,y)=>{const r=ojos.getBoundingClientRect(),a=x-r.left-r.width/2,b=y-r.top-r.height/2,d=Math.hypot(a,b)||1,k=Math.min(17,d/12);ojos.style.transform=`translate(${a/d*k}px,${b/d*k}px)`};

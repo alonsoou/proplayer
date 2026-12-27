@@ -25,7 +25,7 @@ La partida se guarda en el navegador de cada jugador.
 
 ## Ajustar la dificultad
 
-En `js/logica.js`: `DIF` cambia las partidas, `BLK` los bloques del día y `PACE` lo que se aprende por bloque. Para medir el efecto (0 Tranquila, 1 Normal, 2 Leyenda):
+En `js/logica.js`: `DIF` cambia las partidas, `BLK` la hora a la que empieza cada bloque del día, `SEDE` las mejoras de la sede del equipo y `PACE` lo que se aprende por bloque. Para medir el efecto (0 Tranquila, 1 Normal, 2 Leyenda):
 
 ```bash
 node pruebas/bot.js 1

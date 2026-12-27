@@ -33,9 +33,10 @@ function parts(l,color){const key=[l.skin,l.hair,l.hc,l.gl,l.beard,l.hs,color].j
   const leg=mk(m=>{m.ball(.085,.17,.09,0,-.12,0,0x4c5674,{s:10});m.box(.12,.085,.2,0,-.335,.03,W,{r:.04,k:3});m.box(.125,.03,.21,0,-.345,.03,color,{r:.012})});
   return PC_[key]={head,torso,arm,leg}}
 let gesto='juega',MANO=[0,0,0];const SONRISA=mk(m=>{for(let i=0;i<9;i++){const a=(i-4)/4;m.ball(.0125,.0105,.01,a*.05,-.008+a*a*.022,.002-a*a*.006,0x8c3f42,{s:8})}});const BOCA=mk(m=>{m.ball(.042,.03,.014,0,0,0,0x7c2f38,{s:12});m.ball(.024,.013,.008,0,-.01,.012,0xf07f86,{s:8})});
-/* pose: sit, type, walk, cheer, sad, sleep, lift, talk, sip */
+/* pose: sit, type, walk, run, cheer, sad, sleep, lift, talk, sip */
 function person(l,color,x,y,z,ry,pose,t,s=1){const p=parts(l,color),c=calm?0:1;let hy=.34,al=0,ar=0,zl=.12,zr=-.12,ll=0,lr=0,hrx=-.13,hry=0,hrz=0,trx=0,bob=0,rx=0;const S=Math.sin;
   if(pose=='walk'){const a=S(t*9)*.7*c;ll=a;lr=-a;al=-a*.8;ar=a*.8;bob=Math.abs(S(t*9))*.05*c}
+  if(pose=='run'){const a=S(t*12)*1.05*c;ll=a;lr=-a;al=-.75-a*.75;ar=-.75+a*.75;zl=-.12;zr=.12;trx=.2;hrx=-.22;bob=Math.abs(S(t*12+.6))*.1*c}
   if(pose=='stand'){bob=S(t*2)*.008*c;al=ar=S(t*2)*.05*c;hry=S(t*.6)*.3*c}
   if(pose=='talk'){al=-1+S(t*5)*.35*c;ar=-.4+S(t*3.3)*.4*c;hry=S(t)*.3*c;bob=S(t*5)*.01*c}
   if(pose=='sit'||pose=='type'||pose=='watch'){hy=.5;ll=lr=-1.45;trx=.05;hrz=S(t*.9)*.04*c}
