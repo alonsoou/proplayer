@@ -6,4 +6,6 @@ www/
 *.keystore
 keystore.properties
 android/app/src/debug/assets/public
+android/app/src/descarga/assets/public
 android/app/src/release/assets/public
+!descargas/be-a-pro.apk

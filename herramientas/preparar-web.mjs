@@ -10,7 +10,7 @@ writeFileSync('www/fuentes/fuentes.css','@font-face{font-family:"Lilita One";src
 writeFileSync('www/js/config.js','globalThis.CONFIG_APP='+JSON.stringify(cfg)+';\n');
 // El APK de prueba (debug) siempre lleva anuncios de prueba: tocar los reales propios puede costar la cuenta de AdMob.
 // prueba.js viaja aparte en cada variante de Android: en release va vacío y en iPhone no existe.
-if(existsSync('android/app/src'))for(const[v,js]of[['release','/* anuncios reales */'],['debug',`CONFIG_APP.android.admobPremio='${PRUEBA}/5224354917';`]]){
+if(existsSync('android/app/src'))for(const[v,js]of[['release','/* anuncios reales */'],...['debug','descarga'].map(v=>[v,`CONFIG_APP.android.admobPremio='${PRUEBA}/5224354917';`])]){
   const d=`android/app/src/${v}/assets/public/js`;mkdirSync(d,{recursive:true});writeFileSync(d+'/prueba.js',js+'\n')}
 let h=readFileSync('be-a-pro/index.html','utf8').replace(/(src|href)="\.\.\/(js|estilo)/g,'$1="$2');
 const cambia=(a,b)=>{if(!a.test(h))throw Error('No encuentro '+a+' en index.html');h=h.replace(a,b)};

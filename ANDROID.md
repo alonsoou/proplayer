@@ -25,6 +25,10 @@ Las cantidades están en `js/logica.js` (`AD_E`, `adPts`, `adCash`). El puente c
 
 No toques tus propios anuncios reales: AdMob puede suspender la cuenta. Registra tu teléfono como dispositivo de prueba.
 
+## El .apk de la página
+
+`npm run sync && cd android && ./gradlew assembleDescarga`, y copia `app/build/outputs/apk/descarga/app-descarga.apk` a `descargas/be-a-pro.apk`. Va firmado con la clave de publicación, lleva anuncios de prueba y se instala aparte de la versión de Play Store. Sube `versionCode` en cada cambio.
+
 ## Compilar
 
 Necesitas Node 22, Java 21 y el SDK de Android 36 (Android Studio lo trae todo).

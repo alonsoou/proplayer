@@ -37,6 +37,12 @@ android {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
+        // El .apk que se baja de sooustudio.com.mx: va con anuncios de prueba y otro identificador, para que no choque con la app de Play Store
+        descarga {
+            initWith release
+            matchingFallbacks = ['release']
+            applicationIdSuffix ".descarga"
+        }
     }
 }
 
