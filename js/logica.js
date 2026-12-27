@@ -203,14 +203,17 @@ const KSIT=[
  [['El rival juega muy adelantado',['Pedir calma','tem',.12,.8],['Mandar emboscada','mac',-.05,1.9]]],
  [['Se acerca el Guardián',['Tomar la zona antes','mac',.09,1.2],['Forzar la pelea','mec',-.07,2.2]]],
  [['Pausa técnica, el equipo te mira',['Repasar el plan','com',.09,1.3],['«¡Todo o nada!»','tem',-.09,2.8]]]];
+/* Nivel de la jugada de reflejos, de 0 a 1: sube con cada rango en clasificatoria y con cada división en equipo. Encoge la zona y acelera la marca */
+const nivelR=o=>o.mode=='solo'?rank(S.lp)/8:o.mode=='cup'?1:[.3,.5,.72,.9][o.mode=='prueba'?o.tier:S.K?S.K.t:S.C?S.C.t:0];
+const refV=M=>(2.3+M.dec.ph*.3+M.nr*1.3)*dif().s,refN=M=>1+Math.round(M.nr*9);
 function newMatch(o){ /* o:{mode,na,nb,ca,cb,pa,pb,opp,me,plan,ost,rosA,rosB} */
-  const M={...o,t:0,g:0,k:[0,0],tw:[[3,3,3],[3,3,3]],ob:[0,0],over:0,win:null,ra:6,kda:[0,0,0],dn:0,dec:null,evs:[]};
+  const M={...o,t:0,g:0,k:[0,0],tw:[[3,3,3],[3,3,3]],ob:[0,0],over:0,win:null,ra:6,nr:nivelR(o),kda:[0,0,0],dn:0,dec:null,evs:[]};
   let d=o.pa-o.pb+dif().v;if(o.plan!=null){if(beats(o.plan,o.ost))d+=4.5;else if(beats(o.ost,o.plan))d-=4.5}
   M.d=d;M.day=R(-1,1)*5;return M}
 const pwin=(M,x=0)=>lgs((M.d+M.day)/17+M.g*.085+x);
 const LP3=[[[.16,.55],[.12,.18],[.5,.12]],[[.36,.64],[.5,.5],[.64,.36]],[[.5,.88],[.84,.84],[.88,.5]]];
 function stepMatch(M){if(M.over||M.dec)return null;M.t++;const t=M.t;
-  if((t==5||t==13||t==21)&&M.dn<3){const ph=M.dn,s=pick((M.club?KSIT:SIT)[ph]);M.dec={ph,s,z:cl((.13+(M.mec-M.opp+12)/170)*dif().z,.14,.42)*(M.club?0:1)};return null}
+  if((t==5||t==13||t==21)&&M.dn<3){const ph=M.dn,s=pick((M.club?KSIT:SIT)[ph]);M.dec={ph,s,z:cl((.15+(M.mec-M.opp+12)/200)*dif().z*(1-M.nr*.45),.14,.42)*(M.club?0:1)};return null}
   const a=Math.random()<pwin(M),s=a?0:1,q=s?-1:1,nm=[M.na,M.nb][s];let e;
   const kill=n=>{M.k[s]+=n;M.g+=q*.45*n;for(let i=0;i<n;i++)if(!M.club&&Math.random()<.32){if(a){if(Math.random()<.45){M.kda[0]++;M.ra+=.17}else{M.kda[2]++;M.ra+=.08}}else{M.kda[1]++;M.ra-=.16}}};
   const tower=()=>{const T=M.tw[1-s],l=pick([0,1,2].filter(i=>T[i]>0).concat(T[1]>0?[1]:[]));if(l==null)return 0;T[l]--;M.g+=q*.7;return[l,3-T[l]]};
