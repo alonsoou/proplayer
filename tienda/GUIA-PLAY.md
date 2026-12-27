@@ -110,11 +110,11 @@ La partida y el apodo se quedan en el teléfono; no nos llegan.
 
 1. **Pruebas, Prueba interna, Crear versión.**
 2. Acepta la firma de apps de Google Play.
-3. Sube `modo-leyenda-1.0.0.aab`.
+3. Sube `modo-leyenda-sooustudio-1.0.0.aab`.
 4. Agrega tu correo como probador, abre el enlace en tu teléfono e instala.
 5. Juega un rato. Revisa que guarde la partida al cerrar y que el anuncio de prueba dé el premio.
 
-Al subir el primer archivo queda fijo el identificador `io.github.alonsoou.modoleyenda`.
+Al subir el primer archivo queda fijo el identificador `com.sooustudio.modoleyenda`.
 
 ## 5. Prueba cerrada: 12 personas, 14 días
 
@@ -136,7 +136,8 @@ Anota lo que te digan y lo que corriges: Google lo pregunta al pedir acceso a pr
 
 ## 6. Antes de lanzar al público
 
-- [ ] Poner los códigos reales de AdMob. **Este archivo trae anuncios de prueba, que no pagan**: sirven para la prueba, no para el lanzamiento.
+- [x] Código de la app de AdMob (lleva `~`).
+- [ ] Poner el código del anuncio con premio (lleva `/`). **Este archivo trae anuncios de prueba, que no pagan**: sirven para la prueba, no para el lanzamiento.
 - [ ] Publicar en AdMob el mensaje de consentimiento.
 - [ ] Verificar la app en AdMob con `app-ads.txt`.
 - [ ] Subir el nuevo archivo, con `versionCode` mayor.

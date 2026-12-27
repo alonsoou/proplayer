@@ -6,10 +6,10 @@ def archivoFirma = rootProject.file('keystore.properties')
 if (archivoFirma.exists()) archivoFirma.withInputStream { firma.load(it) }
 
 android {
-    namespace = "io.github.alonsoou.modoleyenda"
+    namespace = "com.sooustudio.modoleyenda"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "io.github.alonsoou.modoleyenda"
+        applicationId "com.sooustudio.modoleyenda"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1

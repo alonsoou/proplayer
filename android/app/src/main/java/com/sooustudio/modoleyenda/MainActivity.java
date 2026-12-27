@@ -1,4 +1,4 @@
-package io.github.alonsoou.modoleyenda;
+package com.sooustudio.modoleyenda;
 
 import com.getcapacitor.BridgeActivity;
 
