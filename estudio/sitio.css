@@ -28,7 +28,12 @@ a{color:inherit}
 .ojos{transition:transform .12s linear}
 .lema{font-size:clamp(21px,2.200vw,30px);line-height:1.25;font-weight:500;max-width:17em;margin:clamp(8px,1.500vh,18px) 0 clamp(16px,2.500vh,28px);text-wrap:balance}
 .pista{position:absolute;left:var(--margen);bottom:max(20px,env(safe-area-inset-bottom));max-width:19em;font-size:17px;line-height:1.3;pointer-events:none}
-.noche #patio{color:var(--cal);background:#33425f;--cristal:#ffca3a}.noche .ojos{color:var(--tinta)}
+.noche #patio{color:var(--cal);background:#202e39;--cristal:#ffca3a}.noche .ojos{color:var(--tinta)}
+.luces{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 1.2s}.noche .luces{opacity:1}
+.luces i{position:absolute;width:5px;height:5px;border-radius:50%;background:#ffe98a;box-shadow:0 0 10px 4px #ffd84a88;animation:vuela 10s ease-in-out infinite alternate,late 3s ease-in-out infinite alternate}html:not(.noche) .luces i{animation-play-state:paused}
+@keyframes vuela{0%{translate:0 0}35%{translate:26px -34px}70%{translate:-18px -52px}100%{translate:30px -12px}}@keyframes late{0%,25%{opacity:.08}100%{opacity:1}}
+/* El resto de la página también anochece */
+.juego,.opina,footer{transition:background-color .8s,color .8s,border-color .8s}.noche .juego{background:#17113a;border-color:#2f8f88}.noche .opina{background:#0f1533;color:var(--cal)}.noche footer{background:#0a0d24}
 
 @media(max-width:480px){.saludo .boton{padding:10px 18px;font-size:17px}}
 
@@ -47,4 +52,4 @@ a{color:inherit}
 footer{background:var(--fondo);color:var(--cal);padding:30px var(--margen) max(30px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 24px;font-size:17px}
 footer b{font-weight:800;font-size:22px;letter-spacing:-.03em}footer a{padding:4px 0}
 .sin3d #gl,.sin3d .pista,.sin3d #luz{display:none}.sin3d #patio{height:auto;min-height:0;padding-bottom:60px}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}.globo{animation:none}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}.globo,.luces i{animation:none}}
