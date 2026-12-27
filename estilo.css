@@ -95,7 +95,7 @@ input{width:100%;min-height:50px;border-radius:15px;background:#fff;box-shadow:i
 .play{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:11px}.play canvas{width:100%;aspect-ratio:1;border-radius:20px;display:block}
 #feed{display:flex;flex-direction:column;gap:5px;font-size:14px;line-height:1.2;overflow:hidden;height:0;min-height:100%}#feed div{border-radius:12px;padding:6px 10px;background:#fff}#feed .g{background:#d9f3e4}#feed .b{background:#fde2dc}
 .ctl{display:flex;gap:8px;margin-top:11px}.ctl .btn{margin:0;flex:1;padding:8px 6px}
-.dec{margin-top:11px}.dec>b{display:block;font-weight:900;font-size:18px;line-height:1.15;margin-bottom:9px}.dec .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}.dec .btn{margin:0;font-size:15px;line-height:1.15;padding:8px 9px}
+.dec{margin-top:11px}.dec>b{display:block;font-weight:900;font-size:18px;line-height:1.15;margin-bottom:9px}.dec .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(94px,1fr));gap:8px}.dec .btn{margin:0;font-size:15px;line-height:1.15;padding:8px 9px}
 #tim{position:relative;height:50px;border-radius:16px;background:var(--ink);overflow:hidden;width:100%;display:block;margin:0 0 8px}#tim:active{transform:none!important}#tim i{position:absolute;top:0;bottom:0;background:var(--sun)}#tim b{position:absolute;top:0;bottom:0;width:6px;margin-left:-3px;background:#fff;border-radius:3px}
 /* Directo */
 #live{position:fixed;inset:calc(10px + var(--st)) 10px 0;pointer-events:none;z-index:1}
@@ -109,3 +109,4 @@ input{width:100%;min-height:50px;border-radius:15px;background:#fff;box-shadow:i
 @media(min-width:880px){#hud{inset:20px 20px auto}.bar1 #dock{bottom:20px;padding:12px}.act canvas{width:56px;height:56px}.act{font-size:14px}body:not(.bar1) #dock{left:auto;right:20px;bottom:20px;transform:none;width:410px;max-height:calc(100% - 40px);border-radius:30px;padding:18px;box-shadow:0 12px 50px #1c1c2b3d}body:not(.bar1) #hud,body:not(.bar1) #live{right:450px}#chat{height:260px}#live{left:20px;top:20px}}
 @media(max-width:374px){.act{font-size:12px}.act canvas{width:44px;height:44px}#carta{width:154px}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}.pop{animation:none}}
+@media(max-height:700px) and (max-width:879px){.play{grid-template-columns:minmax(0,130px) minmax(0,1fr)}#feed{font-size:13px}.dec>b{font-size:16px}.dec .btn{font-size:14px;padding:7px 6px}}

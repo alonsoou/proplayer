@@ -35,7 +35,7 @@ const DEF={cuarto:{c:[0,.9,.3],f:[-.75,.95,-.1],w:5.75,h:5,m:1.24},base:{c:[-.1,
 const GX=-1.6,GZ=-1.35,TELEW=[0,.85,1.45,2.05],PECW=[0,.7,1.1,1.6],PEX=1.7,PEZ_=1.55;
 const HUES=[0,0xff5fa8,0x5fd0c5,0x8f7bf0,0x6fd06a,0xffb23e],ledC=()=>S&&HUES[hogar().hue]||(S&&S.C?S.C.c:[0xff6f8d,0x8f7bf0,0x5fd0c5,0xff5fa8][S?S.gear.pc:0]);
 /* Tomas con perspectiva: hacia dónde queda la cámara, a qué apunta, media anchura y altura visibles, y distancia */
-const TOMA={cam:{b:[.06,.3,1],c:[GX+.02,1.2,GZ+.2],w:.86,h:1.02,d:2.9},equipo:{b:[.45,.8,1.3],c:[-2.6,1,.48],w:1.66,h:1.4,d:8}};
+const TOMA={cam:{b:[.06,.22,1],c:[GX+.02,1.2,GZ+.2],w:.86,h:1.02,d:2.9},equipo:{b:[.45,.8,1.3],c:[-2.6,.95,.62],w:1.74,h:1.6,d:8}};
 let toma='',tk=0,VB=CB,PK=0;
 const BUILD={
  /* Tu casa: cuarto gamer al fondo a la izquierda, recámara a la derecha y sala al frente */
@@ -168,18 +168,20 @@ const ARROW=mk(m=>m.lathe([[0,-.14],[.1,.06],[.05,.05],[0,.05]],0,0,0,0xffd257,{
 const mark3=(x,y,z)=>draw(ARROW,x,y+(calm?0:Math.sin(time*3)*.05),z,{ry:time});
 
 /* ================= Cámara y dibujo ================= */
-let cw,ch,hw,hh,cen,wide=false;
+let cw,ch,hw,hh,cen,wide=false,SX=0,SY=0;
 function camera(){cw=cv.clientWidth;ch=cv.clientHeight;const d=Math.min(devicePixelRatio||1,2),w=Math.round(cw*d),h=Math.round(ch*d);if(cv.width!=w||cv.height!=h){cv.width=w;cv.height=h}
   const bar=document.body.classList.contains('bar1');wide=innerWidth>=880&&!bar;const D=DEF[at],dk=$('dock').getBoundingClientRect(),x1=wide?dk.left-8:cw,y0=(wide?20:document.body.classList.contains('juego')?14:Math.min(58,ch*.1))+Math.max(0,$('hud').offsetTop-10),y1=wide?ch-10:Math.max(dk.top,ch*.3),z=draft&&!S?.5:1;
   /* En vertical se recorta un poco el cuarto y se centra donde ocurre la acción */
   const sw=x1/(2*D.w*z),sh=(y1-y0)/(2*D.h*z),crop=cl(sh/sw,1,D.m),c=draft&&!S?[1.1,1.02,1.1]:D.c.map((v,i)=>v+(D.f[i]-v)*(D.m>1?(crop-1)/(D.m-1):0)),sc=Math.min(sw*crop,sh*1.05)*zoom;hw=cw/2/sc;hh=ch/2/sc;const ox=(cw/2-x1/2)/sc,oy=((y0+y1)/2-ch/2)/sc;
-  const b=[c[0]+pan[0],c[1],c[2]+pan[1]];VB=CB;PK=0;const T=TOMA[toma];
+  const b=[c[0]+pan[0],c[1],c[2]+pan[1]];VB=CB;PK=SX=SY=0;const T=TOMA[toma];
   if(!T||draft&&!S){cen=b.map((v,i)=>v+CB.r[i]*ox+CB.u[i]*oy);tk=0;return}
   /* Paso suave de la vista isométrica a la toma */
   tk=calm?1:Math.min(1,tk+DT*1.6);const e=tk*tk*(3-2*tk),mz=(p,q)=>p+(q-p)*e,s2=Math.min(x1/(2*T.w*(wide&&toma?1.22:1)),(y1-y0)/(2*T.h));VB=basis(norm([1,.88,1]).map((v,i)=>mz(v,norm(T.b)[i])));PK=e/T.d;
-  const s=Math.exp(mz(Math.log(sc),Math.log(s2*zoom)));hw=cw/2/s;hh=ch/2/s;cen=b.map((v,i)=>mz(v,T.c[i]+(wide&&toma?[0,0,.25][i]:0))+VB.r[i]*(cw/2-x1/2)/s+VB.u[i]*((y0+y1)/2-ch/2)/s)}
-const proj=(x,y,z)=>{const p=[x-cen[0],y-cen[1],z-cen[2]];const w=Math.max(.1,1-PK*dot(p,VB.f));return[(dot(p,VB.r)/hw/w+1)*cw/2,(1-dot(p,VB.u)/hh/w)*ch/2]};
-const unproj=(sx,sy,y)=>{const a=(sx/cw*2-1)*hw,b=(1-sy/ch*2)*hh,p=cen.map((v,i)=>v+VB.r[i]*a+VB.u[i]*b),t=(y-p[1])/VB.f[1];return p.map((v,i)=>v+VB.f[i]*t)};
+  const s=Math.exp(mz(Math.log(sc),Math.log(s2*zoom)));hw=cw/2/s;hh=ch/2/s;cen=b.map((v,i)=>mz(v,T.c[i]+(wide&&toma?[0,0,.25][i]:0)));
+  /* El encuadre se corre en pantalla, sin mover la cámara: así nunca se mete en los muebles */
+  SX=x1/cw-1;SY=1-(y0+y1)/ch}
+const proj=(x,y,z)=>{const p=[x-cen[0],y-cen[1],z-cen[2]];const w=Math.max(.1,1-PK*dot(p,VB.f));return[(dot(p,VB.r)/hw/w+1+SX)*cw/2,(1-SY-dot(p,VB.u)/hh/w)*ch/2]};
+const unproj=(sx,sy,y)=>{const a=(sx/cw*2-1-SX)*hw,b=(1-sy/ch*2-SY)*hh,p=cen.map((v,i)=>v+VB.r[i]*a+VB.u[i]*b),t=(y-p[1])/VB.f[1];return p.map((v,i)=>v+VB.f[i]*t)};
 const burst=(x,y,z,n=10)=>{for(let i=0;i<n;i++){const a=i/n*6.28;puffs.push({x,y,z,vx:Math.cos(a)*1.3,vy:.9,vz:Math.sin(a)*1.3,t:0,l:.7})}};
 const confetti=()=>{for(let i=0;i<90;i++)conf.push({x:R(-4,5),y:R(4,8),z:R(-4,5),r:R(6),c:RI(0,3),v:R(.9,1.8)})};
 function step3(dt){DT=dt;time+=dt;puffs=puffs.filter(p=>{p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;return p.t<p.l});conf=conf.filter(p=>{p.y-=p.v*dt;p.r+=dt*4;return p.y>.1});
@@ -195,7 +197,7 @@ const LP=ortho(LB,[0,0,0],14,14,40);
 function render(){camera();Q=[];drawM(SCN[at],ID);drawActors();for(const p of puffs)draw(PUFF,p.x,p.y,p.z,{s:Math.sin(Math.min(1,p.t/p.l*1.1+.1)*Math.PI)*.95+.02});for(const p of conf)draw(CONF[p.c],p.x,p.y,p.z,{ry:p.r,rx:p.r*.7});
   gl.useProgram(PS.p);gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(0,0,SM,SM);gl.clear(gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(PS.u.VP,false,LP);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.5,3);flush(PS.u);gl.disable(gl.POLYGON_OFFSET_FILL);
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.useProgram(P.p);gl.viewport(0,0,cv.width,cv.height);gl.clearColor(...LN.bg,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-  gl.uniformMatrix4fv(P.u.VP,false,ortho(VB,cen,hw,hh,60,PK));gl.uniformMatrix4fv(P.u.LP,false,LP);light(LN,1,lamps(),VB.f);flush(P.u)}
+  const vp=ortho(VB,cen,hw,hh,60,PK);for(let i=0;i<16;i+=4){vp[i]+=SX*vp[i+3];vp[i+1]+=SY*vp[i+3]}gl.uniformMatrix4fv(P.u.VP,false,vp);gl.uniformMatrix4fv(P.u.LP,false,LP);light(LN,1,lamps(),VB.f);flush(P.u)}
 /* Miniaturas y retratos con el mismo motor */
 const TH={},LTH={sun:[.95,.8,.62],sky:[.55,.57,.62],gnd:[.48,.42,.42]};
 function shot(fn,cy,s,B=CB){const w=cv.width,h=cv.height,z=132;cv.width=cv.height=z;gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,z,z);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(P.p);gl.uniformMatrix4fv(P.u.VP,false,ortho(B,[0,cy,0],s,s,9));gl.uniformMatrix4fv(P.u.LP,false,LP);light(LTH,0,[],B.f);Q=[];fn();flush(P.u);const c=document.createElement('canvas');c.width=c.height=z;c.getContext('2d').drawImage(cv,0,0);cv.width=w;cv.height=h;return c}

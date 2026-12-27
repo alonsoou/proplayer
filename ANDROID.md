@@ -45,6 +45,8 @@ El APK de prueba queda en `android/app/build/outputs/apk/debug/`.
 
 ## Publicar en Google Play
 
+La guía pantalla por pantalla, con los textos listos para copiar, está en [`tienda/GUIA-PLAY.md`](tienda/GUIA-PLAY.md).
+
 1. Decide el identificador de la app. Ahora es `io.github.alonsoou.modoleyenda` y **no se puede cambiar después de publicar**. Está en `capacitor.config.json` y `android/app/build.gradle`.
 2. Crea la clave de firma y guarda una copia fuera del repositorio:
 
