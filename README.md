@@ -1,12 +1,12 @@
 # Be a Pro
 
-**Jugar: https://alonsoou.github.io/proplayer/**
+**Jugar: https://alonsoou.github.io/proplayer/be-a-pro/**
 
 Tycoon cozy de esports en 3D. Empiezas solo en tu recámara, subes de rango, firmas con equipos y fundas tu propio club hasta ganar el Mundial.
 
 ## Jugar
 
-Abre `index.html` en un navegador con WebGL2. Cada cambio en `main` se publica solo en GitHub Pages. No hay que instalar ni compilar nada.
+Abre `be-a-pro/index.html` en un navegador con WebGL2. Cada cambio en `main` se publica solo en GitHub Pages. No hay que instalar ni compilar nada.
 
 La partida se guarda en el navegador de cada jugador.
 
@@ -18,7 +18,7 @@ La partida se guarda en el navegador de cada jugador.
 | `js/escudos.js` | Escudos originales de los equipos, en vectores |
 | `js/motor.js` | Motor 3D propio con WebGL2, sin librerías |
 | `js/modelos.js` | Personajes, muebles e iconos |
-| `estudio/` | Página web de sooustudio. Usa los archivos de `js/` para la casa de la portada |
+| `index.html`, `estudio/` | Página web de sooustudio. Usa los archivos de `js/` para la casa de la portada |
 | `js/escenas.js` | Tu casa con el cuarto gamer, sede, gaming house, arena y cámaras |
 | `js/interfaz.js` | Paneles, tarjetas, partida y guardado |
 | `pruebas/bot.js` | Bot que juega carreras completas para medir la dificultad |

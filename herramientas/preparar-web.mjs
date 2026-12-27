@@ -8,9 +8,9 @@ cpSync('node_modules/@fontsource/lilita-one/files/lilita-one-latin-400-normal.wo
 cpSync('node_modules/@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2','www/fuentes/nunito.woff2');
 writeFileSync('www/fuentes/fuentes.css','@font-face{font-family:"Lilita One";src:url(lilita.woff2) format("woff2")}\n@font-face{font-family:Nunito;font-weight:200 1000;src:url(nunito.woff2) format("woff2")}\n');
 writeFileSync('www/js/config.js','globalThis.CONFIG_APP='+JSON.stringify(cfg)+';\n');
-let h=readFileSync('index.html','utf8');
+let h=readFileSync('be-a-pro/index.html','utf8').replace(/(src|href)="\.\.\/(js|estilo)/g,'$1="$2');
 const cambia=(a,b)=>{if(!a.test(h))throw Error('No encuentro '+a+' en index.html');h=h.replace(a,b)};
-cambia(/<meta name="claude:search".*\n/,'');cambia(/<link rel="stylesheet" href="https:\/\/fonts[^>]*>/,'<link rel="stylesheet" href="fuentes/fuentes.css">');
+cambia(/<link rel="icon".*\n/,'');cambia(/<meta name="claude:search".*\n/,'');cambia(/<link rel="stylesheet" href="https:\/\/fonts[^>]*>/,'<link rel="stylesheet" href="fuentes/fuentes.css">');
 cambia(/\?v=\d+/,'');h=h.replace(/\?v=\d+/g,'');
 cambia(/<script src="js\/logica\.js">/,'<script src="js/capacitor.js"></script>\n<script src="js/config.js"></script>\n<script src="js/logica.js">');
 cambia(/<\/body>/,'<script src="js/anuncios.js"></script>\n</body>');

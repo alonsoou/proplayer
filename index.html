@@ -2,39 +2,59 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>Be a Pro</title>
-<meta name="claude:search" content="Juego tycoon cozy de esports en 3D isométrico con personajes humanos. Empiezas solo en tu recámara, subes de rango en partidas simuladas, haces pruebas, firmas con equipos, ganas dinero y fundas tu propio club con gaming house, fichajes, patrocinios y liga hasta ganar el Mundial. Simulador de carrera, esports manager, tycoon.">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap">
-<link rel="stylesheet" href="estilo.css?v=10">
+<title>sooustudio, juegos tranquilos en 3D</title>
+<meta name="description" content="sooustudio hace juegos tranquilos en 3D. El primero es Be a Pro: vive la carrera de un jugador de esports, decora tu casa y funda tu equipo.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#a5d88b">
+<meta property="og:title" content="sooustudio, juegos tranquilos en 3D">
+<meta property="og:image" content="https://alonsoou.github.io/proplayer/estudio/compartir.jpg">
+<link rel="icon" href="estudio/icono.svg">
+<link rel="preload" href="estudio/gabarito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estudio/sitio.css">
 </head>
 <body>
-<canvas id="gl" aria-label="Vista 3D de tu cuarto, tu equipo o la arena"></canvas>
-<div id="labels" aria-hidden="true"></div>
-<header id="hud" hidden>
-  <div id="info">
-    <div id="carta">
-      <div id="purse"><span id="coin"></span><div><b id="cash"></b><small id="date"></small></div></div>
-      <button id="goal"><span id="goalm" class="bdg"></span><span class="gt"><span id="goalt"></span><i><b id="goalb"></b></i></span></button>
-      <button id="vit" aria-label="Energía"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.500 2 5 13.500h6L10 22l9-12h-6.200z" fill="currentColor"/></svg><i><b id="ben"></b></i></button>
-    </div>
-    <button id="byo" aria-label="Yo y mi equipo"></button>
-    <button id="bsede" hidden></button>
+<header id="patio">
+  <canvas id="gl" role="img" aria-label="Una casa pequeña en 3D: cuarto gamer con luces de colores, sala, pecera y mascotas"></canvas>
+  <div id="labels" aria-live="polite"></div>
+  <div class="saludo">
+    <h1 class="marca" aria-label="sooustudio"><span aria-hidden="true">s<svg class="lentes" viewBox="0 0 200 104"><path d="M88 46q12-13 24 0" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round"/><g fill="var(--cristal)" stroke="currentColor" stroke-width="15"><circle cx="49" cy="54" r="41"/><circle cx="151" cy="54" r="41"/></g><g class="ojos" fill="currentColor"><circle cx="49" cy="54" r="15"/><circle cx="151" cy="54" r="15"/></g></svg>ustudio</span></h1>
+    <p class="lema">Hacemos juegos tranquilos en 3D, para jugar a ratitos.</p>
+    <p class="botones"><a class="boton" href="be-a-pro/">Jugar Be a Pro</a><button class="boton claro" id="luz" type="button" aria-pressed="false">Apagar el sol</button></p>
   </div>
-  <div id="menu">
-    <nav id="tabs" aria-label="Secciones"></nav>
-    <button id="bsnd" aria-label="Sonido"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path id="waves" d="M16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/></svg></button>
-  </div>
+  <p class="pista" id="pista">Esta casa es de Be a Pro. Toca la tele, la pecera o a las mascotas.</p>
 </header>
-<div id="live" hidden></div>
-<main id="dock"><div id="avisos"></div><div id="body"></div></main>
-<div id="veil"><div id="card" role="dialog" aria-modal="true"></div></div>
-<div id="dream"></div>
-<script src="js/logica.js?v=10"></script>
-<script src="js/escudos.js?v=10"></script>
-<script src="js/motor.js?v=10"></script>
-<script src="js/modelos.js?v=10"></script>
-<script src="js/escenas.js?v=10"></script>
-<script src="js/interfaz.js?v=10"></script>
+
+<main>
+<section class="juego" id="be-a-pro">
+  <div class="intro">
+    <h2>Be a Pro</h2>
+    <p>Tienes 18 años, $1,200 y una compu prestada. Sube de rango, consigue equipo y llega a la gran final. Es difícil, pero puedes tener perro.</p>
+    <p class="botones"><a class="boton sol" href="be-a-pro/">Jugar en el navegador</a></p>
+    <p class="nota">Gratis y sin registro. La versión para Android está en pruebas.</p>
+  </div>
+  <ol class="etapas" tabindex="0" aria-label="Las etapas de tu carrera">
+    <li><img src="estudio/juego-2.webp" width="640" height="1138" loading="lazy" alt="Partida clasificatoria: tu personaje frente a la cámara, el minimapa y tres decisiones"><h3>Juega y decide</h3><p>Cada partida te pide elegir: arriesgar, esperar o confiar en tus reflejos.</p></li>
+    <li><img src="estudio/juego-3.webp" width="640" height="1138" loading="lazy" alt="Un directo: tu personaje saluda al chat junto a su perro"><h3>Prende la cámara</h3><p>Saluda al chat, junta seguidores y gana dinero con tus directos.</p></li>
+    <li><img src="estudio/juego-5.webp" width="640" height="1138" loading="lazy" alt="Los cinco jugadores del equipo sentados en fila frente a sus computadoras"><h3>Entra a un equipo</h3><p>Haz la prueba, firma contrato y pelea la temporada con otros cuatro.</p></li>
+    <li><img src="estudio/juego-6.webp" width="640" height="1138" loading="lazy" alt="La casa de tu propio club, con jugadores, camas y sala"><h3>Funda el tuyo</h3><p>Ficha jugadores, convence marcas y pelea por el Mundial.</p></li>
+  </ol>
+</section>
+<section class="opina">
+  <h2>¿Lo jugaste? Cuéntanos</h2>
+  <p>Estamos afinando Be a Pro. Si algo falló, te aburrió o te encantó, nos sirve saberlo.</p>
+  <p class="botones"><a class="boton" href="https://github.com/alonsoou/proplayer/issues">Dejar un comentario</a></p>
+  <p class="nota">Se abre en GitHub, pide cuenta y es público.</p>
+</section>
+</main>
+<footer><b>sooustudio</b><a href="privacidad.html">Privacidad de Be a Pro</a></footer>
+
+<!-- La casa usa el mismo motor y los mismos modelos que el juego -->
+<div hidden><div id="dock"></div><div id="hud"></div></div>
+<script src="js/logica.js"></script>
+<script src="js/escudos.js"></script>
+<script src="js/motor.js"></script>
+<script src="js/modelos.js"></script>
+<script src="js/escenas.js"></script>
+<script src="estudio/sitio.js"></script>
 </body>
 </html>
