@@ -133,7 +133,7 @@ const cerrado=k=>{
   if(k=='mac'&&!(hogar().tele&&hogar().sala))return['Necesitas tele y sala en tu casa','Tele y sala'];
   if(k=='eanal'){const d=club().sede;if(!(d.tele&&d.sala))return['La gaming house necesita tele y sala','Tele y sala']}
   return null};
-const blocked=k=>{const c=cerrado(k);return c?c[0]:ACT[k].e>0&&S.energy<tired(ACT[k].e,k)?'Necesitas '+tired(ACT[k].e,k)+' de energía. Duerme un poco':''};
+const blocked=k=>{const c=cerrado(k);return c?c[0]:ACT[k].e>0&&S.energy<tired(ACT[k].e,k)?'Te falta energía. Duerme un poco':''};
 function doAct(k){const out=[],g=1+S.gear.pc*.1,add=(s,v)=>{const d=gain(s,v);if(d>=.05)out.push(['+'+d.toFixed(1)+' '+STATN[s],1])},a=ACT[k];
   if(k!='solo'){S.last=[...S.last,k].slice(-2)}
   const cost=a.e>0?tired(a.e,k):a.e;
