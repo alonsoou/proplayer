@@ -16,7 +16,7 @@ Las cantidades están en `js/logica.js` (`AD_E`, `adPts`, `adCash`). El puente c
 
 ## Poner tus anuncios
 
-`app/config.json` trae los identificadores **de prueba** de Google, que no pagan. Con tu cuenta de AdMob:
+`app/config.json` ya trae los identificadores reales de Android. El AAB (release) los usa; el APK de prueba (debug) siempre lleva los anuncios de prueba de Google, que no pagan. Hace falta un mensaje de consentimiento publicado en AdMob (Privacidad y mensajes): sin él no se piden anuncios. Para usar otra cuenta:
 
 1. Crea la app (Android) y un bloque de anuncios **con premio** (Rewarded).
 2. En la sección `android`, sustituye `admobAppId` (lleva `~`) y `admobPremio` (lleva `/`).
