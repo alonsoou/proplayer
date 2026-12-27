@@ -26,6 +26,20 @@ const GEAR={
  silla:{n:'Silla',d:'Entrenar cansa menos',c:[1500,5200,16000],ef:'−1 de cansancio'},
  cam:{n:'Cámara y luces',d:'Tus directos crecen más',c:[1100,4500,15000],ef:'+40% directos'},
  cama:{n:'Cama',d:'Duermes de verdad',c:[2000,7000,18000],ef:'+5 de energía por noche'}};
+/* Tu casa: es del jugador, no del equipo, y lo acompaña toda la carrera */
+const HOGAR={
+ luces:{n:'Focos de colores',d:'Más paneles y luces gamer. Tócalos para cambiar el color',c:[700,4000,18000]},
+ sala:{n:'Sala',d:'Sillón, tapete y mesa para descansar',c:[1200,7500,30000]},
+ tele:{n:'Tele',d:'De una de segunda mano a un cine en casa',c:[900,6000,28000]},
+ asis:{n:'Asistente de voz',d:'Pregúntale tocándolo. Al final llega un robot aspirador',c:[600,3500,12000]},
+ pecera:{n:'Pecera',d:'Toca el vidrio para darles de comer',c:[800,5000,20000]},
+ masc:{n:'Mascota',d:'Perro o gato. Al nivel 3 adoptas también al otro',c:[1000,3000,9000]},
+ deco:{n:'Decoración',d:'Plantas, cuadros, guitarra y una maquinita',c:[500,3500,22000]}};
+const CASAN=['Cuarto prestado','Depa sencillo','Depa gamer','Casa creativa','Casa de estrella','Casa de leyenda'];
+const hogar=()=>S.hogar||(S.hogar={luces:0,sala:0,tele:0,asis:0,pecera:0,masc:0,deco:0,pet:'',hue:0});
+const confort=()=>Object.keys(HOGAR).reduce((s,k)=>s+hogar()[k],0),casaNv=()=>Math.min(5,Math.floor(confort()/4));
+/* Las mejoras de nivel 2 y 3 se abren al subir la casa */
+const pideNv=l=>[0,1,2][l]||0;
 const HOUSE={
  pc:{n:'Sala de juego',d:'Todo el equipo aprende más rápido',c:[4e4,14e4,42e4]},
  tac:{n:'Sala táctica',d:'Mejores sesiones y planes contra rivales',c:[3e4,1e5,3e5]},
@@ -95,7 +109,7 @@ function doAct(k){const out=[],g=1+S.gear.pc*.1,add=(s,v)=>{const d=gain(s,v);ou
   if(k=='mac'){add('mac',2.2*g);add('com',.8);if(S.C)S.prep=1}
   if(k=='scrim'){add('com',2*g);add('mac',.8*g);add('tem',.8)}
   if(k=='rest'){S.energy=cl(S.energy+34,0,100);out.push(['+34 energía',1])}
-  if(k=='stream'){const m=(1+S.gear.cam*.4)*(1+rank(S.lp)*.12),f=Math.ceil((5+Math.sqrt(S.fans)*1.3)*m*R(.6,1.4)),c=Math.round((170+Math.sqrt(S.fans)*9)*(1+S.gear.cam*.4)*R(.7,1.3));S.fans+=f;S.cash+=c;note('Directos',c);gain('com',.9);out.push(['+'+f+' seguidores',1],['+'+money(c),1])}
+  if(k=='stream'){const m=(1+S.gear.cam*.4)*(1+rank(S.lp)*.12)*(1+confort()*.015),f=Math.ceil((5+Math.sqrt(S.fans)*1.3)*m*R(.6,1.4)),c=Math.round((170+Math.sqrt(S.fans)*9)*(1+S.gear.cam*.4)*(1+confort()*.015)*R(.7,1.3));S.fans+=f;S.cash+=c;note('Directos',c);gain('com',.9);out.push(['+'+f+' seguidores',1],['+'+money(c),1])}
   if(S.K)clubAct(k,out,g);
   return out}
 const trainAll=(k,b)=>{for(const p of S.K.ros)if(p){const lim=p.me?104:p.pot+4,c=p.me?1:1.15;p[k]=cl(p[k]+b*PACE*.6*c*Math.pow(Math.max(0,1-p[k]/lim),1.35)*(S.energy<20?.45:1),1,99)}};
@@ -107,7 +121,7 @@ function clubAct(k,out,g){const K=S.K,h=1+K.house.pc*.15;
   if(k=='kspon'){K.spo=[genSponsor(),genSponsor()];out.push(['2 propuestas nuevas',1])}
   if(k=='kscout'){K.mk=genMarket(1);out.push(['Fichajes nuevos',1])}}
 /* Devuelve 'bloque','noche' o 'finde' */
-function advance(){S.blk++;if(S.blk<BLK.length)return'bloque';S.blk=0;S.day++;S.energy=cl(S.energy+26+(S.K?S.K.house.dor*5:S.gear.cama*5),0,100);return S.day>=5?'finde':'noche'}
+function advance(){S.blk++;if(S.blk<BLK.length)return'bloque';S.blk=0;S.day++;S.energy=cl(S.energy+26+(S.K?S.K.house.dor*5:S.gear.cama*5)+Math.floor(confort()/3),0,100);return S.day>=5?'finde':'noche'}
 
 /* ================= Ligas ================= */
 function newLeague(t,mine){const T=TIERS[t],names=shuffle(t==3?TI:TN).filter(n=>n!=mine.n),cols=shuffle(TC),n=7;
@@ -255,7 +269,7 @@ function bankrupt(){S.K=null;S.L=null;S.fase='solo';S.cash=2e3;S.debt=0;S.fans=M
 /* ================= Sucesos ================= */
 const EV=[
  {ph:'solo',t:'Sopa de mamá',x:'Tu mamá toca la puerta con un plato de sopa justo antes de una clasificatoria.',o:[['Cenar en familia',()=>{S.energy+=18;return'Te sientes querido. +18 energía.'}],['«¡Es en línea, no se pausa!»',()=>{S.energy-=6;gain('mec',1.2);return'La sopa se enfrió, pero practicaste más.'}]]},
- {ph:'solo pro',t:'El gato en el teclado',x:'El gato se acostó sobre el teclado y no piensa moverse.',o:[['Dejarlo dormir',()=>{S.energy+=10;return'Ronronea. +10 energía.'}],['Subir el video',()=>{const f=Math.ceil(10+S.fans*.05);S.fans+=f;return'Se hizo popular: +'+f+' seguidores.'}]]},
+ {ph:'solo pro',t:'El gato en el teclado',when:()=>hogar().masc>2||hogar().pet=='gato',x:'El gato se acostó sobre el teclado y no piensa moverse.',o:[['Dejarlo dormir',()=>{S.energy+=10;return'Ronronea. +10 energía.'}],['Subir el video',()=>{const f=Math.ceil(10+S.fans*.05);S.fans+=f;return'Se hizo popular: +'+f+' seguidores.'}]]},
  {ph:'solo',t:'Se fue la luz',x:'Apagón en toda la colonia a media partida.',o:[['Correr al cibercafé, $150',()=>{S.cash-=150;gain('mac',1.4);return'Llegaste sudando, pero terminaste la partida.'}],['Aceptar la derrota',()=>{S.lp=Math.max(0,S.lp-30);return'−30 puntos de liga por abandono.'}]]},
  {ph:'solo pro',t:'Comentarios pesados',x:'Alguien escribió un hilo entero sobre lo malo que eres.',o:[['No leerlo',()=>{gain('tem',2);return'Cierras la pestaña. +Temple.'}],['Contestar uno por uno',()=>{S.energy-=12;const f=Math.ceil(8+S.fans*.04);S.fans+=f;return'Una noche horrible y +'+f+' seguidores curiosos.'}]]},
  {ph:'solo',t:'Torneo del barrio',x:'La tienda de cómics organiza un torneo exprés. La entrada cuesta $300.',o:[['Inscribirse',()=>{S.cash-=300;if(Math.random()<cl(ovr(S.me)/70,.1,.85)){S.cash+=1500;S.fans+=20;return'¡Ganaste $1,500 y una figura de colección!'}S.energy-=5;return'Eliminado en segunda ronda.'}],['Dejarlo pasar',()=>'Otro día será.']]},
