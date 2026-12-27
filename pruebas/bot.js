@@ -23,7 +23,7 @@ for(let g=0;g<N;g++){newGame("Bot",2,randLook());S.dif=+(process.argv[2]??1);con
   if(S.K)a=S.energy<30?'krest':S.K.sp.length<spSlots()&&!S.K.spo.length?'kspon':S.K.ros.includes(null)?'kscout':pick(['kscrim','kscrim','ktac','kcont']);
   else{const L=(S.C&&goodp?['eanal','scrim','scrim','solo','stream','econv','mec']:goodp?['mec','mac','solo','solo','stream','gym']:['mec','mac','solo','solo','stream','gym','rest']).filter(k=>!blocked(k));a=S.energy<(goodp?28:15)||!L.length?'rest':S.fase=='solo'&&S.cash<350&&!blocked('stream')?'stream':pick(L)}
   if(a=='scrim'){const M=practica();autoMatch(M);finishMatch(M)}else
-  doAct(a);if(a=='solo'){const M=soloMatch();autoMatch(M);finishMatch(M)}
+  if(/stream$/.test(a)){vivoTick(a=='estream',DUR);vivoFin();S.h-=DUR}else doAct(a);if(a=='solo'){const M=soloMatch();autoMatch(M);finishMatch(M)}
   for(let r=0;r<9;r++)if(S.lp>=RANKS[r][1])mark(RANKS[r][0]);
   if(S.fase=='solo')for(const t of[1,0])if(canTry(t)&&myPow()>TIERS[t].str-6){S.tried=S.week;const M=autoMatch(tryMatch(t));ms.tr=(ms.tr||0)+1;if(M.ra>=6.8){sign(mkOffer(t));mark('T'+t);break}}
   const e=rollEvent();if(e)evDo(e,0);

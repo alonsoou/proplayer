@@ -19,17 +19,32 @@ La partida se guarda en el navegador de cada jugador.
 | `js/motor.js` | Motor 3D propio con WebGL2, sin librerías |
 | `js/modelos.js` | Personajes, muebles e iconos |
 | `index.html`, `estudio/` | Página web de sooustudio. Usa los archivos de `js/` para la casa de la portada |
-| `js/escenas.js` | Tu casa con el cuarto gamer, sede, gaming house, arena y cámaras |
+| `js/escenas.js` | Tu departamento, la gaming house, el parque, el gym, la arena y las cámaras |
 | `js/interfaz.js` | Paneles, tarjetas, partida y guardado |
 | `pruebas/bot.js` | Bot que juega carreras completas para medir la dificultad |
 
 ## Ajustar la dificultad
 
-En `js/logica.js`: `DIF` cambia las partidas, `BLK` la hora a la que empieza cada bloque del día, `SEDE` las mejoras de la sede del equipo y `PACE` lo que se aprende por bloque. Para medir el efecto (0 Tranquila, 1 Normal, 2 Leyenda):
+En `js/logica.js`: `DIF` cambia las partidas, `DUR` las horas que dura cada actividad, `VIVO_H` (en `js/interfaz.js`) la velocidad del reloj en directo, `SEDE` las mejoras de la gaming house y `PACE` lo que se aprende por actividad. Para medir el efecto (0 Tranquila, 1 Normal, 2 Leyenda):
 
 ```bash
 node pruebas/bot.js 1
 ```
+
+## Cambiar los modelos 3D
+
+No hay archivos .blend ni .glb: todo se dibuja con código, en metros, y basta guardar y recargar para verlo.
+
+| Qué quieres cambiar | Dónde |
+|---|---|
+| Cara, pelo, ropa y poses | `js/modelos.js`: `parts()` y `person()` |
+| Silla, escritorio, cama, sillón, plantas, iconos | `js/modelos.js`: `chair()`, `desk()`, `bed()`, `plant()`, `IC` |
+| Tu cuarto gamer, paneles de luz y cámara | `js/escenas.js`: `gamer()`, `luces2()`, `camara3()` |
+| Muebles de tu casa | `js/escenas.js`: `muebles()`; su lugar está en `LUGAR` |
+| Gaming house | `js/escenas.js`: `BUILD.casa` |
+| Qué tan lisas son las curvas | `js/motor.js`: `LISO` (más lados, más suave y más pesado) |
+
+Figuras disponibles en `js/motor.js`: `box`, `ball`, `cyl`, `cone`, `lathe`, `ring` y `tubo`. `tubo` pasa por una lista de puntos y sirve para cables, sonrisas o diademas.
 
 ## Android y iPhone
 
