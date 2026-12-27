@@ -1,4 +1,4 @@
-package com.sooustudio.modoleyenda;
+package com.sooustudio.beapro;
 
 import com.getcapacitor.BridgeActivity;
 

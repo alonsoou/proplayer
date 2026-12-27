@@ -1,4 +1,4 @@
-# Subir Modo leyenda a Google Play
+# Subir Be a Pro a Google Play
 
 Los nombres de los menús pueden variar un poco: Google los cambia seguido. Lo marcado con ✏️ lo pones tú.
 
@@ -6,7 +6,7 @@ Los nombres de los menús pueden variar un poco: Google los cambia seguido. Lo m
 
 Play Console, **Crear app**:
 
-- Nombre: `Modo leyenda`
+- Nombre: `Be a Pro`
 - Idioma predeterminado: Español (Latinoamérica)
 - Tipo: Juego. Precio: Gratis
 - Acepta las declaraciones si estás de acuerdo.
@@ -16,7 +16,7 @@ Play Console, **Crear app**:
 **Nombre (máximo 30)**
 
 ```
-Modo leyenda
+Be a Pro
 ```
 
 **Descripción breve (máximo 80)**
@@ -30,7 +30,7 @@ De tu cuarto a la gran final: vive tu carrera de esports y funda tu equipo.
 ```
 Empiezas en un cuarto prestado, con una compu vieja y muchas ganas. ¿Hasta dónde llegas?
 
-Modo leyenda es un juego de gestión acogedor en 3D sobre la vida de un jugador de esports. Sube de rango, haz directos, consigue que un equipo te fiche y, cuando estés listo, funda el tuyo.
+Be a Pro es un juego de gestión acogedor en 3D sobre la vida de un jugador de esports. Sube de rango, haz directos, consigue que un equipo te fiche y, cuando estés listo, funda el tuyo.
 
 TU CARRERA
 • Juega clasificatorias y toma decisiones en plena partida.
@@ -110,11 +110,11 @@ La partida y el apodo se quedan en el teléfono; no nos llegan.
 
 1. **Pruebas, Prueba interna, Crear versión.**
 2. Acepta la firma de apps de Google Play.
-3. Sube `modo-leyenda-sooustudio-1.0.0.aab`.
+3. Sube `be-a-pro-1.0.0.aab`.
 4. Agrega tu correo como probador, abre el enlace en tu teléfono e instala.
 5. Juega un rato. Revisa que guarde la partida al cerrar y que el anuncio de prueba dé el premio.
 
-Al subir el primer archivo queda fijo el identificador `com.sooustudio.modoleyenda`.
+Al subir el primer archivo queda fijo el identificador `com.sooustudio.beapro`.
 
 ## 5. Prueba cerrada: 12 personas, 14 días
 
@@ -125,7 +125,7 @@ Es obligatoria para cuentas personales nuevas.
 3. Cuando Google la apruebe, mándales este mensaje:
 
 ```
-¡Hola! Estoy por lanzar mi juego Modo leyenda y necesito tu ayuda para probarlo.
+¡Hola! Estoy por lanzar mi juego Be a Pro y necesito tu ayuda para probarlo.
 1. Abre este enlace con la cuenta de Google de tu Android y acepta ser probador: [ENLACE]
 2. Instálalo desde Google Play.
 3. Juega un ratito varios días y no te salgas de la prueba durante 14 días.

@@ -1,8 +1,8 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Modo leyenda</string>
-    <string name="title_activity_main">Modo leyenda</string>
-    <string name="package_name">com.sooustudio.modoleyenda</string>
-    <string name="custom_url_scheme">com.sooustudio.modoleyenda</string>
+    <string name="app_name">Be a Pro</string>
+    <string name="title_activity_main">Be a Pro</string>
+    <string name="package_name">com.sooustudio.beapro</string>
+    <string name="custom_url_scheme">com.sooustudio.beapro</string>
     <string name="admob_app_id">ca-app-pub-8375001930670905~7152377760</string>
 </resources>

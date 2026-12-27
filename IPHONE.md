@@ -33,7 +33,7 @@ En «Privacidad y mensajes» publica el mensaje europeo y, si quieres, el de seg
 ## Publicar en la App Store
 
 1. Inscríbete en el Apple Developer Program (de pago, anual).
-2. Decide el identificador, ahora `com.sooustudio.modoleyenda`. **No se puede cambiar después de publicar.**
+2. Decide el identificador, ahora `com.sooustudio.beapro`. **No se puede cambiar después de publicar.**
 3. Crea la app en App Store Connect.
 4. En Xcode sube el número de Build en cada envío, luego Product, Archive, Distribute App.
 5. Usa las capturas de `tienda/iphone/` y la política `https://alonsoou.github.io/proplayer/privacidad.html`.

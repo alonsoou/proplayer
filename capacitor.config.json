@@ -1,6 +1,6 @@
 {
-  "appId": "com.sooustudio.modoleyenda",
-  "appName": "Modo leyenda",
+  "appId": "com.sooustudio.beapro",
+  "appName": "Be a Pro",
   "webDir": "www",
   "backgroundColor": "#8fc47a",
   "android": { "minWebViewVersion": 90, "zoomEnabled": false },
