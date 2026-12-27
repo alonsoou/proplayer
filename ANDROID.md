@@ -61,7 +61,7 @@ keytool -genkeypair -v -keystore android/modo-leyenda.jks -alias subida -keyalg 
 cd android && ./gradlew bundleRelease
 ```
 
-5. En Play Console sube `android/app/build/outputs/bundle/release/app-release.aab`, las imágenes de `tienda/` y la política `https://alonsoou.github.io/proplayer/privacidad.html`.
+5. En Play Console sube `android/app/build/outputs/bundle/release/app-release.aab`, las imágenes de `tienda/` y la política `https://sooustudio.com.mx/privacidad.html`.
 6. En la ficha declara: contiene anuncios, usa identificador de publicidad, público de 13 años o más, y en Seguridad de los datos lo que recopila AdMob.
 
 Tipografías: Lilita One y Nunito, licencia SIL Open Font.

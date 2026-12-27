@@ -65,13 +65,13 @@ Se juega en vertical y sin registro. Incluye anuncios opcionales: solo se reprod
 
 - Categoría: Simulación
 - Correo de contacto: ✏️ el que quieras hacer público
-- Sitio web: `https://alonsoou.github.io/proplayer/`
+- Sitio web: `https://sooustudio.com.mx/`
 
 ## 3. Contenido de la app
 
 | Pregunta | Respuesta |
 | --- | --- |
-| Política de privacidad | `https://alonsoou.github.io/proplayer/privacidad.html` |
+| Política de privacidad | `https://sooustudio.com.mx/privacidad.html` |
 | Acceso a la app | Todo está disponible sin acceso especial |
 | Anuncios | Sí, contiene anuncios |
 | Identificador de publicidad | Sí, lo usa. Motivos: publicidad, analíticas y prevención de fraudes |

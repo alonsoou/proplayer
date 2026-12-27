@@ -1,6 +1,6 @@
 # Be a Pro
 
-**Jugar: https://alonsoou.github.io/proplayer/be-a-pro/**
+**Jugar: https://sooustudio.com.mx/be-a-pro/**
 
 Tycoon cozy de esports en 3D. Empiezas solo en tu recámara, subes de rango, firmas con equipos y fundas tu propio club hasta ganar el Mundial.
 

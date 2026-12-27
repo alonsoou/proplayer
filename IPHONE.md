@@ -36,7 +36,7 @@ En «Privacidad y mensajes» publica el mensaje europeo y, si quieres, el de seg
 2. Decide el identificador, ahora `com.sooustudio.beapro`. **No se puede cambiar después de publicar.**
 3. Crea la app en App Store Connect.
 4. En Xcode sube el número de Build en cada envío, luego Product, Archive, Distribute App.
-5. Usa las capturas de `tienda/iphone/` y la política `https://alonsoou.github.io/proplayer/privacidad.html`.
+5. Usa las capturas de `tienda/iphone/` y la política `https://sooustudio.com.mx/privacidad.html`.
 6. En Privacidad de la app declara lo que recopila AdMob (identificador del dispositivo, ubicación aproximada, interacción con anuncios, diagnóstico) y que se usa para rastreo.
 
 ## Partida guardada
