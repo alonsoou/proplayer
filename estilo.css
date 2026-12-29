@@ -161,3 +161,7 @@ input{width:100%;min-height:50px;border-radius:15px;background:#fff;box-shadow:i
 #g-kspon,#g-kscout{margin:4px 0 14px}
 .paq{padding:10px 10px 10px 16px}.paq .gem{font-size:21px;color:var(--ink)}.paq .gem svg{width:26px}#card .paq{background:var(--fill)}#card .paq .btn{min-width:104px}
 .seg:has(>:nth-child(4)) button{padding-inline:6px}
+
+/* Cuenta */
+.gcaja{display:grid;place-items:center;min-height:52px;margin:6px 0}.btn.google{display:flex;align-items:center;justify-content:center;gap:12px;background:#fff;color:#1f1f1f;border:1px solid #747775}.btn.google svg{width:22px;height:22px;flex:none}
+.estado:empty{display:none}.cotejo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 12px}.cotejo>div{background:#f2f2f7;border-radius:16px;padding:12px;display:grid;gap:4px;align-content:start;text-align:left}

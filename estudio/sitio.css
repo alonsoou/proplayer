@@ -105,3 +105,6 @@ footer b{font-weight:800;font-size:22px;letter-spacing:-.03em}footer a{padding:4
 @media(prefers-reduced-motion:no-preference){.tapa h1,.tapa .lema,.tapa .nota{animation:sube .6s .35s cubic-bezier(.2,.8,.2,1) both}.tapa .lema{animation-delay:.47s}.tapa .nota{animation-delay:.58s}.copos i{animation:nieva var(--s) var(--r) linear infinite}}
 @media(prefers-reduced-motion:reduce){.copos{display:none}}
 @keyframes nieva{to{transform:translate(var(--x),110vh)}}
+
+/* Borrar la cuenta */
+#zona{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}.borra{font:inherit;font-weight:700;min-height:48px;padding:10px 22px;border:2px solid currentColor;border-radius:999px;background:none;color:inherit;cursor:pointer}.borra:first-child{background:#c62828;border-color:#c62828;color:#fff}.borra:disabled{opacity:.6;cursor:default}.borra:focus-visible{outline:3px solid #2f6fed;outline-offset:3px}

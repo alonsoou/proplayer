@@ -96,7 +96,8 @@ Lo que recopila es el sistema de anuncios de Google. Compara con la [lista ofici
 
 - ¿Recopila o comparte datos? Sí
 - ¿Se cifran en tránsito? Sí
-- ¿Permite crear una cuenta? No
+- ¿Permite crear una cuenta? **No** en la 1.8.0. Desde la versión que tenga «Entrar con Google»: **Sí**, con OAuth. Es opcional.
+- Enlace para borrar la cuenta (solo con cuentas): `https://sooustudio.com.mx/borrar-cuenta.html`
 
 Marca estos tipos como **recopilados y compartidos**, con los fines de publicidad, analíticas y prevención de fraudes:
 
@@ -105,7 +106,14 @@ Marca estos tipos como **recopilados y compartidos**, con los fines de publicida
 - Registros de fallas y diagnósticos
 - Identificadores del dispositivo o de otro tipo
 
-La partida y el apodo se quedan en el teléfono; no nos llegan.
+En la 1.8.0 la partida y el apodo se quedan en el teléfono; no nos llegan.
+
+Desde la versión con «Entrar con Google», marca además como **recopilados, no compartidos, opcionales**, con los fines de funciones de la app y administración de la cuenta:
+
+- Nombre, dirección de correo e identificadores de usuario
+- Fotos (la foto de perfil de Google)
+- Historial de compras (los recibos de diamantes van dentro de la partida)
+- Otro contenido generado por el usuario (la partida y el apodo)
 
 ## 4. Prueba interna: tú primero
 

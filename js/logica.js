@@ -292,6 +292,8 @@ const DIAM=[{id:'diamantes_250',n:250},{id:'diamantes_700',n:700},{id:'diamantes
 function entregaDia(token,id,q=1){const d=DIAM.find(x=>x.id==id),c=col();if(!d)return-1;c.cob=c.cob||[];if(c.cob.includes(token))return 0;c.cob=[...c.cob.slice(-49),token];const n=d.n*q;c.dia+=n;c.com=(c.com||0)+n;return n}
 /* Al empezar de nuevo se conservan los diamantes comprados que no se han gastado */
 const herencia=()=>{const c=col();return{dia:Math.min(c.dia,c.com||0),cob:c.cob||[]}};
+/* Al quedarse con una de dos partidas, los diamantes comprados que solo estaban en la otra no se pierden */
+function juntaCompras(d,o){if(!o.col||!d.col)return;const a=d.col,b=o.col,A=a.cob||[],nuevos=(b.cob||[]).filter(x=>!A.includes(x));if(!nuevos.length)return;const n=Math.max(0,Math.min(b.dia,b.com||0)-(nuevos.length<b.cob.length?Math.min(a.dia,a.com||0):0));a.dia+=n;a.com=(a.com||0)+n;a.cob=[...A,...nuevos].slice(-50)}
 function hereda(h){const c=col();c.dia+=h.dia;c.com=h.dia;c.cob=h.cob}
 const col=()=>S.col||(S.col={dia:0,sob:1,soe:0,c:{},tit:{},pit:0,dd:'',dn:0,ad:['',0]});
 const diaR=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
