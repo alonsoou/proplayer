@@ -67,9 +67,12 @@ function person(l,color,x,y,z,ry,pose,t,s=1){const p=parts(l,color),c=calm?0:1;l
     if(G=='celebra'){const j=Math.abs(S(t*6))*c;bob=j*.07;al=-2.8+S(t*12)*.15*c;ar=-2.8-S(t*12)*.15*c;zl=.35;zr=-.35;hrx=-.15;boca=1.6}}
   if(pose=='sleep'){rx=-1.5708;hy=0;hrx=-.05;al=ar=-.25;bob=0}
   const M=mat(x,y+(rx?0:hy*s+bob),z,ry,rx,0,s),T=mul(M,mat(0,0,0,0,trx));
-  drawM(p.torso,T);const Hm=mul(T,mat(0,.37+(pose=='sleep'?S(t*1.5)*.004:0),0,hry,hrx,hrz));drawM(p.head,Hm);if(G)drawM(boca>.3?BOCA:SONRISA,mul(Hm,mat(0,.142,.231,0,0,0,1,boca>.3?calm?.6:boca:1,1)));
+  drawM(p.torso,T);const Hm=mul(T,mat(0,.37+(pose=='sleep'?S(t*1.5)*.004:0),0,hry,hrx,hrz));drawM(p.head,Hm);if(NAVI)drawM(GORRO(),Hm);if(G)drawM(boca>.3?BOCA:SONRISA,mul(Hm,mat(0,.142,.231,0,0,0,1,boca>.3?calm?.6:boca:1,1)));
   drawM(p.arm,mul(T,mat(.19,.29,0,0,al,zl,1,ls,1)));const Ar=mul(T,mat(-.19,.29,0,0,ar,zr,1,ls,1));drawM(p.arm,Ar);MANO=[0,1,2].map(i=>Ar[12+i]-.285*Ar[4+i]);
   drawM(p.leg,mul(M,mat(.09,-.0,0,0,ll)));drawM(p.leg,mul(M,mat(-.09,-.0,0,0,lr)))}
+
+/* Gorro navideño: va encima de cualquier peinado */
+let gorro=null;const GORRO=()=>gorro||(gorro=mk(m=>{m.cyl(.285,.09,0,.41,-.04,0xfffaf2,{s:20,b:.04});m.lathe([[.265,0],[.25,.1],[.17,.24],[.09,.33],[0,.36]],0,.48,-.04,0xd8342f,{s:20});m.tubo([[.0,.8,-.05],[.09,.85,-.06],[.19,.8,-.06],[.25,.7,-.05]],.05,0,0,0,0xd8342f);m.ball(.075,.075,.075,.27,.65,-.05,0xfffaf2,{s:12})}));
 
 /* ================= Objetos ================= */
 const H_=Math.PI/2,W0=0xfff6ea,WD=0xc48a55,WD2=0xa96f42,DK=0x3b3440;

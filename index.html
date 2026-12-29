@@ -10,16 +10,17 @@
 <meta property="og:image" content="https://sooustudio.com.mx/estudio/compartir.jpg">
 <link rel="icon" href="estudio/icono.svg">
 <link rel="preload" href="estudio/gabarito.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="estudio/sitio.css?v=27">
+<link rel="stylesheet" href="estudio/sitio.css?v=28">
 </head>
 <body>
 <header id="patio">
   <canvas id="gl" role="img" aria-label="Una casa pequeña en 3D: cuarto gamer con luces de colores, sala, pecera y mascotas"></canvas>
   <div id="labels" aria-live="polite"></div>
   <div class="saludo">
-    <h1 class="marca" aria-label="sooustudio"><span aria-hidden="true">s<svg class="lentes" viewBox="0 0 200 104"><path d="M88 46q12-13 24 0" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round"/><g fill="var(--cristal)" stroke="currentColor" stroke-width="15"><circle cx="49" cy="54" r="41"/><circle cx="151" cy="54" r="41"/></g><g class="ojos" fill="currentColor"><circle cx="49" cy="54" r="15"/><circle cx="151" cy="54" r="15"/></g></svg>ustudio</span></h1>
+    <h1 class="marca" aria-label="sooustudio"><span aria-hidden="true"><i>s</i><svg class="lentes" viewBox="0 0 200 104"><path d="M88 46q12-13 24 0" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round"/><g fill="var(--cristal)" stroke="currentColor" stroke-width="15"><circle cx="49" cy="54" r="41"/><circle cx="151" cy="54" r="41"/></g><g class="ojos" fill="currentColor"><circle cx="49" cy="54" r="15"/><circle cx="151" cy="54" r="15"/></g></svg><i>u</i><i>s</i><i>t</i><i>u</i><i>d</i><i>i</i><i>o</i></span></h1>
     <p class="lema">Hacemos juegos tranquilos en 3D, para jugar a ratitos.</p>
     <p class="botones"><a class="boton" href="descargas/be-a-pro.apk" download="be-a-pro.apk">Descargar Be a Pro</a><button class="boton claro" id="luz" type="button" aria-pressed="false">Apagar el sol</button></p>
+    <p class="android"><svg viewBox="0 0 64 40" aria-hidden="true"><path d="m17 13-6-10M47 13l6-10" stroke="#3ddc84" stroke-width="3.400" stroke-linecap="round"/><path d="M3 37C4 20 16 9 32 9s28 11 29 28z" fill="#3ddc84"/><circle cx="19" cy="25" r="2.900" fill="#21164d"/><circle cx="45" cy="25" r="2.900" fill="#21164d"/></svg><span>Disponible solo<br>para Android</span></p>
   </div>
   <p class="pista" id="pista">Esta casa es de Be a Pro. Toca la tele, la pecera o a las mascotas.</p>
 </header>
@@ -29,14 +30,15 @@
   <div class="intro">
     <h2>Be a Pro</h2>
     <p>Tienes 18 años, $1,200 y una compu prestada. Sube de rango, consigue equipo y llega a la gran final. Es difícil, pero puedes tener perro.</p>
-    <p class="botones"><a class="boton sol" href="descargas/be-a-pro.apk" download="be-a-pro.apk">Descargar para Android</a></p>
-    <p class="nota">Gratis y sin registro. Pesa 13 MB. Al abrir el archivo, tu teléfono te pedirá permiso para instalar apps de tu navegador.</p>
+    <p class="botones"><a class="boton sol" href="descargas/be-a-pro.apk" download="be-a-pro.apk">Descargar Be a Pro</a></p>
+    <p class="android"><svg viewBox="0 0 64 40" aria-hidden="true"><path d="m17 13-6-10M47 13l6-10" stroke="#3ddc84" stroke-width="3.400" stroke-linecap="round"/><path d="M3 37C4 20 16 9 32 9s28 11 29 28z" fill="#3ddc84"/><circle cx="19" cy="25" r="2.900" fill="#21164d"/><circle cx="45" cy="25" r="2.900" fill="#21164d"/></svg><span>Disponible solo<br>para Android</span></p>
+    <p class="nota">Gratis y sin registro. Pesa 14 MB. Al abrir el archivo, tu teléfono te pedirá permiso para instalar apps de tu navegador.</p>
   </div>
-  <ol class="etapas" tabindex="0" aria-label="Las etapas de tu carrera">
-    <li><img src="estudio/juego-2.webp" width="640" height="1138" loading="lazy" alt="Partida clasificatoria: tu personaje frente a la cámara, el minimapa y tres decisiones"><h3>Juega y decide</h3><p>Cada partida te pide elegir: arriesgar, esperar o confiar en tus reflejos.</p></li>
-    <li><img src="estudio/juego-3.webp" width="640" height="1138" loading="lazy" alt="Un directo: tu personaje saluda al chat junto a su perro"><h3>Prende la cámara</h3><p>Saluda al chat, junta seguidores y gana dinero con tus directos.</p></li>
-    <li><img src="estudio/juego-5.webp" width="640" height="1138" loading="lazy" alt="Los cinco jugadores del equipo sentados en fila frente a sus computadoras"><h3>Entra a un equipo</h3><p>Haz la prueba, firma contrato y pelea la temporada con otros cuatro.</p></li>
-    <li><img src="estudio/juego-6.webp" width="640" height="1138" loading="lazy" alt="La casa de tu propio club, con jugadores, camas y sala"><h3>Funda el tuyo</h3><p>Ficha jugadores, convence marcas y pelea por el Mundial.</p></li>
+  <ol class="etapas" aria-label="Las etapas de tu carrera">
+    <li><span class="foto"><img src="estudio/juego-2.webp" width="640" height="1138" loading="lazy" alt="Partida clasificatoria: tu personaje frente a la cámara, el minimapa y tres decisiones"></span><h3>Juega y decide</h3><p>Cada partida te pide elegir: arriesgar, esperar o confiar en tus reflejos.</p></li>
+    <li><span class="foto"><img src="estudio/juego-3.webp" width="640" height="1138" loading="lazy" alt="Un directo: tu personaje saluda al chat junto a su perro"></span><h3>Prende la cámara</h3><p>Saluda al chat, junta seguidores y gana dinero con tus directos.</p></li>
+    <li><span class="foto"><img src="estudio/juego-5.webp" width="640" height="1138" loading="lazy" alt="Los cinco jugadores del equipo sentados en fila frente a sus computadoras"></span><h3>Entra a un equipo</h3><p>Haz la prueba, firma contrato y pelea la temporada con otros cuatro.</p></li>
+    <li><span class="foto"><img src="estudio/juego-6.webp" width="640" height="1138" loading="lazy" alt="La casa de tu propio club, con jugadores, camas y sala"></span><h3>Funda el tuyo</h3><p>Ficha jugadores, convence marcas y pelea por el Mundial.</p></li>
   </ol>
 </section>
 <section class="opina">
@@ -46,15 +48,15 @@
   <p class="nota">Se abre en GitHub, pide cuenta y es público.</p>
 </section>
 </main>
-<footer><b>sooustudio</b><a href="privacidad.html">Privacidad de Be a Pro</a></footer>
+<footer><b>sooustudio</b><a href="privacidad.html">Privacidad de Be a Pro</a><small>El robot de Android se reproduce o modifica a partir de una obra creada y compartida por Google, y se usa según los términos de la licencia Creative Commons Atribución 3.0. Android es una marca de Google LLC.</small></footer>
 
 <!-- La casa usa el mismo motor y los mismos modelos que el juego -->
 <div hidden><div id="dock"></div><div id="hud"></div></div>
-<script src="js/logica.js?v=27"></script>
-<script src="js/escudos.js?v=27"></script>
-<script src="js/motor.js?v=27"></script>
-<script src="js/modelos.js?v=27"></script>
-<script src="js/escenas.js?v=27"></script>
-<script src="estudio/sitio.js?v=27"></script>
+<script src="js/logica.js?v=28"></script>
+<script src="js/escudos.js?v=28"></script>
+<script src="js/motor.js?v=28"></script>
+<script src="js/modelos.js?v=28"></script>
+<script src="js/escenas.js?v=28"></script>
+<script src="estudio/sitio.js?v=28"></script>
 </body>
 </html>

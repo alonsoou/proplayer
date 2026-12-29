@@ -307,6 +307,13 @@ function compraPro(id){const c=col(),p=RAR[PRO[id].r].c;if(c.c[id]||c.dia<p)retu
 const DIARIO=[{dia:20},{dia:30},{dia:40},{sob:1},{dia:60},{dia:80},{dia:100,soe:1}];
 const diarioOk=()=>col().dd<diaR();
 function cobraDiario(){const c=col();if(!diarioOk())return null;const i=c.dn%7,g=DIARIO[i];for(const k in g)c[k]+=g[k];c.dd=diaR();c.dn++;return{i,g}}
+/* ================= Navidad: del 1 de diciembre al 6 de enero, según la fecha del teléfono ================= */
+let NAVI=(d=>d.getMonth()==11||d.getMonth()==0&&d.getDate()<7)(new Date());
+/* Quién dejó los regalos del árbol: primero tus patrocinadores y luego marcas que quieren conocerte */
+const marcasN=()=>[...new Set([...(S&&(S.C||S.K)?conMarcas().sp.map(s=>s.n):[]),...SPN.map(s=>s[0])])].filter(n=>SPN.some(s=>s[0]==n)).slice(0,4);
+/* Un regalo por día real */
+const REGALOS=['cash','ene','dia','cash','sob'],regaloOk=()=>NAVI&&(col().nav||'')<diaR(),regaloDe=()=>marcasN()[(col().nn||0)%4];
+function abreRegalo(){if(!regaloOk())return null;const c=col(),k=REGALOS[(c.nn||0)%5],n=regaloDe(),r={k,n};if(k=='cash'){r.v=adCash();S.cash+=r.v;note('Regalos',r.v)}if(k=='ene'){r.v=30;S.energy=cl(S.energy+30,0,100)}if(k=='dia'){r.v=25;c.dia+=25}if(k=='sob')c.sob++;c.nav=diaR();c.nn=(c.nn||0)+1;return r}
 /* Los que juegan contigo. La carta se mide contra el nivel de tu equipo: por eso sirve igual en el Circuito Amateur que en el Mundial */
 const plantel=()=>S.K?S.K.ros:S.C?S.C.mates:null;
 const mioR=r=>r==S.me.role&&(!S.K||S.K.ros[r]===S.me);
