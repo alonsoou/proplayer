@@ -144,7 +144,8 @@ function doAct(k){const out=[],g=1+S.gear.pc*.1,add=(s,v)=>{const d=gain(s,v);if
   S.energy=cl(S.energy-cost,0,100);
   if(k=='mec'){add('mec',2.3*g);add('tem',.9)}
   if(k=='mac'){add('mac',2.4*(1+hogar().tele*.1));add('com',.8)}
-  if(k=='gym'){add('tem',2*(1+(S.ritmo||0)*.4));S.fit=1;out.push(['Hoy duermes mejor',1])}
+  /* ritmo: parte de los saltos que salieron. Sin saltos o si te sales, no hay puntos */
+  if(k=='gym'){const r=S.ritmo??.75;if(r){add('tem',2.8*r);S.fit=1;out.push(['Hoy duermes mejor',1])}else out.push(['Sin puntos esta vez',0])}
   if(a.s)equipoAct(k,out,add);
   if(a.k)clubAct(k,out);
   return out}
@@ -171,7 +172,7 @@ const trainAll=(k,b)=>{for(const p of S.K.ros)if(p){const lim=p.me?104:p.pot+4,c
 function equipoK(k,out){const K=S.K,h=1+K.house.pc*.15;
   if(k=='scrim'){trainAll('mec',1.5*h);trainAll('com',1.1*h);trainAll('mac',.5*h);K.syn=cl(K.syn+3,0,100);out.push(['+3 química',1],['El equipo mejora',1])}
   if(k=='eaim'){trainAll('mec',1.7*h);trainAll('tem',.5);K.syn=cl(K.syn+1,0,100);out.push(['La puntería de todos mejora',1])}
-  if(k=='erun'){trainAll('tem',1.6*(1+(S.ritmo||0)*.4+K.house.gym*.15));S.fit=1;K.syn=cl(K.syn+3,0,100);out.push(['+3 química',1])}
+  if(k=='erun'){const r=S.ritmo??.75;if(r){trainAll('tem',1.6*r*(1.4+K.house.gym*.15));S.fit=1;K.syn=cl(K.syn+3,0,100);out.push(['+3 química',1])}else out.push(['Sin puntos esta vez',0])}
   if(k=='eanal'){trainAll('mac',1.5*(1+K.house.tac*.25));trainAll('tem',.6);K.syn=cl(K.syn+1.5,0,100);S.prep=1;out.push(['Plan del rival listo',1])}
   if(k=='econv'){K.syn=cl(K.syn+4,0,100);out.push(['+4 química',1])}}
 function clubAct(k,out){const K=conMarcas();
@@ -272,7 +273,7 @@ function finishMatch(M){const out=[],r=M.ra=Math.round(M.ra*10)/10,rango=()=>{co
 
 /* ================= Cartas de pros =================
    Se consiguen en sobres (diamantes, premio diario o anuncio) y ocupan un puesto del equipo. Para cambiar un nombre basta con editar esta tabla: [id, nombre, puesto, rareza, aspecto] */
-const RAR=[{n:'Estrella',b:5,p:62,c:500,d:25},{n:'Élite',b:8,p:29,c:1200,d:60},{n:'Leyenda',b:11,p:8,c:3000,d:150},{n:'Dios rey',b:15,p:1,c:10000,d:1000}];
+const RAR=[{n:'Estrella',b:5,p:62,c:500,d:8,j:3},{n:'Élite',b:8,p:29,c:1200,d:20,j:5},{n:'Leyenda',b:11,p:8,c:3000,d:50,j:10},{n:'Dios rey',b:15,p:1,c:10000,d:300,j:10}];
 const lk=(skin,hair,hc,gl=0,beard=0)=>({skin,hair,hc,gl,beard,hs:0,sh:0});
 const PROS=[
  ['inmortal','Faker',2,3,{...lk(0,10,10,5),ce:1,corona:1}],
@@ -285,7 +286,9 @@ const CLAVES={'4678':'inmortal','4843':'timido','4326':'barranco','6491':'gorrit
 const claveN=id=>PRO[id]?id:CLAVES[[...id].reduce((x,c)=>(x*31+c.charCodeAt(0))%9973,7)];
 function cartasN(o){const c=o.col;if(c){const n={};for(const id in c.c){const k=claveN(id);if(k)n[k]=Math.max(n[k]||0,c.c[id])}c.c=n;for(const r in c.tit){const k=claveN(c.tit[r]);if(k)c.tit[r]=k;else delete c.tit[r]}}for(const p of[...(o.K?o.K.ros:[]),...(o.C?o.C.mates:[])])if(p&&p.carta){const k=claveN(p.carta);if(k){p.carta=k;p.nick=p.name=PRO[k].n;p.look={...PRO[k].look}}}}
 const SOBRE=100,NVMAX=5,PIEDAD=10,ADSOB=3;
-/* dia: diamantes, sob/soe: sobres normales y de Élite, c: {id: nivel}, tit: {puesto: id}, pit: sobres seguidos sin Élite, dd/dn: último día cobrado y cuántos van */
+/* Cada sobre trae TRES cartas. Un pro se desbloquea al juntar las cartas que pide su rareza (j: 3, 5 o 10) y otro tanto sube cada nivel; las que llevas están en pz: {id: cartas} */
+const TRES=3,llevas=id=>(col().pz||{})[id]||0,pideJ=id=>RAR[PRO[id].r].j;
+/* dia: diamantes, sob/soe: sobres normales y de Élite, c: {id: nivel}, tit: {puesto: id}, pit: sobres seguidos sin Leyenda, dd/dn: último día cobrado y cuántos van */
 /* Diamantes que se venden en Google Play: el id es el del producto en Play Console y el precio lo pone Google */
 const DIAM=[{id:'diamantes_250',n:250},{id:'diamantes_700',n:700},{id:'diamantes_1600',n:1600},{id:'diamantes_3600',n:3600}];
 /* Entrega una compra una sola vez. -1: producto desconocido; 0: ya se había entregado */
@@ -297,14 +300,16 @@ function juntaCompras(d,o){if(!o.col||!d.col)return;const a=d.col,b=o.col,A=a.co
 function hereda(h){const c=col();c.dia+=h.dia;c.com=h.dia;c.cob=h.cob}
 const col=()=>S.col||(S.col={dia:0,sob:1,soe:0,c:{},tit:{},pit:0,dd:'',dn:0,ad:['',0]});
 const diaR=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-/* Elige rareza y después un pro de esa rareza; e obliga a que salga Élite o mejor */
-function sacaPro(e){let t=0;const L=RAR.map((r,i)=>e&&!i?0:r.p),x=R(L.reduce((a,b)=>a+b));let r=0;for(;r<3;r++){t+=L[r];if(x<t)break}return pick(PROS.filter(p=>p.r==r))}
-function daPro(id){const c=col(),n=c.c[id]||0,p=PRO[id];if(n>=NVMAX){c.dia+=RAR[p.r].d;return{id,nv:n,dia:RAR[p.r].d}}c.c[id]=n+1;ponTit();return{id,nv:n+1,nuevo:!n}}
-/* k: 'dia', 'sob', 'soe' o 'ad'. Devuelve null si no alcanza */
+/* Elige rareza y después un pro de esa rareza; m es la rareza mínima */
+function sacaPro(m=0){let t=0;const L=RAR.map((r,i)=>i<m?0:r.p),x=R(L.reduce((a,b)=>a+b));let r=0;for(;r<3;r++){t+=L[r];if(x<t)break}return pick(PROS.filter(p=>p.r==r))}
+function daPro(id,q=1){const c=col(),n=c.c[id]||0,p=PRO[id],z=c.pz=c.pz||{};if(n>=NVMAX){c.dia+=RAR[p.r].d;return{id,nv:n,dia:RAR[p.r].d}}const t=(z[id]||0)+q;if(t<pideJ(id)){z[id]=t;return{id,nv:n,van:t}}delete z[id];c.c[id]=n+1;ponTit();return{id,nv:n+1,van:pideJ(id),nuevo:!n,sube:!!n}}
+/* k: 'dia', 'sob', 'soe' o 'ad'. Devuelve las tres cartas, o null si no alcanza */
 function abreSobre(k){const c=col();if(k=='dia'){if(c.dia<SOBRE)return null;c.dia-=SOBRE}else if(k=='ad'){if(!adSobre())return null;c.ad=[diaR(),ADSOB-adSobre()+1]}else{if(!c[k])return null;c[k]--}
-  const e=k=='soe'||c.pit>=PIEDAD-1,p=sacaPro(e);c.pit=p.r?0:c.pit+1;return daPro(p.id)}
+  const L=[sacaPro(c.pit>=PIEDAD-1?2:k=='soe'?1:0)];while(L.length<TRES)L.push(sacaPro());c.pit=L.some(p=>p.r>1)?0:c.pit+1;return L.sort((a,b)=>a.r-b.r).map(p=>daPro(p.id))}
 const adSobre=()=>{const a=col().ad||['',0];return a[0]==diaR()?Math.max(0,ADSOB-a[1]):ADSOB};
-function compraPro(id){const c=col(),p=RAR[PRO[id].r].c;if(c.c[id]||c.dia<p)return null;c.dia-=p;return daPro(id)}
+/* Lo que ya juntaste baja el precio de completarlo */
+const precioPro=id=>Math.ceil(RAR[PRO[id].r].c*(1-llevas(id)/pideJ(id))/10)*10;
+function compraPro(id){const c=col(),p=precioPro(id);if(c.c[id]||c.dia<p)return null;c.dia-=p;return daPro(id,pideJ(id)-llevas(id))}
 /* Premio diario: sube durante siete días y vuelve a empezar. Faltar un día no borra lo avanzado */
 const DIARIO=[{dia:20},{dia:30},{dia:40},{sob:1},{dia:60},{dia:80},{dia:100,soe:1}];
 const diarioOk=()=>col().dd<diaR();

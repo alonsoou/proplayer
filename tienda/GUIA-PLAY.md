@@ -117,7 +117,7 @@ Por la cuenta de Google, marca además como **recopilados, no compartidos, opcio
 
 1. **Pruebas, Prueba interna, Crear versión.**
 2. Acepta la firma de apps de Google Play.
-3. Sube `be-a-pro-1.9.0.aab`.
+3. Sube `be-a-pro-1.10.0.aab`.
 4. Agrega tu correo como probador, abre el enlace en tu teléfono e instala.
 5. Juega un rato. Revisa que guarde la partida al cerrar y que el anuncio de prueba dé el premio.
 

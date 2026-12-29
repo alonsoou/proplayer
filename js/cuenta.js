@@ -28,11 +28,21 @@ const Cuenta=(()=>{
   const carga=u=>new Promise((ok,no)=>{if(globalThis.google?.accounts?.id)return ok();const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>{s.remove();no(error('red'))};document.head.append(s)});
   const canjea=async(id_token,nonce)=>{abre(await pide('/auth/v1/token?grant_type=id_token',{auth:false,cuerpo:{provider:'google',id_token,nonce}}),0)};
   let plugin=null;
+  /* Entrar por el navegador: la página entrar.html recibe solo la huella del sello y regresa con el pase de Google.
+     Sin el sello, que nunca sale del teléfono, ese pase no sirve para nada */
+  const KS='be-a-pro-sello',App=nativo()?Capacitor.registerPlugin('App'):null;let vuelve=null,pend=null;
+  async function regresa(u){let t=null,n=null;try{const x=new URL(u);if(!/^com\.sooustudio\.beapro/.test(x.protocol))return;t=x.searchParams.get('t');const s=JSON.parse(localStorage.getItem(KS)||'null');if(!t||!s||Date.now()-s.t>9e5||ses)return;n=s.n;localStorage.removeItem(KS)}catch{return}
+    let r;try{await canjea(t,n);r=[0]}catch(e){r=[1,e]}if(vuelve)vuelve[r[0]]?.(r[1]);else pend=r}
+  if(App){App.addListener('appUrlOpen',e=>regresa(e.url));App.getLaunchUrl?.().then(r=>r?.url&&regresa(r.url)).catch(()=>{})}
   return{
     get activa(){return!!GOOGLE&&!globalThis.claude&&(!nativo()||Capacitor.getPlatform()=='android')},get dentro(){return!!ses},get correo(){return ses?.correo||''},get base(){return ses?.b||0},igual:o=>!!ses?.h&&ses.h==huella(o),mismas:(a,b)=>huella(a)==huella(b),alDia(o,b){if(ses)pon({...ses,b,h:huella(o)})},nativo,
     /* En el teléfono: la hoja de cuentas de Android */
     async entraNativo(){const[n,h]=await sello();if(!plugin){const p=Capacitor.registerPlugin('SocialLogin');await p.initialize({google:{webClientId:GOOGLE}});plugin=p}
       const r=await plugin.login({provider:'google',options:{nonce:h,style:'standard'}}),t=r?.result?.idToken;if(!t)throw error('google');await canjea(t,n)},
+    async entraNavegador(){const[n,h]=await sello();localStorage.setItem(KS,JSON.stringify({n,t:Date.now()}));const{id}=await App.getInfo();window.open('https://sooustudio.com.mx/entrar.html#n='+h+'&a='+id,'_blank')},
+    alVolver(bien,mal){vuelve=[bien,mal];if(pend){const r=pend;pend=null;vuelve[r[0]](r[1])}},
+    /* Para entrar.html: el botón con el sello que mandó la app */
+    async botonApp(caja,h,listo){await carga('https://accounts.google.com/gsi/client');google.accounts.id.initialize({client_id:GOOGLE,nonce:h,callback:r=>listo(r.credential)});google.accounts.id.renderButton(caja,{type:'standard',theme:'outline',size:'large',shape:'pill',text:'continue_with',locale:'es-419',width:260})},
     /* En la web: Google dibuja su propio botón dentro de «caja» */
     async botonWeb(caja,listo,mal){const[n,h]=await sello();await carga('https://accounts.google.com/gsi/client');google.accounts.id.initialize({client_id:GOOGLE,nonce:h,callback:r=>canjea(r.credential,n).then(listo,mal)});google.accounts.id.renderButton(caja,{type:'standard',theme:'outline',size:'large',shape:'pill',text:'continue_with',locale:'es-419',width:260})},
     baja:()=>turno(async()=>{const r=await pide('/rest/v1/partidas?select=datos,t',{metodo:'GET'});return r&&r[0]||null}),

@@ -303,22 +303,29 @@ function lugarE(r,i){const k=act,yo=r==S.me.role&&(!S.K||S.K.ros.includes(S.me))
   if(k=='noche')return{k,x:c.x+2.4,z:-6.65,ry:0,p:'sleep',y:.47};
   if(!k){const q=Math.floor(time/17+i*1.7)%7;if(q==5&&patioNv())return{k:'al'+i,x:TUMB[i][0],z:TUMB[i][1],ry:0,p:'sit',y:-.03};if(q==0)return{k:'co'+i,x:CO[i][0],z:CO[i][1],ry:CO[i][2],p:'sip'};if(q==3&&i<3)return{k:'an'+i,x:AN[i][0],z:AN[i][1],ry:AN[i][2],p:'sit',y:-.02}}
   return seat({x:c.x,z:GZ},'type',0)}
-/* Ejercicio: r es el ritmo de 0 a 1 y a el ángulo en la pista */
-const ejer={t:0,r:.3,a:-.6,eq:0};
+/* Ejercicio: a es el ángulo en la pista, y la altura del salto y obs los obstáculos {t: segundo en que llegan, r: 0 falta, 1 saltado, -1 tirado} */
+const ejer={t:0,a:-.6,y:0,eq:0,obs:[]},VPAR=.52,VGYM=2.3,GDIR=H;
+const VALLA=[0xe0584f,0x4a86d8,0xf2b632,0x5fae62].map(c=>mk(m=>{for(const s of[-1,1])m.box(.07,.4,.07,s*.42,0,0,W0,{r:.015});m.box(.98,.13,.06,0,.27,0,c,{r:.02});for(const x of[-.26,.26])m.box(.13,.135,.065,x,.27,0,W0,{r:.01});for(const s of[-1,1])m.box(.09,.04,.36,s*.42,0,0,DK,{r:.01})}));
+const PISTA=mk(m=>{m.box(1.12,.03,3.3,0,0,.55,0x3a3f58,{r:.02});for(const s of[-1,1])m.box(.05,.035,3.3,s*.5,0,.55,W0,{r:.005})}),RAYA=mk(m=>m.box(.09,.012,.36,0,0,0,0xffd257,{r:.003,glow:.2}));
 const comps=()=>(plantel()||[]).filter(p=>p&&p!==S.me&&(S.K||p.role!=S.me.role));
 const PESA=mk(m=>{m.cyl(.022,1.3,.65,0,0,0xc8d2da,{rz:H,s:8,b:.004});for(const s of[-1,1]){m.cyl(.19,.09,s*.52+.045,0,0,0xe0584f,{rz:H,s:18});m.cyl(.14,.07,s*.6+.035,0,0,0x4a86d8,{rz:H,s:16})}});
 const PATO=mk(m=>{m.ball(.13,.09,.18,0,.05,0,W0,{s:12});m.ball(.07,.075,.07,0,.18,.13,W0,{s:10});m.cone(.03,.07,0,.17,.19,0xf2a03d,{s:6,rx:H});for(const s of[-1,1])m.ball(.009,.012,.009,s*.045,.2,.185,DK,{s:6})});
 const GENTEP=[{skin:3,hair:2,hc:0,gl:0,beard:0,hs:0},{skin:0,hair:6,hc:4,gl:0,beard:1,hs:0},{skin:4,hair:3,hc:0,gl:2,beard:0,hs:0}];
-function ejercita(){const e=ejer,c=S.K?S.K.c:S.C?S.C.c:SHIRT[S.me.look.sh],mv=calm?0:DT;e.t+=mv*(.55+e.r*.75);
-  if(at=='parque'){e.a+=mv*(.2+e.r*.42);const corre=(l,k,a,r,t)=>person(l,k,Math.cos(a)*r,.05,Math.sin(a)*r,-a,'run',t);
-    corre(S.me.look,c,e.a,3.3,e.t);if(e.eq)comps().forEach((p,i)=>corre(p.look,c,e.a-.27*(i+1)+Math.sin(e.t*.6+i*2)*.03,3.3+(i%2?.36:-.36),e.t+i*.37));
-    mark3(Math.cos(e.a)*3.3,1.85,Math.sin(e.a)*3.3);
+function ejercita(){const e=ejer,c=S.K?S.K.c:S.C?S.C.c:SHIRT[S.me.look.sh];
+  if(at=='parque'){const corre=(l,k,a,r,t,y=0)=>person(l,k,Math.cos(a)*r,.05+y,Math.sin(a)*r,-a,'run',t);
+    corre(S.me.look,c,e.a,3.3,e.t,e.y);
+    /* los demás saltan solos cuando les toca */
+    if(e.eq)comps().forEach((p,i)=>{const d=.27*(i+1),y=Math.max(0,...e.obs.map(o=>1-(((o.t-e.t)*VPAR+d)/.2)**2))*.62;corre(p.look,c,e.a-d,3.3+(i%2?.36:-.36),e.t+i*.37,y)});
+    e.obs.forEach((o,i)=>{const d=(o.t-e.t)*VPAR,a=e.a+d;if(d<2.6&&d>-1.6)draw(VALLA[i%4],Math.cos(a)*3.3,.05,Math.sin(a)*3.3,{ry:-a,rx:o.r<0?1.35:0,s:1.15*Math.min(1,(2.6-d)*4,(d+1.6)*4)})});
+    mark3(Math.cos(e.a)*3.3,1.85+e.y,Math.sin(e.a)*3.3);
     const b=-time*(calm?0:.13)+2.2;person(GENTEP[0],0x8a78d6,Math.cos(b)*4.45,0,Math.sin(b)*4.45,Math.PI-b,'walk',time*.7);draw(PERRO,Math.cos(b-.15)*4.4,0,Math.sin(b-.15)*4.4,{ry:Math.PI-b,s:1.1});
     person(GENTEP[1],0x5fae62,-3.75,.12,-4.35,Math.PI/4,'talk',time);
     for(let i=0;i<3;i++){const p=time*(calm?0:.25)+i*2.1,r=.75+i*.25;draw(PATO,Math.cos(p)*r,.05+(calm?0:Math.sin(time*2+i)*.01),Math.sin(p)*r,{ry:-p})}
     pan=[Math.cos(e.a)*2.7,Math.sin(e.a)*2.7]}
-  else{const x=.1,z=.75,ry=.7;person(S.me.look,c,x,.1,z,ry,'lift',e.t);const d=(MANO[0]-x)*Math.sin(ry)+(MANO[2]-z)*Math.cos(ry);draw(PESA,x+Math.sin(ry)*d,MANO[1],z+Math.cos(ry)*d,{ry});mark3(x,2.35,z);
-    const g=e.eq?comps():[],l=(i,o)=>g[i]?g[i].look:GENTEP[i],k=(i,o)=>g[i]?c:[0x8a78d6,0x5fae62,0xf2a03d][i];CAM.forEach((q,i)=>person(l(i),k(i),-2.35,.21,q,-H,'run',time*.8+i));person(l(2),k(2),2.35,.06,1.7,.6,'cheer',time*.45);if(g[3])person(g[3].look,c,-1.1,.06,1.45,.6,'cheer',time*.5+1)}}
+  else{const x=.1,z=.75,dx=Math.sin(GDIR),dz=Math.cos(GDIR);draw(PISTA,x,.06,z,{ry:GDIR});person(S.me.look,c,x,.1+e.y,z,GDIR,'run',e.t);mark3(x,1.9+e.y,z);
+    for(let i=0;i<4;i++){const d=2.05-(e.t*VGYM+i*.8)%3.2;draw(RAYA,x+dx*d,.092,z+dz*d,{ry:GDIR,s:Math.min(1,(2.1-d)*5,(d+1.15)*5)})}
+    e.obs.forEach((o,i)=>{const d=(o.t-e.t)*VGYM;if(d<2.1&&d>-1.1)draw(VALLA[i%4],x+dx*d,.1,z+dz*d,{ry:GDIR,rx:o.r<0?-1.35:0,s:Math.max(.01,Math.min(1,(2.1-d)*4,(d+1.1)*4))})});
+    const g=e.eq?comps():[],l=(i,o)=>g[i]?g[i].look:GENTEP[i],k=(i,o)=>g[i]?c:[0x8a78d6,0x5fae62,0xf2a03d][i];CAM.forEach((q,i)=>person(l(i),k(i),-2.35,.21,q,-H,'run',time*.8+i));person(l(2),k(2),2.35,.06,1.7,.6,'lift',calm?0:time*.8);{const q=Math.sin(.6),w=Math.cos(.6),d=(MANO[0]-2.35)*q+(MANO[2]-1.7)*w;draw(PESA,2.35+q*d,MANO[1],1.7+w*d,{ry:.6})}if(g[3])person(g[3].look,c,-1.1,.06,1.45,.6,'cheer',time*.5+1)}}
 function drawActors(){
   if(draft&&!S){person(draft.look,SHIRT[draft.look.sh],1.1,.09,1.1,.75+Math.sin(time*.5)*.25,'stand',time,1.35);draw(CAT,2.2,.1,1.9,{ry:.4});return}
   manecillas();if(at=='parque'||at=='gimnasio')return ejercita();

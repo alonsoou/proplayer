@@ -165,3 +165,9 @@ input{width:100%;min-height:50px;border-radius:15px;background:#fff;box-shadow:i
 /* Cuenta */
 .gcaja{display:grid;place-items:center;min-height:52px;margin:6px 0}.btn.google{display:flex;align-items:center;justify-content:center;gap:12px;background:#fff;color:#1f1f1f;border:1px solid #747775}.btn.google svg{width:22px;height:22px;flex:none}
 .estado:empty{display:none}.cotejo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 12px}.cotejo>div{background:#f2f2f7;border-radius:16px;padding:12px;display:grid;gap:4px;align-content:start;text-align:left}
+.gcaja{gap:10px}.gcaja .btn{margin:0}.gcaja [hidden]{display:none}.deta{display:block;color:var(--soft);font-size:12px;overflow-wrap:anywhere;margin-bottom:8px}.deta:empty{display:none}
+/* Juntar cartas */
+.junta{position:relative;display:block;width:78px;height:17px;margin-top:5px;border-radius:9px;background:#0000004d;overflow:hidden}.junta i{position:absolute;inset:0 auto 0 0;background:#ffffff59}.junta em{position:relative;display:block;font-style:normal;font-size:12px;line-height:17px;font-weight:900;color:#fff}.pro.xl .junta{width:130px;height:24px;border-radius:12px}.pro.xl .junta em{font-size:15px;line-height:24px}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:10px 0 20px}.trio .pro.sale{animation-fill-mode:backwards}.trio .tit{bottom:-9px}
+/* Saltos del ejercicio */
+.saltos{display:flex!important;align-items:center;gap:6px}.saltos i{width:15px;height:15px;border-radius:50%;background:#ffffff40}.saltos .si{background:#4fd68a}.saltos .no{background:#ff6b6b}
