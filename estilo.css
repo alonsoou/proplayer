@@ -171,3 +171,4 @@ input{width:100%;min-height:50px;border-radius:15px;background:#fff;box-shadow:i
 .trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:10px 0 20px}.trio .pro.sale{animation-fill-mode:backwards}.trio .tit{bottom:-9px}
 /* Saltos del ejercicio */
 .saltos{display:flex!important;align-items:center;gap:6px}.saltos i{width:15px;height:15px;border-radius:50%;background:#ffffff40}.saltos .si{background:#4fd68a}.saltos .no{background:#ff6b6b}
+.inicioc{background:#fff;border-radius:18px;padding:12px 14px 14px;margin:4px 0 14px}.inicioc p{margin:0 0 10px}.inicioc .btn{margin:0}

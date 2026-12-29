@@ -14,7 +14,7 @@ a{color:inherit}
 .boton:hover::after,.boton:focus-visible::after,.boton:active::after{transform:translateX(330%) skewX(-14deg);transition:transform .7s cubic-bezier(.3,.6,.3,1)}
 .boton[download]:hover{box-shadow:0 0 0 5px #ffffff40,0 8px 26px #ffca3a8c;transform:translateY(-2px)}
 .boton:active{transform:scale(.96)}
-.android{display:flex;align-items:center;gap:12px;font-weight:600;font-size:18px;line-height:1.15}.android svg{width:54px;flex:none;overflow:visible}
+.android{display:flex;align-items:center;gap:9px;font-weight:600;font-size:16px;line-height:1.15}.android svg{width:32px;flex:none;overflow:visible}
 .saludo .android{margin-top:18px}
 .boton.claro{background:var(--cal);color:var(--tinta)}
 .boton.sol{background:var(--sol);color:var(--tinta)}

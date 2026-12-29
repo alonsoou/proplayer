@@ -37,7 +37,7 @@ const Cuenta=(()=>{
   return{
     get activa(){return!!GOOGLE&&!globalThis.claude&&(!nativo()||Capacitor.getPlatform()=='android')},get dentro(){return!!ses},get correo(){return ses?.correo||''},get base(){return ses?.b||0},igual:o=>!!ses?.h&&ses.h==huella(o),mismas:(a,b)=>huella(a)==huella(b),alDia(o,b){if(ses)pon({...ses,b,h:huella(o)})},nativo,
     /* En el teléfono: la hoja de cuentas de Android */
-    async entraNativo(){const[n,h]=await sello();if(!plugin){const p=Capacitor.registerPlugin('SocialLogin');await p.initialize({google:{webClientId:GOOGLE}});plugin=p}
+    async entraNativo(){const[n,h]=await sello();if(!plugin){const p=Capacitor.registerPlugin('SocialLogin');await p.initialize({google:{webClientId:GOOGLE,skipAuthOnlyAuthorizationAfterSignIn:true}});plugin=p}
       const r=await plugin.login({provider:'google',options:{nonce:h,style:'standard'}}),t=r?.result?.idToken;if(!t)throw error('google');await canjea(t,n)},
     async entraNavegador(){const[n,h]=await sello();localStorage.setItem(KS,JSON.stringify({n,t:Date.now()}));const{id}=await App.getInfo();window.open('https://sooustudio.com.mx/entrar.html#n='+h+'&a='+id,'_blank')},
     alVolver(bien,mal){vuelve=[bien,mal];if(pend){const r=pend;pend=null;vuelve[r[0]](r[1])}},
