@@ -66,8 +66,7 @@ p{margin:0 2px 12px;color:var(--soft)}
 .compra{position:sticky;bottom:-6px;display:flex;align-items:center;gap:10px;margin:10px 0 0;padding:10px 10px 10px 16px;border-radius:22px;background:var(--ink);color:#fff;z-index:1}.compra>div{flex:1}.compra b{display:block;line-height:1.15}.compra small{display:block;font-size:13px;line-height:1.25;color:#d5d5e2;margin-top:2px}.compra .btn:disabled{background:#ffffff26;color:#d5d5e2}
 .nivel{display:flex;align-items:center;gap:12px;margin:12px 6px 4px;font-size:14px}.nivel .bar{margin:0}.vitrina+.compra+.row{margin-top:10px}
 .tit{display:flex;align-items:center;gap:10px}.top .tit .esc,.top .tit .esc svg{width:38px;height:auto}#dock .seg{margin:0 0 10px;flex:none}#dock .seg.dos{margin:0;flex:1}
-/* Yo o equipo */
-#dock .seg.modo{margin:0;flex:none;flex-wrap:nowrap;border-radius:20px;background:#1c1c2b14}.seg.modo button{flex:none;min-height:38px;padding:4px 15px;font-size:15px;border-radius:17px}.seg.modo button[aria-pressed=true]{background:var(--ink);color:#fff}#dock.eq .seg.modo{background:var(--eq2)}#dock.eq .seg.modo button[aria-pressed=true]{background:#fff;color:var(--eq2)}
+
 .cab{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 3px 9px}.cab .next{margin:0 0 0 4px;flex:1}.next b,.next small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}.next small{font-size:12.5px;color:var(--soft)}.cab .next .esc{width:28px}
 .top .tit{flex:1}.tit h2{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#dock .tit h2{font-size:21px}
 .bate{display:flex;align-items:center;gap:12px;margin:14px 4px 12px}.bate .bar{background:var(--fill);margin:0}.bate .bar b{background:var(--verde)}.bate .num{font-size:24px}.tengo{color:var(--ink);font-weight:800;display:flex;justify-content:center}.tengo .gem{background:var(--sheet);border-radius:20px;padding:6px 14px}
@@ -161,3 +160,4 @@ input{width:100%;min-height:50px;border-radius:15px;background:#fff;box-shadow:i
 @media(prefers-reduced-motion:reduce){.sobre::after,.sobre.rompe,.pro.sale{animation:none}}
 #g-kspon,#g-kscout{margin:4px 0 14px}
 .paq{padding:10px 10px 10px 16px}.paq .gem{font-size:21px;color:var(--ink)}.paq .gem svg{width:26px}#card .paq{background:var(--fill)}#card .paq .btn{min-width:104px}
+.seg:has(>:nth-child(4)) button{padding-inline:6px}
