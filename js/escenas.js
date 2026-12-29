@@ -71,12 +71,37 @@ function gamer(m,g,h,c,C,X){const lz=h.luces>0,pared=lz?0x4a3f78:0xbfae97,en=X!=
    [[-1.4,2.2,0],[-1.14,1.75,1],[-.88,2.2,1],[-1.4,1.3,2],[-.62,1.75,0],[-.88,1.3,2]].slice(0,[0,3,5,6][h.luces]).forEach(([x,y,k])=>G.cyl(.27,.04,x,y,z-.02,[c,0x8f7bf0,0x5fd0c5][k],{s:6,rx:H,b:.02,glow:[.75,.6,.5][k]}));
    if(C)escudo3(G,C.n,C.c,C.ek,.02,2.12,z,0,.86,.5);shelf(G,1.42,-1.75,0,1.42);G.box(1.4,.07,.32,1.42,1.98,-1.75,WD);for(let i=0;i<4;i++)G.box(.09,.24+(i%2)*.06,.2,.9+i*.11,2.05,-1.75,[0xf0708a,0x5fd0c5,0xffc93c,0x8f7bf0][i],{r:.01});if(h.deco)plant(G,1.85,-1.75,.55,2.05);if(lz)poster(G,2.65,1.5,-1.88,0,c,W0,1)}
   chair(G,0,.06,0,0,g.silla,c);
-  G.box(2.5,.07,.92,.05,.63,.66,g.pc>1?0x3b3458:WD,{r:.03});G.box(2.46,.025,.02,.05,.65,1.125,c,{glow:1.2,r:.008});G.box(2.4,.58,.04,.05,.05,1.05,g.pc>1?0x2f2949:WD2,{r:.02});G.box(.62,.012,.34,-.3,.70,.44,hx(c,.45),{r:.005});G.box(.5,.035,.2,.2,.7,.43,g.per?DK:0xe9e0d2,{r:.015});
+  const ew=en?2.06:2.5,ex=en?0:.05,tx=en?-.82:-1.02;G.box(ew,.07,.92,ex,.63,.66,g.pc>1?0x3b3458:WD,{r:.03});G.box(ew-.04,.025,.02,ex,.65,1.125,c,{glow:1.2,r:.008});G.box(ew-.1,.58,.04,ex,.05,1.05,g.pc>1?0x2f2949:WD2,{r:.02});G.box(.62,.012,.34,-.3,.70,.44,hx(c,.45),{r:.005});G.box(.5,.035,.2,.2,.7,.43,g.per?DK:0xe9e0d2,{r:.015});
   for(let r=0;r<4;r++)for(let i=0;i<11;i++)G.box(.036,.02,.036,-.01+i*.042,.731,.365+r*.043,g.per?DK:0xffffff,{r:.007});if(g.per>1)G.box(.48,.012,.18,.2,.729,.43,c,{r:.004,glow:1.1});
   G.cyl(.05,.03,.95,.7,.72,DK,{s:12});G.cyl(.014,.3,.95,.72,.72,DK,{s:8,b:.004});G.box(.5,.024,.024,.73,.93,.62,DK,{ry:.42,rz:.18,r:.01});G.cyl(.052,.15,.46,.83,.52,DK,{s:14,b:.02});G.ball(.056,.05,.056,.46,.98,.52,0x8a88a0,{s:12});G.ring(.054,.008,.46,.92,.52,c,{glow:1.2});
-  G.box(.26,.5,.4,-1.02,.7,.62,g.pc>1?DK:0x6b6584,{r:.03});for(let i=0;i<(g.pc>0?3:1);i++)G.ring(.066,.013,-1.02,.79+i*.155,.83,[c,0x5fd0c5,0x8f7bf0][i],{rx:H,glow:1.4,s:16});G.cyl(.055,.12,-.72,.7,.86,W0,{s:12,b:.01});
-  if(h.pet!='gato'&&h.masc<3){G.ball(.06,.06,.055,.74,.75,.92,0xffc93c,{s:10});G.ball(.07,.07,.065,.74,.85,.92,0xffd98a,{s:10});for(const s of[-1,1]){G.cone(.024,.06,.74+s*.04,.9,.92,0xffd98a,{s:6});G.ball(.009,.012,.006,.74+s*.026,.862,.983,DK,{s:6})}}
+  G.box(.26,.5,.4,tx,.7,.62,g.pc>1?DK:0x6b6584,{r:.03});for(let i=0;i<(g.pc>0?3:1);i++)G.ring(.066,.013,tx,.79+i*.155,.83,[c,0x5fd0c5,0x8f7bf0][i],{rx:H,glow:1.4,s:16});if(!en)G.cyl(.055,.12,-.72,.7,.86,W0,{s:12,b:.01});
+  if(!en&&h.pet!='gato'&&h.masc<3){G.ball(.06,.06,.055,.74,.75,.92,0xffc93c,{s:10});G.ball(.07,.07,.065,.74,.85,.92,0xffd98a,{s:10});for(const s of[-1,1]){G.cone(.024,.06,.74+s*.04,.9,.92,0xffd98a,{s:6});G.ball(.009,.012,.006,.74+s*.026,.862,.983,DK,{s:6})}}
   luces2(G,g.cam,c);bake(m,G,en?X:GX,0,GZ,0)}
+/* En la gaming house tu cuarto es como el de los demás: tele, escritorio pequeño con tu setup y la cama con su decoración. De tu casa solo viajan el setup y las mascotas */
+const nivCuarto=()=>S.K?S.K.house.dor:club().sede.sala,luzE=()=>S.K?Math.max(S.K.house.pc,S.K.house.est):club().sede.luz;
+const hogarV=()=>at=='casa'?{...VACIA,luces:luzE(),tele:1+Math.min(2,nivCuarto()),masc:hogar().masc,pet:hogar().pet,hue:hogar().hue}:hogar();
+/* La sala de la casa ya sirve para ver repeticiones juntos; si no, cada quien las ve en su cuarto */
+const salaE=()=>S.K||club().sede.tele&&club().sede.sala;
+/* i: 0 a 3 los compañeros, 4 tú. dor: nivel del cuarto */
+function cuartoE(m,x,i,dor,lz,k,mio){const z=-3.3,tv=LUGAR.casa.tw[1+Math.min(2,dor)],y=dor>1?.72:.5,B=x+2.4;
+  /* tele */
+  m.box(.46,.4,1.1+tv*.5,x-1.41,.05,z,dor?DK:WD,{r:.03});m.box(.07,tv*.56+.1,tv+.1,x-1.51,y,z,DK,{r:.02});if(!mio)m.box(.02,tv*.56,tv,x-1.465,y+.05,z,[0x7fd6ff,0xffb35c,0x5fd0a5,0xc7a4ff][i],{r:.008,glow:.6});
+  m.box(.2,.06,.3,x-1.33,.45,z+.42,0x55536b,{r:.02});if(dor)for(const q of[-1,1])m.box(.2,.62,.2,x-1.4,.06,z+q*(.85+tv*.3),DK,{r:.03});
+  /* cama, buró y lámpara */
+  bed(m,B,-6.75,mio?S.gear.cama:dor,k);m.ball(.2,.14,.11,B-.24,.62,-7.2,hx(k,1.2),{rx:-.3});m.ball(.17,.12,.1,B+.26,.6,-7.12,0xffd257,{rx:-.3});
+  m.box(.46,.46,.44,x+1.42,.05,-7.58,WD,{r:.04});lamp(m,x+1.42,-7.58,.51,.42);
+  /* pared de la cama: tira de foquitos, banderín y fotos */
+  for(let j=0;j<10;j++){const u=j/9,q=u*2-1;m.ball(.035,.042,.035,x+1.5+u*1.65,2.2+q*q*.26,-7.86,[0xffe08a,0xffb0c8,0x9be8df][j%3],{s:8,glow:1.5})}
+  if(!lz)poster(m,B+.25,1.32,-7.9,.03,k,0xffe3b0,i%2+1);for(const[a,b,q]of[[-.62,1.62,0],[-.42,1.36,1],[-.76,1.3,2]])m.box(.16,.19,.015,B+a,b,-7.88,[0xfff6e6,0xffe1ea,0xe3f1ff][q],{rz:(q-1)*.1,r:.005});
+  /* tapetes */
+  rug(m,B-.05,-5.15,1.5,.8,hx(k,.85),0xfff0dc);if(dor)rug(m,x+.45,-3.35,2.3,1.7,hx(k,.8),0xfff0dc);if(dor)m.ball(.4,.17,.4,x+.6,.2,-3.3,hx(k,1.1));if(dor>1)plant(m,x+2.9,-2.35,.85);if(dor>2)plant(m,x-1.35,-5.1,.6);
+  /* lo que le gusta a cada quien, junto a la cama */
+  const a=x+2.85,b=-4.25;
+  if(i==0){m.box(.4,.4,1.2,x+2.95,.06,-4.1,WD,{r:.04});for(let j=0;j<9;j++)m.box(.24,.24+(j%3)*.04,.09,x+2.95,.46,-4.55+j*.11,[0xe0584f,0x4a86d8,0xf2b632,0x5fae62,0x8a78d6][j%5],{r:.01})}
+  if(i==1){m.ball(.3,.27,.24,a,.32,b,0xc98a5f);m.ball(.22,.21,.2,a,.72,b+.03,0xc98a5f);for(const s of[-1,1]){m.ball(.08,.08,.05,a+s*.16,.9,b+.03,0xc98a5f);m.ball(.02,.025,.015,a+s*.08,.76,b+.22,DK)}m.ball(.09,.07,.05,a,.67,b+.21,0xf0dcc0)}
+  if(i==2){m.ball(.24,.24,.24,a-.05,.3,b,0xf2843c);m.tubo(Array.from({length:24},(_,j)=>[0,Math.sin(j/23*6.283)*.243,Math.cos(j/23*6.283)*.243]),.007,a-.05,.3,b,DK);m.box(.08,1.5,.08,x+3.05,.05,b-.55,0x55536b);m.box(.06,.6,.8,x+3,1.4,b-.55,W0,{r:.02});m.ring(.2,.018,x+2.78,1.5,b-.55,0xe0584f)}
+  if(i==3){m.ball(.24,.28,.07,a,.4,b,0x3f8f7a,{rx:-.2});m.ball(.18,.19,.07,a,.72,b-.06,0x3f8f7a,{rx:-.2});m.box(.06,.74,.05,a,.8,b-.15,WD2,{rx:-.2,r:.01});m.box(.55,.6,.32,a,.05,b+.75,DK,{r:.05});m.cyl(.19,.03,a,.34,b+.92,0x55536b,{rx:H,s:24})}
+  if(i==4){const T=new Model();T.box(.66,1.4,.56,0,0,0,0x5a3fb0,{r:.05});T.box(.56,.4,.04,0,.82,.28,0x7fd6ff,{r:.01,glow:.9});T.box(.66,.18,.28,0,.58,.34,DK,{r:.04,rx:.2});T.cyl(.015,.12,-.14,.76,.38,W0,{s:6,b:.003});T.ball(.035,.035,.035,-.14,.89,.38,0xff5f5f,{s:8,glow:.6});T.box(.6,.16,.05,0,1.23,.28,k,{r:.02,glow:1.1});bake(m,T,x+2.88,.05,-4.2,-H)}}
 /* Sala, tele, pecera, mascota y decoración; en es 1 dentro de la gaming house */
 function muebles(m,h,c,en){
   const sc=[0x8f9bb8,0x5a8fd8,0x5a8fd8,0x6a5fc0][h.sala];if(h.sala){rug(m,U.mesa[0],U.mesa[1],1.9,2.4,hx(sc,.8),0xfff0dc);sofa(m,U.sala[0],U.sala[1],-H,sc,en?[1,1.5,1.8,2][h.sala]:[1,1.6,2.1,2.3][h.sala]);m.box(.6,.34,.9,U.mesa[0],.06,U.mesa[1],WD,{r:.05});if(h.sala>1){m.cyl(.09,.05,U.mesa[0],.4,U.mesa[1]+.25,W0,{s:12});if(!en)plant(m,-.95,4,.7)}if(h.sala>2&&!en){sofa(m,-2.55,4,Math.PI,sc,1.3);m.cyl(.3,.32,-2.6,.06,1.35,0xffc93c,{s:18})}}else{m.ball(.42,.16,.42,U.sala[0]-.55,.18,U.sala[1]+.05,0xe58a5a);m.box(.5,.07,.5,U.mesa[0]+.05,.06,U.mesa[1]+.55,0xe9d3ae,{ry:.3,r:.02});m.box(.48,.07,.48,U.mesa[0]+.07,.13,U.mesa[1]+.57,0xd9b98a,{ry:.1,r:.02})}
@@ -109,16 +134,9 @@ const BUILD={
   room(m,x0,x1,z0,z1,{trim:W0,f1:[0xd2b48c,0xd9a873,0xc79a6c,0xb98a63][t],f2:[0xc8a97f,0xcf9c66,0xbd9063,0xae7f59][t],wall:0xf6e4cc,wall2:hx(c,.95),h:2.85});
   const muro=(w,d,x,z,q=.85)=>{m.box(w,q,d,x,.05,z,0xfbeedb,{r:.03});m.box(w+.05,.05,d+.05,x,q+.03,z,W0,{r:.02})};
   /* cinco cuartos iguales; el primero es el tuyo, con tu setup y tus cosas */
-  gamer(m,S.gear,hogar(),ledC(),{n,c,ek},GX);bed(m,U.cama[0],U.cama[1],S.gear.cama,COLCHA[S.gear.cama]);muebles(m,hogar(),ledC(),1);
-  CUARTOS.forEach((q,i)=>{const k=[0x8a78d6,0xf2a03d,0x4a86d8,0xf0708a][i],x=q.x,l=D.jue,g={pc:l,mon:Math.min(2,l),per:Math.min(2,l),silla:l,cam:0},z=-3.3,tv=Math.max(.85,Math.min(1.35,.6+dor*.35));
-   gamer(m,g,{luces:D.luz,deco:i%2,masc:i==2?3:0},k,{n,c,ek},x);{const T=new Model();pantallas(T,g,k);bake(m,T,x,0,GZ,0)}bed(m,x+2.4,-6.75,dor,k);if(dor)plant(m,x+1.45,-7.65,.7);
-   if(dor)rug(m,x-.1,z,1.9,2.4,hx(k,.8),0xfff0dc);if(dor)sofa(m,x+1.3,z,-H,k,1.5);else m.ball(.42,.16,.42,x+1,.18,z,k);m.box(.6,.34,.9,x-.1,.06,z,WD,{r:.05});
-   if(dor){m.box(.42,.4,1.1+tv*.5,x-1.4,.05,z,dor>1?DK:WD,{r:.03});m.box(.07,tv*.56+.1,tv+.1,x-1.45,.5,z,DK,{r:.02});m.box(.02,tv*.56,tv,x-1.41,.55,z,[0x7fd6ff,0xffb35c,0x5fd0a5,0xc7a4ff][i],{r:.008,glow:.6})}else{m.box(.6,.45,.55,x-1.35,.05,z,0xd9a066,{ry:.2+i*.4,r:.02});if(i%2)m.box(.42,.32,.42,x-1.35,.5,z,0xd9b98a,{ry:.8,r:.02})}if(!dor)return;
-   if(dor<2);else if(i%2)lamp(m,x+2.9,-2.3,.06,1.2);else plant(m,x+2.9,-2.3,.8);
-   if(i==0){m.box(.4,.4,1.2,x+2.95,.06,-4.3,WD,{r:.04});for(let j=0;j<9;j++)m.box(.24,.24+(j%3)*.04,.09,x+2.95,.46,-4.75+j*.11,[0xe0584f,0x4a86d8,0xf2b632,0x5fae62,0x8a78d6][j%5],{r:.01})}
-   if(i==1){const a=x+2.8,b=-4.2;m.ball(.3,.27,.24,a,.32,b,0xc98a5f);m.ball(.22,.21,.2,a,.72,b+.03,0xc98a5f);for(const s of[-1,1]){m.ball(.08,.08,.05,a+s*.16,.9,b+.03,0xc98a5f);m.ball(.02,.025,.015,a+s*.08,.76,b+.22,DK)}m.ball(.09,.07,.05,a,.67,b+.21,0xf0dcc0)}
-   if(i==2){m.ball(.24,.24,.24,x+2.8,.3,-4.2,0xf2843c);m.tubo(Array.from({length:24},(_,j)=>[0,Math.sin(j/23*6.283)*.243,Math.cos(j/23*6.283)*.243]),.007,x+2.8,.3,-4.2,DK);m.box(.08,1.5,.08,x+3.05,.05,-4.75,0x55536b);m.box(.06,.6,.8,x+3,1.4,-4.75,W0,{r:.02});m.ring(.2,.018,x+2.78,1.5,-4.75,0xe0584f)}
-   if(i==3){const a=x+2.9,b=-4.3;m.ball(.24,.28,.07,a,.4,b,0x3f8f7a,{rx:-.2});m.ball(.18,.19,.07,a,.72,b-.06,0x3f8f7a,{rx:-.2});m.box(.06,.74,.05,a,.8,b-.15,WD2,{rx:-.2,r:.01});m.box(.55,.6,.32,a,.05,b+.75,DK,{r:.05});m.cyl(.19,.03,a,.34,b+.92,0x55536b,{rx:H,s:24})}});
+  gamer(m,S.gear,{luces:D.luz,deco:0,masc:0},ledC(),{n,c,ek},GX);cuartoE(m,GX,4,dor,D.luz,COLCHA[S.gear.cama],1);
+  CUARTOS.forEach((q,i)=>{const k=[0x8a78d6,0xf2a03d,0x4a86d8,0xf0708a][i],x=q.x,l=D.jue,g={pc:l,mon:Math.min(2,l),per:Math.min(2,l),silla:l,cam:0};
+   gamer(m,g,{luces:D.luz,deco:0,masc:0},k,{n,c,ek},x);{const T=new Model();pantallas(T,g,k);bake(m,T,x,0,GZ,0)}cuartoE(m,x,i,dor,D.luz,k)});
   for(let i=0;i<5;i++){const x=-5.5+5*i;if(i<4)muro(.12,6.1,x+2.5,-4.92);muro(3.3,.12,x+(i==2?.8:-.8),-1.82,.55)}muro(4,.12,-6,0);
   /* patio: empieza con lodo y basura; se limpia, llega el billar y al final la alberca */
   {const X=12.9;muro(.12,2.4,8.6,1.6,.5);muro(.12,1.9,8.6,5.9,.5);
@@ -144,6 +162,8 @@ const BUILD={
   BS.forEach((q,i)=>{chair(m,q.x,.06,q.z,H,D.jue,c);desk(m,q.x+.02,.06,q.z,H,{pc:D.jue,mon:D.jue,per:D.jue,cam:0,top:D.jue>1?0x3b3440:WD},c,1.24)});
   escudo3(m,n,c,ek,x0+.1,1.42,3.55,H,1.3,D.luz>2?.7:.3);if(D.luz){m.box(.06,.08,6.3,x0+.06,2.35,3.6,c,{r:.02,glow:1.1});for(const q of[.9,6.2])for(const[a,b]of[[0,1.9],[-.25,1.47],[.25,1.47]])m.cyl(.24,.04,x0+.05,b,q+a,a?0x8f7bf0:c,{s:6,rz:-H,b:.02,glow:.7})}
   if(D.luz>2)m.ring(.8,.03,x0+.12,2.07,3.55,c,{rz:H,glow:1.7});
+  /* las marcas que los patrocinan */
+  conMarcas().sp.filter(s=>ESC.LOGO[s.n]).slice(0,4).forEach((s,i)=>escudo3(m,s.n,0,0,x0+.1,1.42,[4.72,2.38,5.4,1.7][i],H,.62,.45));
   muro(.12,2.3,-3.35,5.75);muro(.12,.9,-3.35,.5);
   /* sala con tele: análisis y convivencia */
   {const X=-2.9,Z=2.6,w=[0,1.3,1.75,2.15][D.tele],y=D.tele>1?.62:.5,sc=hx(c,.8);if(D.tele){m.box(.42,.42,w*.95,X,.05,Z,D.tele>1?DK:WD,{r:.03});m.box(.07,w*.56+.1,w+.1,X+.02,y,Z,DK,{r:.02});m.box(.02,w*.56,w,X+.06,y+.05,Z,0x3a8a5c,{r:.008,glow:.55});
@@ -215,7 +235,7 @@ function rebuild(k){const f=BUILD[k];relojK=k;ubica(k);const m=new Model(),V=LLA
   if(SCN[k])SCN[k].free();const fin=o=>{o.src=null;return o.done()};SCN[k]=E?fin(fijo):m.done();
   nuevos=[...G.values()].sort((a,b)=>a.c[0]+a.c[1]-b.c[0]-b.c[1]).map((g,i)=>({k,t:time+.12+i*.07,c:g.c,y:g.y,m:fin(g)}))}
 const estrena=()=>{for(const o of nuevos)if(o.k==at){const t=time-o.t,b=brinco(t),d=calm?0:Math.max(0,1-t*3.2)**2*.9;drawM(o.m,mat(o.c[0]*(1-b),o.y*(1-b)+d,o.c[1]*(1-b),0,0,0,b))}};
-function setScene(k,force){const sig=k+JSON.stringify(k=='cuarto'?[S&&S.gear,S&&hogar()]:k=='casa'?[S.gear,hogar(),S.K?[S.K.n,S.K.house,S.K.c,S.K.e,S.K.t]:[S.C.n,S.C.c,S.C.t,club().sede]]:ARC);if(sig==sceneKey&&!force)return;if(k=='arena'&&crowd&&sig!=sceneKey){crowd.forEach(c=>c.free());crowd=null}const ch=k!=sceneKey.split(/[\[{]/)[0];sceneKey=sig;at=k;rebuild(k);if(k=='arena')buildCrowd();if(ch){zoom=1;pan=[0,0];actors={};mood3d=null}}
+function setScene(k,force){const sig=k+JSON.stringify(k=='cuarto'?[S&&S.gear,S&&hogar()]:k=='casa'?[S.gear,hogar(),S.K?[S.K.n,S.K.house,S.K.c,S.K.e,S.K.t]:[S.C.n,S.C.c,S.C.t,club().sede],conMarcas().sp.map(s=>s.n)]:ARC);if(sig==sceneKey&&!force)return;if(k=='arena'&&crowd&&sig!=sceneKey){crowd.forEach(c=>c.free());crowd=null}const ch=k!=sceneKey.split(/[\[{]/)[0];sceneKey=sig;at=k;rebuild(k);if(k=='arena')buildCrowd();if(ch){zoom=1;pan=[0,0];actors={};mood3d=null}}
 /* Los escudos se dibujan aparte y llegan un instante después */
 ESC.avisar(()=>{if(SCN[at])rebuild(at)});
 /* Sin equipo vives en tu departamento; con equipo, en la gaming house. vista: 0 tu cuarto, 1 toda la casa */
@@ -231,15 +251,18 @@ const fl=()=>at=='arena'?.29:.06;let DT=.016;
 const seat=(p,pose,ry=H)=>({k:'s'+pose,x:p.x,z:p.z,ry,p:pose});
 /* Lugar y pose según la acción en curso */
 const juntos=()=>toma=='equipo'||act=='eaim',animo=()=>gesto=='sufre'?'sad':'cheer';
-function placeMe(){const k=act,h=hogar(),duerme={k:'cama',x:CAMA.x,z:CAMA.z,ry:CAMA.ry,p:'sleep',y:.47},sillon=p=>({k:'sofa',x:U.sala[0]-.1,z:U.sala[1],ry:-H,p,y:-.02});
+function placeMe(){const k=act,h=hogarV(),duerme={k:'cama',x:CAMA.x,z:CAMA.z,ry:CAMA.ry,p:'sleep',y:.47},sillon=p=>({k:'sofa',x:U.sala[0]-.1,z:U.sala[1],ry:-H,p,y:-.02});
   if(toma=='cam')return seat(SEAT,'stream',0);
-  if(at=='casa'){if(juntos()||toma=='sala'||/^(eanal|econv|kspon|kscout)$/.test(k||''))return lugarE(S.me.role,0)}
+  if(at=='casa'){if(k=='eanal'&&!salaE())return enCama(-6.25,k);if(juntos()||toma=='sala'||/^(eanal|econv|kspon|kscout)$/.test(k||''))return lugarE(S.me.role,0)}
   if(k=='mac')return sillon('watch');if(k=='rest'||k=='noche')return duerme;if(k)return seat(SEAT,'stream',0);if(S.energy<15)return seat(SEAT,'sad',0);
   /* Sin nada que hacer se mueve por su cuarto según lo que haya */
-  const q=Math.floor(time/13)%4;if(q==1&&h.sala)return sillon('sit');if(q==2&&h.pecera)return at=='casa'?{k:'pez',x:PEX,z:PEZ_-.62,ry:0,p:'stand'}:{k:'pez',x:PEX-.2,z:PEZ_+.75,ry:Math.PI,p:'stand'};if(q==3&&h.masc)return{k:'pet',x:U.banca[0],z:U.banca[1],ry:.9,p:'sip'};return seat(SEAT,'stream',0)}
+  const q=Math.floor(time/13)%4;if(q==1&&at=='casa')return enCama(-6.25,'borde');if(q==1&&h.sala)return sillon('sit');if(q==2&&h.pecera)return at=='casa'?{k:'pez',x:PEX,z:PEZ_-.62,ry:0,p:'stand'}:{k:'pez',x:PEX-.2,z:PEZ_+.75,ry:Math.PI,p:'stand'};if(q==3&&h.masc)return{k:'pet',x:U.banca[0],z:U.banca[1],ry:.9,p:'sip'};return seat(SEAT,'stream',0)}
+/* Sentado en la orilla de la cama, viendo la tele de su cuarto */
+const enCama=(x,k)=>({k,x:x+1.92,z:-5.95,ry:-.92,p:'watch',y:.07});
 /* Dónde se pone cada quien en la gaming house; tú siempre tienes el mejor asiento. i es su cuarto */
 const cuartoDe=r=>[0,1,2,3,4].filter(x=>x!=S.me.role).indexOf(r);
 function lugarE(r,i){const k=act,yo=r==S.me.role&&(!S.K||S.K.ros.includes(S.me)),j=yo?0:r<S.me.role?r+1:r,c=CUARTOS[i<0||r==S.me.role?0:i];
+  if(k=='eanal'&&!salaE()&&r!=S.me.role)return enCama(c.x,k);
   if(k=='eanal')return{k,x:AN[j][0],z:AN[j][1],ry:AN[j][2],p:'watch',y:-.02};
   if(k=='econv')return{k,x:CO[j][0],z:CO[j][1],ry:CO[j][2],p:['sip','talk','stand','talk','sip'][j]};
   if(toma=='sala'){const q=[0,-1,1,-2,2][j];return{k:'vivo',x:-.95+q*.4,z:2.25-q*.4+Math.abs(q)*.05,ry:H/2,p:yo?gesto=='juega'?'talk':'cheer':gesto=='celebra'||gesto=='saluda'?'cheer':j%2?'talk':'stand'}}
@@ -269,7 +292,7 @@ function ejercita(){const e=ejer,c=S.K?S.K.c:S.C?S.C.c:SHIRT[S.me.look.sh],mv=ca
 function drawActors(){
   if(draft&&!S){person(draft.look,SHIRT[draft.look.sh],1.1,.09,1.1,.75+Math.sin(time*.5)*.25,'stand',time,1.35);draw(CAT,2.2,.1,1.9,{ry:.4});return}
   manecillas();if(at=='parque'||at=='gimnasio')return ejercita();
-  if(at=='cuarto'||at=='casa'){const h=hogar(),cam=toma=='cam',me=actor('me',{...S.me.look,hs:cam?1:S.me.look.hs},miC(),placeMe()),u=gesto=='celebra'||gesto=='sufre',en=me&&actors.me.k=='sstream'&&!u;
+  if(at=='cuarto'||at=='casa'){const h=hogarV(),cam=toma=='cam',me=actor('me',{...S.me.look,hs:cam?1:S.me.look.hs},miC(),placeMe()),u=gesto=='celebra'||gesto=='sufre',en=me&&actors.me.k=='sstream'&&!u;
     draw(RATON,en?MANO[0]:GX-.27,.715,en?Math.max(GZ+.36,MANO[2]+.03):GZ+.42,{ry:.1});if(!cam||tk<.3){const b=brinco(time-moniT);drawM(monis(),mat(GX,.7*(1-b),GZ+.9*(1-b),0,0,0,b))}patioVivo();
     S.troph.slice(-3).forEach((t,i)=>draw(TROPHY[t.g],GX+(U.rep||1.42)+i*.2,2.05,GZ-(U.rep?1.86:1.75),{s:.6}));vida(h,cam);
     if(at=='casa'&&!cam){const K=S.K,m=K?K.ros:S.C.mates,c=miC();for(let r=0;r<5;r++){const p=m[r];if(p&&p!==S.me&&(K||r!=S.me.role))actor('m'+r+p.nick,p.look,c,lugarE(r,cuartoDe(r)))}

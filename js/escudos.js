@@ -48,9 +48,22 @@ const ESC=(()=>{
   MIOS=['lobo','espada','estrella','dragon','fenix','corona'],mz=(c,k,o)=>'#'+[16,8,0].map(s=>Math.round((c>>s&255)*k+o).toString(16).padStart(2,'0')).join('');
   /* Marco: tres siluetas para que la liga no parezca de una sola fábrica */
   const F=['M32 1 60 9v24c0 15-11 25-28 30C15 58 4 48 4 33V9z','M32 0 60 16v32L32 64 4 48V16z','M32 1C49 1 63 15 63 32S49 63 32 63 1 49 1 32 15 1 32 1z'];
-  function svg(n,c,k){k=k||E[n]||MIOS[[...n].reduce((s,x)=>s+x.charCodeAt(0),0)%MIOS.length];const i=[...k].reduce((s,x)=>s+x.charCodeAt(0),0)%3,D=mz(c,.2,10),C=mz(c,.82,46),L='#ffffff',lum=(c>>16&255)*.3+(c>>8&255)*.59+(c&255)*.11,A=(c>>16&255)>190&&lum>120?'#8ee6ff':'#ffd24a';
+  /* Logos de las marcas: diseños propios. [fondo, dibujo] */
+  const LOGO={
+   'Klikora':['#0a3344',P('M22 20c0-6 4-10 10-10s10 4 10 10v20c0 6-4 11-10 11S22 46 22 40z','#19d3e6')+P('M30.500 10h3v15h-3z','#0a3344')+P('M29 17h6v9a3 3 0 0 1-6 0z','#fff')+SS('M15 22c-2 6-2 12 0 18',  '#19d3e6',3.200)],
+   'Serpix':['#2a1650',S('M43 20C38 12 20 12 20 23s24 9 24 20-18 12-25 5','#a6f531',7.500)+P('M38 12 52 15 50 25 40 25z','#a6f531')+O(46,19,2,'#2a1650')+S('M52 18l6-2M52 18l6 2','#ff7fb0',1.800)+P('M44 25l1.500 6 2-6z','#fff')],
+   'HiperClic':['#e2233b',S('M14 38V32a18 18 0 0 1 36 0v6','#fff',5)+P('M9 34h10v17h-4a6 6 0 0 1-6-6z','#fff')+P('M55 34H45v17h4a6 6 0 0 0 6-6z','#fff')+P('M34 27 25 41h6l-2 11 10-15h-6z','#fff')],
+   'Bucanero':['#17181f',P('M30 8C20 18 14 28 12 42h18z','#ffd21f')+P('M34 13c8 8 13 18 15 29H34z','#ffd21f','opacity=".7"')+P('M8 46h48c-3 7-9 10-16 10H22c-7 0-12-4-14-10z','#ffd21f')],
+   'Fierrox':['#22252c',S('M47 20A19 19 0 1 0 51 34','#ff7a1a',7)+S('M32 22v12l9 6','#fff',5)+O(51,24,4,'#ff7a1a')],
+   'Trono Lab':['#3b1f6b',P('M22 8h20l3 26H19z','#ffcf4a')+P('M27 13h10l1 15H26z','#3b1f6b')+P('M15 36h34v8H15z','#ffcf4a')+S('M32 44v7M20 56l12-6 12 6','#ffcf4a',4)],
+   'Ojo Lince':['#123a7a',M('M32 26 8 8c-2 14 0 26 6 34l18 14z','#ffb21f')+M('M14 28c5-3 11-1 14 5-5 3-11 1-14-5z','#123a7a')+OO(22,30.500,2,'#fff')+M('M32 42 27 42 32 48z','#123a7a')],
+   'Michi Stream':['#2b52ff',P('M12 12l12 8h16l12-8v28c0 9-8 14-20 14S12 49 12 40z','#fff')+P('M27 27v16l14-8z','#2b52ff')],
+   'Zumbido Volt':['#ffc21a',P('M32 6 54 19v26L32 58 10 45V19z','#1c1a17')+P('M36 13 20 35h10l-4 16 18-24H33z','#ffc21a')],
+   'Pixel Turbo':['#063f36',S('M12 16h40v32H12z','#2ff0b0',4)+[0,72,144,216,288].map(a=>`<g transform="rotate(${a} 32 32)">${P('M32 32C28 26 30 21 36 20c2 4 0 9-4 12z','#2ff0b0')}</g>`).join('')+O(32,32,3,'#fff')+P('M18 50h5v7h-5zM28 50h5v7h-5z','#2ff0b0')]};
+  const logo=n=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="96" height="96" aria-hidden="true"><rect width="64" height="64" rx="14" fill="${LOGO[n][0]}"/><g transform="translate(32 32) scale(.82) translate(-32 -32)">${LOGO[n][1]}</g></svg>`;
+  function svg(n,c,k){if(LOGO[n])return logo(n);k=k||E[n]||MIOS[[...n].reduce((s,x)=>s+x.charCodeAt(0),0)%MIOS.length];const i=[...k].reduce((s,x)=>s+x.charCodeAt(0),0)%3,D=mz(c,.2,10),C=mz(c,.82,46),L='#ffffff',lum=(c>>16&255)*.3+(c>>8&255)*.59+(c&255)*.11,A=(c>>16&255)>190&&lum>120?'#8ee6ff':'#ffd24a';
     return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="96" height="96" aria-hidden="true"><path d="${F[i]}" fill="${C}"/><path d="${F[i]}" fill="${D}" transform="translate(32 32) scale(.91) translate(-32 -32)"/><g transform="translate(32 ${i==0?30.5:32}) scale(${i==0?.66:.68}) translate(-32 -32)">${G[k](C,D,L,A)}</g></svg>`}
   /* Versión en píxeles para paredes y pantallas 3D. Se carga aparte y avisa cuando está lista */
   const PX={},N=88;let aviso=()=>{};
   function pix(n,c,k){const key=n+c+(k||'');if(PX[key]!==undefined)return PX[key];PX[key]=null;const im=new Image();im.onload=()=>{const q=document.createElement('canvas');q.width=q.height=N;const x=q.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,N,N);PX[key]=x.getImageData(0,0,N,N).data;aviso()};im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg(n,c,k));return null}
-  return{svg,pix,N,MIOS,E,G,avisar:f=>aviso=f}})();
+  return{svg,LOGO,pix,N,MIOS,E,G,avisar:f=>aviso=f}})();

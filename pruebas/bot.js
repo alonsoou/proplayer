@@ -12,9 +12,10 @@ for(let g=0;g<N;g++){newGame("Bot",2,randLook());S.dif=+(process.argv[2]??1);con
   if(S.fase!='club'&&foundReq().every(r=>r[1])){foundClub('X',1,1);mark('club')}
   // compras
   if(!S.K)for(const k of['per','pc','silla','cama','mon','cam']){const c=GEAR[k].c[S.gear[k]];if(c&&S.cash>c*1.4+900&&(S.fase=='solo'||c<S.C.sal*3)){S.cash-=c;S.gear[k]++}}
-  if(!S.K)for(const k of['sala','tele'])if(!hogar()[k]&&S.cash>HOGAR[k].c[0]+900){S.cash-=HOGAR[k].c[0];hogar()[k]=1}
+  if(!S.K&&!S.C)for(const k of['sala','tele'])if(!hogar()[k]&&S.cash>HOGAR[k].c[0]+900){S.cash-=HOGAR[k].c[0];hogar()[k]=1}
   if(S.C)for(const k of['sala','tele','jue','coc','luz','patio'])if(sedeC(k)!=null&&sedePone(k)==0)sedeSube(k);
-  if(S.K){const K=S.K;while(K.spo.length&&K.sp.length<spSlots())K.sp.push(K.spo.pop());
+  if(S.C||S.K){const E=conMarcas();while(E.spo.length&&E.sp.length<spSlots())E.sp.push(E.spo.pop())}
+  if(S.K){const K=S.K;
    for(let r=0;r<5;r++){const c=K.mk.filter(p=>p.role==r&&p.fee<S.cash*.5&&(!K.ros[r]||(!K.ros[r].me||K.ros[r].age>27)&&ovr(p)>ovr(K.ros[r])+5)).sort((a,b)=>ovr(b)-ovr(a))[0];if(c)bid(c,1)}
    for(const k in HOUSE){const c=HOUSE[k].c[K.house[k]];if(c&&S.cash>c*2+80000){S.cash-=c;K.house[k]++}}
    if(S.cash>150000&&K.staff.coach<K.t)K.staff.coach++}
