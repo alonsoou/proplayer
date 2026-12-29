@@ -264,9 +264,9 @@ function finishMatch(M){const out=[],r=M.ra=Math.round(M.ra*10)/10;
 const RAR=[{n:'Estrella',b:5,p:62,c:500,d:25},{n:'Élite',b:8,p:29,c:1200,d:60},{n:'Leyenda',b:11,p:8,c:3000,d:150},{n:'Dios rey',b:15,p:1,c:10000,d:1000}];
 const lk=(skin,hair,hc,gl=0,beard=0)=>({skin,hair,hc,gl,beard,hs:0,sh:0});
 const PROS=[
- ['inmortal','Inmortal',2,3,{...lk(0,0,0,1),corona:1}],
+ ['inmortal','Rey Demonio',2,3,{...lk(0,0,0,1),corona:1}],
  ['timido','Tímido',0,2,lk(0,7,2)],['barranco','Barranco',1,2,lk(0,7,0,1)],['gorrita','Gorrita',2,2,lk(0,1,3)],['anchoa','Anchoa',2,2,lk(0,0,1)],['rafaga','Ráfaga',3,2,lk(1,5,0,1)],['monarca','Monarca',3,2,lk(0,7,1)],['querubin','Querubín',4,2,lk(0,7,4)],
- ['relampago','Relámpago',0,1,lk(0,5,1)],['primero','Primero',1,1,lk(0,0,2)],['fiordo','Fiordo',2,1,lk(0,2,3,0,1)],['temerario','Temerario',3,1,lk(0,5,4)],['gomita','Gomita',3,1,lk(1,0,0,2)],['vidaloca','Vidaloca',4,1,lk(0,7,0,2)],
+ ['relampago','Relámpago',0,1,lk(0,5,1)],['primero','Primero',1,1,lk(0,0,2)],['fiordo','Fiordo',2,1,lk(0,2,3,0,1)],['temerario','Temerario',3,1,lk(0,5,4)],['gomita','Gumapusi',3,1,lk(1,0,0,2)],['vidaloca','Vidaloca',4,1,lk(0,7,0,2)],
  ['meteoro','Meteoro',0,0,lk(1,0,0)],['asombro','Asombro',0,0,lk(0,0,3,0,1)],['liana','Liana',1,0,lk(0,7,0)],['donpepe','Don Pepe',1,0,lk(1,1,1,0,1)],['pegaso','Pegaso',2,0,lk(2,5,0,0,1)],['espadin','Espadín',4,0,lk(1,0,1,1)],['nucleo','Núcleo',4,0,lk(0,0,0,1)]
 ].map(([id,n,role,r,look])=>({id,n,role,r,look})),PRO=Object.fromEntries(PROS.map(p=>[p.id,p]));
 /* Las primeras cartas (1.4.0) se guardaron con otras claves: se reconocen por su huella y pasan a las de ahora */
