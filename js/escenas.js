@@ -315,4 +315,6 @@ function shot(fn,cy,s,B=CB){const w=cv.width,h=cv.height,z=132;cv.width=cv.heigh
 const TB=basis([.45,.35,1]);
 const clone=t=>{const c=document.createElement('canvas');c.width=c.height=132;c.getContext('2d').drawImage(t,0,0);c.setAttribute('aria-hidden','true');return c};
 const icon=k=>{TH[k]=TH[k]||(()=>{const m=mk(IC[k]);return shot(()=>drawM(m,ID),k=='mando'?.24:k=='mouse'?.16:.28,{mouse:.33,libro:.38,cam:.38,taco:.38}[k]||.44,TB)})();return clone(TH[k])};
+/* Retrato de carta: un poco más lejos para que quepan la corona y los picos */
+const faceC=(l,c)=>{const k='c'+JSON.stringify(l)+c;TH[k]=TH[k]||shot(()=>{const p=parts(l,c);drawM(p.torso,mat(0,-.37,0));drawM(p.head,ID)},.3,.52,PB);return clone(TH[k])};
 const face=(l,c)=>{const k=JSON.stringify(l)+c;TH[k]=TH[k]||shot(()=>{const p=parts(l,c);drawM(p.torso,mat(0,-.37,0));drawM(p.head,ID)},.24,.43,PB);return clone(TH[k])};

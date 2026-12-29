@@ -248,16 +248,55 @@ function tryMatch(t){const T=TIERS[t],me=myPow(),o=T.str-3;return newMatch({mode
 function finishMatch(M){const out=[],r=M.ra=Math.round(M.ra*10)/10;
   if(M.mode=='solo'){const d=myPow()-oppAt(S.lp);S.wl[M.win?0:1]++;S.streak=M.win?Math.max(1,S.streak+1):Math.min(-1,S.streak-1);
     /* Ganar siempre suma bastante más de lo que resta perder */
-    let v=M.win?cl(85+d*1.7,60,150)+Math.min(40,Math.max(0,S.streak-1)*10):-cl(24-d,10,30);v=Math.round(v+(r-6)*3);v=M.win?Math.max(60,v):cl(v,-30,-8);const a=rank(S.lp),a0=S.lp;S.lp=Math.max(0,S.lp+v);M.dv=S.lp-a0;S.best=Math.max(S.best,S.lp);const b=rank(S.lp);
-    out.push([(v>0?'+':'−')+Math.abs(v)+' puntos de liga',v>0]);if(b!=a)out.push([(b>a?'¡Subes a ':'Bajas a ')+RANKS[b][0]+(b>a?'!':''),b>a]);const g=1+S.gear.pc*.1;gain('mec',.6*g);gain('mac',.95*g);gain('tem',M.win?.3:.55);if(M.win&&b>=5){const f=Math.ceil(b*b*.6);S.fans+=f;out.push(['+'+f+' seguidores',1])}}
+    let v=M.win?cl(85+d*1.7,60,150)+Math.min(40,Math.max(0,S.streak-1)*10):-cl(24-d,10,30);v=Math.round(v+(r-6)*3);v=M.win?Math.max(60,v):cl(v,-30,-8);const a=rank(S.lp),a0=S.lp,ra0=rank(Math.max(S.best,a0));S.lp=Math.max(0,S.lp+v);M.dv=S.lp-a0;S.best=Math.max(S.best,S.lp);const b=rank(S.lp);
+    out.push([(v>0?'+':'−')+Math.abs(v)+' puntos de liga',v>0]);if(M.win)ganaDia(b>ra0?28:3,out);if(b!=a)out.push([(b>a?'¡Subes a ':'Bajas a ')+RANKS[b][0]+(b>a?'!':''),b>a]);const g=1+S.gear.pc*.1;gain('mec',.6*g);gain('mac',.95*g);gain('tem',M.win?.3:.55);if(M.win&&b>=5){const f=Math.ceil(b*b*.6);S.fans+=f;out.push(['+'+f+' seguidores',1])}}
   else if(M.mode=='practica'){out.push(...doAct(S.K?'kscrim':'scrim'));if(M.win){const w=S.K||S.C;w.syn=cl(w.syn+2,0,100);out.push(['+2 química por ganar',1])}}
   else if(M.mode!='prueba'){const L=S.L,T=TIERS[L.t],cup=M.mode=='cup';S.prep=0;S.energy=cl(S.energy-tired(OFICIAL),0,100);
-    const f=Math.round((M.win?1:.2)*(cup?CUP.fans[M.fx.cup]:T.fans)*(S.K?1.6:r/7)*R(.8,1.2)*(L.sw>7?1.8:1));S.fans+=f;out.push(['+'+short(f)+' seguidores',1]);gain('tem',1);gain('com',.5);
+    const f=Math.round((M.win?1:.2)*(cup?CUP.fans[M.fx.cup]:T.fans)*(S.K?1.6:r/7)*R(.8,1.2)*(L.sw>7?1.8:1));S.fans+=f;out.push(['+'+short(f)+' seguidores',1]);gain('tem',1);gain('com',.5);if(M.win)ganaDia(cup?50:L.sw==10?100:15,out);
     if(S.C){const C=club();C.rs.push(r);C.syn=cl(C.syn+(M.win?3:-1),0,100);if(M.win){const v=fondoSem();C.fon+=v;out.push(['+'+money(v)+' al fondo del equipo',1])}}
     if(S.K){S.K.syn=cl(S.K.syn+(M.win?3:0),0,100);if(M.win)for(const s of S.K.sp)if(s.k=='win')s.p++}
     if(cup){if(M.win){S.superpro=1;L.cup=M.fx.cup+1;const p=CUP.prize[M.fx.cup]*(S.K?1:.2);S.cash+=p;note('Premios',p);out.push(['Premio: '+money(p),1]);if(L.cup==3){S.troph.push({n:'Mundial',w:S.week,k:S.K?1:0,g:3});if(S.K)S.won=1}}else L.cupOut=1}
     else{closeRound(M.win);if(L.sw==10&&M.win){const p=T.prize*(S.K?1:.2);S.cash+=p;note('Premios',p);S.troph.push({n:T.n,w:S.week,k:S.K?1:0,g:L.t});out.push(['¡Campeones! Premio: '+money(p),1]);if(L.t>=2)S.superpro=1}else if(L.sw==8&&S.K&&M.win)for(const s of S.K.sp)if(s.k=='semi')s.p++}}
   return out}
+
+/* ================= Cartas de pros =================
+   Se consiguen en sobres (diamantes, premio diario o anuncio) y ocupan un puesto del equipo. Para cambiar un nombre basta con editar esta tabla: [id, nombre, puesto, rareza, aspecto] */
+const RAR=[{n:'Estrella',b:5,p:62,c:500,d:25},{n:'Élite',b:8,p:29,c:1200,d:60},{n:'Leyenda',b:11,p:8,c:3000,d:150},{n:'Dios rey',b:15,p:1,c:10000,d:1000}];
+const lk=(skin,hair,hc,gl=0,beard=0)=>({skin,hair,hc,gl,beard,hs:0,sh:0});
+const PROS=[
+ ['faker','Faker',2,3,{...lk(0,0,0,1),corona:1}],
+ ['theshy','TheShy',0,2,lk(0,7,2)],['canyon','Canyon',1,2,lk(0,7,0,1)],['caps','Caps',2,2,lk(0,1,3)],['chovy','Chovy',2,2,lk(0,0,1)],['uzi','Uzi',3,2,lk(1,5,0,1)],['ruler','Ruler',3,2,lk(0,7,1)],['keria','Keria',4,2,lk(0,7,4)],
+ ['zeus','Zeus',0,1,lk(0,5,1)],['oner','Oner',1,1,lk(0,0,2)],['bjergsen','Bjergsen',2,1,lk(0,2,3,0,1)],['rekkles','Rekkles',3,1,lk(0,5,4)],['gumayusi','Gumayusi',3,1,lk(1,0,0,2)],['madlife','Madlife',4,1,lk(0,7,0,2)],
+ ['impact','Impact',0,0,lk(1,0,0)],['wunder','Wunder',0,0,lk(0,0,3,0,1)],['tarzan','Tarzan',1,0,lk(0,7,0)],['josedeodo','Josedeodo',1,0,lk(1,1,1,0,1)],['seiya','Seiya',2,0,lk(2,5,0,0,1)],['swordart','SwordArt',4,0,lk(1,0,1,1)],['corejj','CoreJJ',4,0,lk(0,0,0,1)]
+].map(([id,n,role,r,look])=>({id,n,role,r,look})),PRO=Object.fromEntries(PROS.map(p=>[p.id,p]));
+const SOBRE=100,NVMAX=5,PIEDAD=10,ADSOB=3;
+/* dia: diamantes, sob/soe: sobres normales y de Élite, c: {id: nivel}, tit: {puesto: id}, pit: sobres seguidos sin Élite, dd/dn: último día cobrado y cuántos van */
+const col=()=>S.col||(S.col={dia:0,sob:1,soe:0,c:{},tit:{},pit:0,dd:'',dn:0,ad:['',0]});
+const diaR=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+/* Elige rareza y después un pro de esa rareza; e obliga a que salga Élite o mejor */
+function sacaPro(e){let t=0;const L=RAR.map((r,i)=>e&&!i?0:r.p),x=R(L.reduce((a,b)=>a+b));let r=0;for(;r<3;r++){t+=L[r];if(x<t)break}return pick(PROS.filter(p=>p.r==r))}
+function daPro(id){const c=col(),n=c.c[id]||0,p=PRO[id];if(n>=NVMAX){c.dia+=RAR[p.r].d;return{id,nv:n,dia:RAR[p.r].d}}c.c[id]=n+1;ponTit();return{id,nv:n+1,nuevo:!n}}
+/* k: 'dia', 'sob', 'soe' o 'ad'. Devuelve null si no alcanza */
+function abreSobre(k){const c=col();if(k=='dia'){if(c.dia<SOBRE)return null;c.dia-=SOBRE}else if(k=='ad'){if(!adSobre())return null;c.ad=[diaR(),ADSOB-adSobre()+1]}else{if(!c[k])return null;c[k]--}
+  const e=k=='soe'||c.pit>=PIEDAD-1,p=sacaPro(e);c.pit=p.r?0:c.pit+1;return daPro(p.id)}
+const adSobre=()=>{const a=col().ad||['',0];return a[0]==diaR()?Math.max(0,ADSOB-a[1]):ADSOB};
+function compraPro(id){const c=col(),p=RAR[PRO[id].r].c;if(c.c[id]||c.dia<p)return null;c.dia-=p;return daPro(id)}
+/* Premio diario: sube durante siete días y vuelve a empezar. Faltar un día no borra lo avanzado */
+const DIARIO=[{dia:20},{dia:30},{dia:40},{sob:1},{dia:60},{dia:80},{dia:100,soe:1}];
+const diarioOk=()=>col().dd<diaR();
+function cobraDiario(){const c=col();if(!diarioOk())return null;const i=c.dn%7,g=DIARIO[i];for(const k in g)c[k]+=g[k];c.dd=diaR();c.dn++;return{i,g}}
+/* Los que juegan contigo. La carta se mide contra el nivel de tu equipo: por eso sirve igual en el Circuito Amateur que en el Mundial */
+const plantel=()=>S.K?S.K.ros:S.C?S.C.mates:null;
+const mioR=r=>r==S.me.role&&(!S.K||S.K.ros[r]===S.me);
+const fuerzaPro=(id,r)=>{const p=PRO[id],w=S.K||S.C,b=w.ban&&w.ban[r];return cl(Math.max(S.K?TIERS[S.K.t].str:S.C.str,b?ovr(b):0)+RAR[p.r].b+(col().c[id]||1)-1-(p.role!=r?3:0),1,99)};
+function sienta(id,r){const A=plantel(),w=S.K||S.C,p=PRO[id];if(!A[r]||!A[r].carta)(w.ban=w.ban||{})[r]=A[r];const t=fuerzaPro(id,r),q={role:r,age:20,nick:p.n,name:p.n,look:{...p.look},carta:id,tg:t,pot:Math.min(99,t+4),sal:S.K?Math.round(wage(TIERS[S.K.t].str)/50)*50:0,ct:99};
+  STATS.forEach((k,i)=>q[k]=t+[3,-1,-2,1][i]);const f=t-ovr(q);STATS.forEach(k=>q[k]=cl(q[k]+f,1,99));A[r]=q}
+/* Vuelve a sentar a los elegidos al cambiar de equipo, de liga o al subir de nivel una carta */
+function ponTit(){const A=plantel(),c=col();if(!A)return;for(const r in c.tit){const id=c.tit[r],p=A[r];if(mioR(+r)||!c.c[id]){delete c.tit[r];continue}if(!p||p.carta!=id)sienta(id,+r);else{const d=fuerzaPro(id,+r)-p.tg;if(d){STATS.forEach(k=>p[k]=cl(p[k]+d,1,99));p.tg+=d;p.pot=Math.min(99,p.tg+4)}}}}
+function quitaPro(r){const A=plantel(),w=S.K||S.C;delete col().tit[r];if(!A||!A[r]||!A[r].carta)return;A[r]=(w.ban&&w.ban[r])||(S.K?null:genPlayer(r,S.C.str));if(w.ban)delete w.ban[r]}
+function fichaPro(id,r){const c=col();if(!plantel()||!c.c[id]||mioR(r))return 0;for(const q in c.tit)if(c.tit[q]==id)quitaPro(+q);if(c.tit[r])quitaPro(r);c.tit[r]=id;sienta(id,r);const w=S.K||S.C;w.syn=cl((w.syn??40)-3,0,100);return 1}
+const dondePro=id=>{const t=col().tit;for(const r in t)if(t[r]==id)return+r;return-1};
+const ganaDia=(n,out)=>{col().dia+=n;out.push(['+'+n+' diamantes',1])};
 
 /* ================= Premios por anuncio (solo en la app) =================
    Un premio de cada tipo: energía y puntos una vez por día, dinero una vez por semana */
@@ -273,7 +312,7 @@ const usedN=[];
 function mkOffer(t,o={}){const T=TIERS[t],n=o.n||pick((t==3?TI:TN).filter(n=>!S.C||n!=S.C.n)),fame=1+Math.log10(1+S.fans)*.06;
   return{t,n,c:o.c||pick(TC),sal:Math.round(T.sal*fame*cl(.75+(ovr(S.me)-T.str+6)*.035,.7,1.9)*R(.92,1.1)*(o.f||1)/50)*50,str:T.str+(o.ds??R(-7,2)),neg:0}}
 function haggle(of){of.neg=1;if(Math.random()<cl(.3+Math.log10(1+S.fans)*.07+S.superpro*.12,0,.75)){of.sal=Math.round(of.sal*1.22/50)*50;return 1}return 0}
-function sign(of){const a=of.ren&&S.C?club():null;S.fase='pro';S.K=null;S.C={sede:a?a.sede:sedeBase(of.t),fon:a?a.fon:Math.round(900*sedeK(of.t)),syn:a?a.syn:35,t:of.t,n:of.n,c:of.c,sal:of.sal,str:of.str,rs:[],mates:of.mates||ROLES.map((_,r)=>genPlayer(r,of.str+R(-4,4)))};S.C.mates.forEach(p=>p.look.sh=0);S.L=newLeague(of.t,{n:of.n,c:of.c,s:of.str});S.prep=0}
+function sign(of){const a=of.ren&&S.C?club():null;S.fase='pro';S.K=null;S.C={sede:a?a.sede:sedeBase(of.t),fon:a?a.fon:Math.round(900*sedeK(of.t)),syn:a?a.syn:35,t:of.t,n:of.n,c:of.c,sal:of.sal,str:of.str,rs:[],mates:of.mates||ROLES.map((_,r)=>genPlayer(r,of.str+R(-4,4)))};S.C.mates.forEach(p=>p.look.sh=0);if(a&&a.ban)S.C.ban=a.ban;ponTit();S.L=newLeague(of.t,{n:of.n,c:of.c,s:of.str});S.prep=0}
 function canTry(t){return S.lp>=TIERS[t].min&&S.tried!=S.week}
 const RENEW=5.3;
 function seasonOffers(){const o=[],C=S.C,av=C.rs.length?C.rs.reduce((a,b)=>a+b)/C.rs.length:0,v=ovr(S.me);
@@ -290,13 +329,13 @@ function genMarket(q=0){const t=S.K?S.K.t:1,b=TIERS[t].str;return shuffle([0,1,2
 function genSponsor(){const K=S.K,b=[0,6500,16e3,36e3][K.t],T=pick(SPT),n=pick(SPN.filter(s=>!K.sp.some(x=>x.n==s[0])&&!K.spo.some(x=>x.n==s[0]))),w=Math.round(b*R(.7,1.25)*(.7+Math.log10(1+S.fans)*.075)/100)*100;return{n:n[0],i:n[1],w,wk:8,d:T[0],k:T[1],q:T[2],p:0,bon:Math.round(w*R(2,4)/100)*100}}
 const spSlots=()=>2+(S.K.t>1)+(S.K.house.est>1);
 function foundClub(n,c,play){S.cash-=FOUND.cash*.6;S.C=null;S.fase='club';S.K={n,c,t:1,ros:[null,null,null,null,null],syn:35,house:{pc:0,tac:0,coc:0,dor:0,gym:0,est:0,mer:0},staff:{coach:0,ana:0,psi:0},sp:[],spo:[],mk:[]};
-  if(play){S.K.ros[S.me.role]=S.me;S.me.look.sh=0}S.K.mk=genMarket(1);S.K.spo=[genSponsor(),genSponsor()];S.L=newLeague(1,{n,c});S.day=0;S.h=ABRE;S.energy=90}
+  if(play){S.K.ros[S.me.role]=S.me;S.me.look.sh=0}S.K.mk=genMarket(1);S.K.spo=[genSponsor(),genSponsor()];S.L=newLeague(1,{n,c});S.day=0;S.h=ABRE;S.energy=90;ponTit()}
 /* nivel: 0 baja, 1 justa, 2 generosa */
 function bid(p,lv){const K=S.K,f=[.8,1,1.2][lv],fee=Math.round(p.fee*f),sal=Math.round(p.sal*f/50)*50;if(S.cash<fee)return'dinero';
   const gap=ovr(p)-TIERS[K.t].str,pr=cl([.32,.78,.97][lv]-Math.max(0,gap-2)*.045+Math.log10(1+S.fans)*.02+K.house.dor*.03,.04,.98);
-  if(Math.random()<pr){S.cash-=fee;note('Fichajes',-fee);p.sal=sal;p.ct=20;p.look.sh=0;const old=K.ros[p.role];K.ros[p.role]=p;K.mk=K.mk.filter(x=>x!=p);K.syn=cl(K.syn-9,0,100);if(old&&old.me)S.retired=1;return'si'}
+  if(Math.random()<pr){S.cash-=fee;note('Fichajes',-fee);p.sal=sal;p.ct=20;p.look.sh=0;const old=K.ros[p.role];if(old&&old.carta)quitaPro(p.role);K.ros[p.role]=p;K.mk=K.mk.filter(x=>x!=p);K.syn=cl(K.syn-9,0,100);if(old&&old.me)S.retired=1;return'si'}
   p.no++;if(p.no>1)K.mk=K.mk.filter(x=>x!=p);return p.no>1?'adios':'no'}
-const releaseP=r=>{const p=S.K.ros[r];if(!p)return;if(!p.me){const c=p.sal*2;S.cash-=c;note('Liquidaciones',-c)}else S.retired=1;S.K.ros[r]=null;S.K.syn=cl(S.K.syn-6,0,100);};
+const releaseP=r=>{const p=S.K.ros[r];if(!p)return;if(p.carta)return quitaPro(r);if(!p.me){const c=p.sal*2;S.cash-=c;note('Liquidaciones',-c)}else S.retired=1;S.K.ros[r]=null;S.K.syn=cl(S.K.syn-6,0,100);};
 const meIn=()=>{S.K.ros[S.me.role]=S.me;S.retired=0;S.me.look.sh=0};
 const houseRent=()=>[0,4500,11e3,26e3][S.K.t],merch=()=>Math.round(Math.sqrt(S.fans)*S.K.house.mer*22),payroll=()=>S.K.ros.reduce((s,p)=>s+(p&&!p.me?p.sal:0),0),staffPay=()=>Object.keys(STAFF).reduce((s,k)=>s+(S.K.staff[k]?STAFF[k].c[S.K.staff[k]-1]:0),0);
 
@@ -310,17 +349,17 @@ function weekEnd(){const L=S.L,K=S.K,q=[];
     for(const[n,v]of[['Renta de la casa',houseRent()],['Sueldos de jugadores',payroll()],['Personal',staffPay()]])if(v){S.cash-=v;note(n,-v)}
     K.sp=K.sp.filter(s=>{if(s.p>=s.q&&!s.ok){s.ok=1;S.cash+=s.bon;note('Bonos de marcas',s.bon);q.push({k:'aviso',t:s.n+' está feliz',x:'Cumpliste el objetivo: '+s.d.toLowerCase()+'. Bono de '+money(s.bon)+'.'})}if(s.wk<=0){if(!s.ok){S.fans=Math.round(S.fans*.97);q.push({k:'aviso',t:s.n+' no renueva',x:'No se cumplió el objetivo y la marca se va molesta.'})}return false}return true});
     S.energy+=K.house.coc*7;if(K.staff.psi)K.syn=cl(K.syn+K.staff.psi*1.5,0,100);if(K.house.gym)trainAll('tem',K.house.gym*.9);if(K.mk.length<5)K.mk=K.mk.concat(genMarket()).slice(0,8);if(S.week%2)K.mk=genMarket();if(!K.spo.length&&Math.random()<.35)K.spo=[genSponsor()];
-    K.ros.forEach((p,r)=>{if(p&&!p.me){p.ct--;if(p.ct<=0)q.push({k:'renueva',r})}})}
+    K.ros.forEach((p,r)=>{if(p&&!p.me&&!p.carta){p.ct--;if(p.ct<=0)q.push({k:'renueva',r})}})}
   const lines=Object.entries(S.logw);S.logw={};S.energy=cl(S.energy+40,0,100);
   S.week++;S.day=0;S.h=ABRE;
-  if(S.week%20==0){S.me.age++;const a=S.me.age;if(a>=26)S.me.mec=cl(S.me.mec-(a-24)*1.1,20,99);if(K)for(const p of K.ros)if(p&&!p.me){p.age++;if(p.age>=26)p.mec-=(p.age-24)*1.1}q.push({k:'aviso',t:'Cumples '+a+' años',x:a>=26?'Las manos ya no responden igual: pierdes algo de mecánica, pero lees mejor el juego.':a>=24?'Los novatos te dicen «señor». Tus mejores años son ahora.':'Pastel, velas y una partida más.'})}
+  if(S.week%20==0){S.me.age++;const a=S.me.age;if(a>=26)S.me.mec=cl(S.me.mec-(a-24)*1.1,20,99);if(K)for(const p of K.ros)if(p&&!p.me&&!p.carta){p.age++;if(p.age>=26)p.mec-=(p.age-24)*1.1}q.push({k:'aviso',t:'Cumples '+a+' años',x:a>=26?'Las manos ya no responden igual: pierdes algo de mecánica, pero lees mejor el juego.':a>=24?'Los novatos te dicen «señor». Tus mejores años son ahora.':'Pastel, velas y una partida más.'})}
   if(S.cash<0){S.debt++;if(K){if(S.debt>=4)q.push({k:'quiebra'});else q.push({k:'aviso',t:'El club está en números rojos',x:'Si llegas a cuatro semanas seguidas con deuda, pierdes el club. Van '+S.debt+'.'})}else if(S.debt>=2||S.cash<-800){S.debt=0;S.cash=300;S.day=2;S.h=ABRE;S.energy=cl(S.energy-15,0,100);q.push({k:'aviso',t:'Te cortaron el internet',x:'Pierdes lunes y martes mientras lo pagas. Haz más directos.'})}}else S.debt=0;
   if(S.L){S.L.sw++;if(S.L.sw>11||S.L.sw==11&&!fixture())q.push({k:'temporada'})}
   else if(S.fase=='solo'&&S.lp>=2400&&Math.random()<.4)q.push({k:'oferta',o:[mkOffer(S.lp>=2750&&ovr(S.me)>=58&&Math.random()<.4?2:1)]});
   return{lines,q}}
 /* Cierre de temporada del club */
 function clubSeason(){const L=S.L,K=S.K,m=meI(L),po=table(L).indexOf(m),old=K.t;let mv=0;const top=L.champ==m||(L.fin||[]).includes(m);if(L.champ==m&&K.t<3){K.t++;mv=1}else if(po>=6&&K.t>1){K.t--;mv=-1}
-  const r={pos:L.champ==m?1:top?2:po+1,mv,old,t:K.t};for(const t of K.ros)if(t&&!t.me&&mv>0)t.sal=Math.round(t.sal*1.15/50)*50;S.L=newLeague(K.t,{n:K.n,c:K.c,s:clubPow()});K.spo=[genSponsor(),genSponsor()];K.mk=genMarket(1);return r}
+  const r={pos:L.champ==m?1:top?2:po+1,mv,old,t:K.t};for(const t of K.ros)if(t&&!t.me&&mv>0)t.sal=Math.round(t.sal*1.15/50)*50;ponTit();S.L=newLeague(K.t,{n:K.n,c:K.c,s:clubPow()});K.spo=[genSponsor(),genSponsor()];K.mk=genMarket(1);return r}
 function bankrupt(){S.K=null;S.L=null;S.fase='solo';S.cash=2e3;S.debt=0;S.fans=Math.round(S.fans*.6);S.retired=0;S.lp=Math.max(S.lp,2100)}
 
 /* ================= Sucesos ================= */
@@ -335,7 +374,7 @@ const EV=[
  {ph:'pro',t:'Entrevista en vivo',x:'La transmisión te pregunta quién es el mejor en tu posición.',o:[['«Yo, obviamente»',()=>{const f=Math.ceil(S.fans*.12);S.fans+=f;return'+'+short(f)+' seguidores.'}],['Elogiar al equipo',()=>{gain('com',2);return'El equipo lo agradece. +Comunicación.'}]]},
  {ph:'club',t:'El último taco',x:'Dos jugadores llevan una hora discutiendo por el último taco de pastor.',o:[['Pedir otra orden, $600',()=>{S.cash-=600;S.energy+=12;return'Paz en la casa. +12 energía.'}],['Que lo decida un 1 contra 1',()=>{S.K.syn-=3;trainAll('mec',1.2);return'Gran duelo, algo de rencor.'}]]},
  {ph:'club',t:'Los vecinos se quejan',x:'Los gritos de las tres de la mañana despertaron a toda la calle.',o:[['Llevarles pan dulce, $1,200',()=>{S.cash-=1200;S.fans+=150;return'Ahora la vecina ve todos los partidos.'}],['Poner hora límite',()=>{S.energy+=8;return'Todos duermen más. +8 energía.'}]]},
- {ph:'club',t:'Oferta por tu estrella',x:'Un club grande quiere llevarse a tu mejor jugador.',when:()=>S.K.ros.filter(p=>p&&!p.me).length>1,o:[['Mejorar su sueldo',()=>{const p=[...S.K.ros].filter(p=>p&&!p.me).sort((a,b)=>ovr(b)-ovr(a))[0];p.sal=Math.round(p.sal*1.3/50)*50;return p.nick+' se queda y ahora gana '+money(p.sal)+' por semana.'}],['Aceptar la venta',()=>{const p=[...S.K.ros].filter(p=>p&&!p.me).sort((a,b)=>ovr(b)-ovr(a))[0],v=p.sal*16;S.cash+=v;note('Ventas',v);S.K.ros[p.role]=null;S.energy-=10;return'Vendes a '+p.nick+' por '+money(v)+'. Busca reemplazo antes del sábado.'}]]},
+ {ph:'club',t:'Oferta por tu estrella',x:'Un club grande quiere llevarse a tu mejor jugador.',when:()=>S.K.ros.filter(p=>p&&!p.me&&!p.carta).length>1,o:[['Mejorar su sueldo',()=>{const p=[...S.K.ros].filter(p=>p&&!p.me&&!p.carta).sort((a,b)=>ovr(b)-ovr(a))[0];p.sal=Math.round(p.sal*1.3/50)*50;return p.nick+' se queda y ahora gana '+money(p.sal)+' por semana.'}],['Aceptar la venta',()=>{const p=[...S.K.ros].filter(p=>p&&!p.me&&!p.carta).sort((a,b)=>ovr(b)-ovr(a))[0],v=p.sal*16;S.cash+=v;note('Ventas',v);S.K.ros[p.role]=null;S.energy-=10;return'Vendes a '+p.nick+' por '+money(v)+'. Busca reemplazo antes del sábado.'}]]},
  {ph:'club',t:'Documental del club',x:'Una productora quiere grabar una semana en la casa.',o:[['Abrir las puertas',()=>{const f=Math.ceil(S.fans*.09);S.fans+=f;S.energy-=15;return'+'+short(f)+' seguidores, pero nadie descansó.'}],['Pedir privacidad',()=>{S.K.syn+=4;return'El equipo agradece la calma. +4 química.'}]]}];
 function rollEvent(){if(Math.random()>.04)return null;const e=EV.filter(e=>e.ph.split(' ').includes(S.fase)&&(!e.when||e.when())&&e.t!=S.lastEv);const x=pick(e);if(x)S.lastEv=x.t;return x}
 const evDo=(e,i)=>{const r=e.o[i][1]();S.energy=cl(S.energy,0,100);if(S.K)S.K.syn=cl(S.K.syn,0,100);return r};

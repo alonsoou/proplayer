@@ -4,7 +4,7 @@ const SKIN=[0xf8d3b4,0xeab78f,0xcf9468,0xa66d46,0x74482f],HAIRC=[0x2c2226,0x4a2f
 const HAIRN=['Corto','Rizado','Largo','Chongo','Coletas','Picos','Gorra','Hongo','Beanie'];
 const hx=(c,f)=>{let r=0;for(const s of[16,8,0])r|=Math.max(0,Math.min(255,Math.round((c>>s&255)*f)))<<s;return r};
 const PC_={},ARCO=(a,b,y,z)=>Array.from({length:23},(_,i)=>{const t=i/22*Math.PI;return[Math.cos(t)*a,y+Math.sin(t)*b,z]});
-function parts(l,color){const key=[l.skin,l.hair,l.hc,l.gl,l.beard,l.hs,color].join();if(PC_[key])return PC_[key];
+function parts(l,color){const key=[l.skin,l.hair,l.hc,l.gl,l.beard,l.hs,l.corona,color].join();if(PC_[key])return PC_[key];
   const sk=SKIN[l.skin],hc=HAIRC[l.hc],dk=0x33242c,W=0xffffff,dc=hx(color,.78);
   const head=mk(m=>{
     m.ball(.26,.25,.245,0,.25,0,sk,{s:18});m.cyl(.07,.1,0,-.03,0,hx(sk,.92),{s:10});
@@ -25,6 +25,7 @@ function parts(l,color){const key=[l.skin,l.hair,l.hc,l.gl,l.beard,l.hs,color].j
     if(l.hair==7){m.ball(.31,.28,.29,0,.33,-.045,hc,{s:18});m.box(.44,.09,.09,0,.37,.17,hc,{r:.04,k:3})}
     if(l.hair==8){m.ball(.275,.2,.25,0,.24,-.05,hc,{s:14});m.ball(.285,.24,.275,0,.37,-.02,color,{s:18});m.ring(.265,.04,0,.4,-.01,dc,{rx:-.12});m.ball(.06,.06,.06,0,.63,-.03,W,{s:8})}
     if(l.gl){const c=l.gl==1?0x2f2a35:0xb5473f;for(const s of[-1,1]){if(l.gl==1)m.ring(.075,.013,s*.1,.243,.262,c,{rx:Math.PI/2});else{for(const y of[.18,.3])m.box(.16,.022,.02,s*.1,y,.25,c,{r:.009});for(const x of[.03,.175])m.box(.02,.13,.02,s*x,.185,.25,c,{r:.009})}m.box(.02,.02,.14,s*.222,.25,.17,c,{r:.008,ry:-s*.5})}m.box(.05,.016,.02,0,.25,.262,c,{r:.007})}
+    if(l.corona){const o=0xffc93c;m.ring(.2,.034,0,.545,-.05,o,{glow:.25});for(let i=0;i<7;i++){const a=i/7*6.283,x=Math.sin(a)*.2,z=Math.cos(a)*.2-.05;m.cone(.052,.15,x,.55,z,o,{s:6,glow:.25});m.ball(.026,.026,.026,x,.715,z,i%2?0xff5f87:0x5fd0c5,{s:8,glow:.6})}}
     if(l.hs){const c=0x33303c;m.tubo(ARCO(.31,.33,.27,-.03),.034,0,0,0,c);for(const s of[-1,1]){m.ball(.06,.095,.095,s*.3,.23,-.02,c,{s:10});m.ball(.03,.06,.06,s*.345,.23,-.02,color,{s:8,glow:.5})}m.box(.02,.02,.2,-.27,.13,.1,c,{r:.008,ry:.55});m.ball(.025,.025,.025,-.19,.13,.21,c,{s:6})}
   });
   const torso=mk(m=>{m.ball(.2,.24,.155,0,.17,0,color,{s:16});m.box(.36,.1,.26,0,-.05,0,dc,{r:.05,k:3});m.ring(.095,.038,0,.355,0,dc,{rx:.12});m.ball(.13,.09,.07,0,.33,-.12,dc,{s:10});
