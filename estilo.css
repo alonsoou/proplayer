@@ -160,3 +160,4 @@ input{width:100%;min-height:50px;border-radius:15px;background:#fff;box-shadow:i
 #nombres{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1}#nombres span{position:absolute;left:0;top:0;padding:3px 8px;border-radius:10px;font-size:12.500px;font-weight:800;line-height:1.1;white-space:nowrap;color:#fff;background:#1c1c2bc7}#nombres .r0{background:#1d5587}#nombres .r1{background:#4a2ca3}#nombres .r2{background:#93330b}#nombres .r3{background:#ffca3a;color:var(--ink)}
 @media(prefers-reduced-motion:reduce){.sobre::after,.sobre.rompe,.pro.sale{animation:none}}
 #g-kspon,#g-kscout{margin:4px 0 14px}
+.paq{padding:10px 10px 10px 16px}.paq .gem{font-size:21px;color:var(--ink)}.paq .gem svg{width:26px}#card .paq{background:var(--fill)}#card .paq .btn{min-width:104px}

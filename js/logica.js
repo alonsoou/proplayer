@@ -283,6 +283,13 @@ const claveN=id=>PRO[id]?id:CLAVES[[...id].reduce((x,c)=>(x*31+c.charCodeAt(0))%
 function cartasN(o){const c=o.col;if(c){const n={};for(const id in c.c){const k=claveN(id);if(k)n[k]=Math.max(n[k]||0,c.c[id])}c.c=n;for(const r in c.tit){const k=claveN(c.tit[r]);if(k)c.tit[r]=k;else delete c.tit[r]}}for(const p of[...(o.K?o.K.ros:[]),...(o.C?o.C.mates:[])])if(p&&p.carta){const k=claveN(p.carta);if(k){p.carta=k;p.nick=p.name=PRO[k].n;p.look={...PRO[k].look}}}}
 const SOBRE=100,NVMAX=5,PIEDAD=10,ADSOB=3;
 /* dia: diamantes, sob/soe: sobres normales y de Élite, c: {id: nivel}, tit: {puesto: id}, pit: sobres seguidos sin Élite, dd/dn: último día cobrado y cuántos van */
+/* Diamantes que se venden en Google Play: el id es el del producto en Play Console y el precio lo pone Google */
+const DIAM=[{id:'diamantes_250',n:250},{id:'diamantes_700',n:700},{id:'diamantes_1600',n:1600},{id:'diamantes_3600',n:3600}];
+/* Entrega una compra una sola vez. -1: producto desconocido; 0: ya se había entregado */
+function entregaDia(token,id,q=1){const d=DIAM.find(x=>x.id==id),c=col();if(!d)return-1;c.cob=c.cob||[];if(c.cob.includes(token))return 0;c.cob=[...c.cob.slice(-49),token];const n=d.n*q;c.dia+=n;c.com=(c.com||0)+n;return n}
+/* Al empezar de nuevo se conservan los diamantes comprados que no se han gastado */
+const herencia=()=>{const c=col();return{dia:Math.min(c.dia,c.com||0),cob:c.cob||[]}};
+function hereda(h){const c=col();c.dia+=h.dia;c.com=h.dia;c.cob=h.cob}
 const col=()=>S.col||(S.col={dia:0,sob:1,soe:0,c:{},tit:{},pit:0,dd:'',dn:0,ad:['',0]});
 const diaR=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 /* Elige rareza y después un pro de esa rareza; e obliga a que salga Élite o mejor */

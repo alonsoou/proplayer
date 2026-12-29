@@ -52,7 +52,7 @@ TU EQUIPO
 • Consigue patrocinios y mejora la casa del club.
 • Prepara la táctica y pelea por los trofeos.
 
-Se juega en vertical y sin registro. Incluye anuncios opcionales: solo se reproducen si tú los pides, a cambio de un premio dentro del juego. Los equipos, jugadores y marcas son ficticios.
+Se juega en vertical y sin registro. Incluye anuncios opcionales: solo se reproducen si tú los pides, a cambio de un premio dentro del juego. También hay compras opcionales de diamantes, que abren sobres con cartas al azar; las probabilidades se muestran antes de comprar. Los equipos y las marcas son ficticios.
 ```
 
 **Imágenes** (carpeta `tienda/`)
@@ -87,7 +87,8 @@ Se juega en vertical y sin registro. Incluye anuncios opcionales: solo se reprod
 - Apuestas o casino simulado: No.
 - Los usuarios se comunican entre sí: No. El chat de los directos es simulado.
 - Comparte la ubicación del usuario con otros usuarios: No.
-- Compras digitales con dinero real: No.
+- Compras digitales con dinero real: **Sí** (diamantes).
+- Objetos al azar que se consiguen con compras (cajas o sobres): **Sí**. Las probabilidades se ven en el juego.
 
 ### Seguridad de los datos
 
@@ -110,11 +111,33 @@ La partida y el apodo se quedan en el teléfono; no nos llegan.
 
 1. **Pruebas, Prueba interna, Crear versión.**
 2. Acepta la firma de apps de Google Play.
-3. Sube `be-a-pro-1.1.0.aab`.
+3. Sube `be-a-pro-1.6.0.aab`.
 4. Agrega tu correo como probador, abre el enlace en tu teléfono e instala.
 5. Juega un rato. Revisa que guarde la partida al cerrar y que el anuncio de prueba dé el premio.
 
 Al subir el primer archivo queda fijo el identificador `com.sooustudio.beapro`.
+
+## 4 bis. Vender diamantes
+
+Antes de vender, decide qué hacer con los nombres de los pros: hoy las cartas usan apodos de jugadores reales sin su permiso, y cobrar por ellas sube el riesgo de reclamos.
+
+1. ✏️ **Perfil de pagos**: Play Console te pide crearlo la primera vez, con tus datos fiscales y tu cuenta de banco. Solo lo llenas tú, dentro de Google.
+2. Sube primero el `.aab` 1.6.0 o posterior a la prueba interna: trae el permiso de cobros.
+3. **Monetizar con Play, Productos, Productos únicos, Crear producto único**. Crea estos cuatro, con el identificador idéntico (no se puede cambiar después):
+
+| Identificador | Nombre | Descripción | Precio sugerido (MXN) |
+| --- | --- | --- | --- |
+| `diamantes_250` | 250 diamantes | Para sobres y energía | $25 |
+| `diamantes_700` | 700 diamantes | Para sobres y energía | $59 |
+| `diamantes_1600` | 1,600 diamantes | Para sobres y energía | $119 |
+| `diamantes_3600` | 3,600 diamantes | Para sobres y energía | $249 |
+
+4. En cada uno agrega una opción de compra de tipo **Comprar**, ponle precio y **actívala**. Si aparece la opción de compatibilidad con versiones anteriores, márcala.
+5. Agrega tu correo en **Configuración, Prueba de licencias**. Así puedes comprar con tarjetas de prueba, sin que te cobren.
+6. Instala desde el enlace de la prueba interna y abre **Cartas, Conseguir diamantes**. El botón aparece solo cuando Google entrega los precios; los productos nuevos pueden tardar unas horas.
+7. Prueba una compra aprobada, una cancelada y una rechazada, y que los diamantes sigan ahí al cerrar y abrir.
+
+Los precios se cambian en Play Console sin actualizar la app. La cantidad de diamantes está en `DIAM`, en `js/logica.js`. Algunos países restringen o prohíben los sobres al azar pagados (Bélgica, por ejemplo): empieza por México y revisa antes de agregar otros.
 
 ## 5. Prueba cerrada: 12 personas, 14 días
 

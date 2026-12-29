@@ -4,5 +4,6 @@
   "webDir": "www",
   "backgroundColor": "#8fc47a",
   "android": { "minWebViewVersion": 90, "zoomEnabled": false },
+  "ios": { "includePlugins": ["@capacitor-community/admob", "@capacitor/app", "@capacitor/preferences"] },
   "plugins": { "SystemBars": { "style": "LIGHT", "initialViewportFitValueHint": "cover" } }
 }

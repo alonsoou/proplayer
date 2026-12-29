@@ -14,6 +14,10 @@ Siempre los pide el jugador y el premio solo llega si termina de verlos.
 
 Las cantidades están en `js/logica.js` (`AD_E`, `adPts`, `adCash`). El puente con AdMob es `app/anuncios.js`.
 
+## Venta de diamantes
+
+`app/compras.js` cobra con Google Play por medio de `@capgo/native-purchases`. Primero se guardan los diamantes y después se consume la compra; las que quedan a medias se recuperan al abrir la app. No hay servidor que valide recibos: todo pasa en el teléfono. La web, el `.apk` de la página y iPhone no venden. Los pasos de Play Console están en `tienda/GUIA-PLAY.md`.
+
 ## Poner tus anuncios
 
 `app/config.json` ya trae los identificadores reales de Android. El AAB (release) los usa; el APK de prueba (debug) siempre lleva los anuncios de prueba de Google, que no pagan. Hace falta un mensaje de consentimiento publicado en AdMob (Privacidad y mensajes): sin él no se piden anuncios. Para usar otra cuenta:
