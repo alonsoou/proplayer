@@ -1,6 +1,6 @@
-# Encender «Entrar con Google»
+# Cómo está configurado «Entrar con Google»
 
-El código ya está. Mientras `GOOGLE` esté vacío en `js/cuenta.js`, el juego no muestra nada de cuentas.
+Si `GOOGLE` se deja vacío en `js/cuenta.js`, el juego no muestra nada de cuentas.
 
 1. En Google Cloud, un cliente **Aplicación web** con origen autorizado `https://sooustudio.com.mx`. Su identificador va en `GOOGLE`.
 2. Un cliente **Android** por cada forma de instalar el juego:

@@ -96,8 +96,8 @@ Lo que recopila es el sistema de anuncios de Google. Compara con la [lista ofici
 
 - ¿Recopila o comparte datos? Sí
 - ¿Se cifran en tránsito? Sí
-- ¿Permite crear una cuenta? **No** en la 1.8.0. Desde la versión que tenga «Entrar con Google»: **Sí**, con OAuth. Es opcional.
-- Enlace para borrar la cuenta (solo con cuentas): `https://sooustudio.com.mx/borrar-cuenta.html`
+- ¿Permite crear una cuenta? **Sí**, con OAuth («Entrar con Google»). Es opcional.
+- Enlace para borrar la cuenta : `https://sooustudio.com.mx/borrar-cuenta.html`
 
 Marca estos tipos como **recopilados y compartidos**, con los fines de publicidad, analíticas y prevención de fraudes:
 
@@ -106,9 +106,7 @@ Marca estos tipos como **recopilados y compartidos**, con los fines de publicida
 - Registros de fallas y diagnósticos
 - Identificadores del dispositivo o de otro tipo
 
-En la 1.8.0 la partida y el apodo se quedan en el teléfono; no nos llegan.
-
-Desde la versión con «Entrar con Google», marca además como **recopilados, no compartidos, opcionales**, con los fines de funciones de la app y administración de la cuenta:
+Por la cuenta de Google, marca además como **recopilados, no compartidos, opcionales**, con los fines de funciones de la app y administración de la cuenta:
 
 - Nombre, dirección de correo e identificadores de usuario
 - Fotos (la foto de perfil de Google)
@@ -119,7 +117,7 @@ Desde la versión con «Entrar con Google», marca además como **recopilados, n
 
 1. **Pruebas, Prueba interna, Crear versión.**
 2. Acepta la firma de apps de Google Play.
-3. Sube `be-a-pro-1.8.0.aab`.
+3. Sube `be-a-pro-1.9.0.aab`.
 4. Agrega tu correo como probador, abre el enlace en tu teléfono e instala.
 5. Juega un rato. Revisa que guarde la partida al cerrar y que el anuncio de prueba dé el premio.
 

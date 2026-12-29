@@ -1,9 +1,9 @@
 "use strict";
 /* ================= Cuenta: inicio de sesión con Google y partida en la nube =================
    Habla con Supabase por HTTP, sin bibliotecas. La llave es pública: cada quien solo puede leer y escribir su propia fila (servidor/partidas.sql).
-   GOOGLE es el identificador de cliente «Aplicación web» de Google Cloud. Mientras esté vacío, la cuenta no aparece en el juego */
+   GOOGLE es el identificador de cliente «Aplicación web» de Google Cloud; es público. Si se deja vacío, la cuenta no aparece en el juego */
 const Cuenta=(()=>{
-  const URL_='https://bxkzqkarjxnlzuszulcu.supabase.co',LLAVE='sb_publishable_KyRGTu6R8dw21Y_XM0mKgQ_MQ9HzoHR',GOOGLE='',K='be-a-pro-cuenta';
+  const URL_='https://bxkzqkarjxnlzuszulcu.supabase.co',LLAVE='sb_publishable_KyRGTu6R8dw21Y_XM0mKgQ_MQ9HzoHR',GOOGLE='797198741197-uk95bafnj32t71kiej16f68r2nlincu5.apps.googleusercontent.com',K='be-a-pro-cuenta';
   const lee=()=>{try{return JSON.parse(localStorage.getItem(K))||null}catch{return null}},pon=s=>{ses=s;try{s?localStorage.setItem(K,JSON.stringify(s)):localStorage.removeItem(K)}catch{}};
   let ses=lee(),cola=Promise.resolve(),renueva=null;
   /* Huella de lo jugado, sin la hora ni los avisos vistos: abrir y cerrar el juego no cuenta como avance */
