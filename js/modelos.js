@@ -1,18 +1,18 @@
 "use strict";
 /* ================= Personas ================= */
-const SKIN=[0xf8d3b4,0xeab78f,0xcf9468,0xa66d46,0x74482f],HAIRC=[0x2c2226,0x4a2f24,0x7b4a2b,0xb9772f,0xe3b75c,0xc4503c,0x5d8fd8,0xe07fae],SHIRT=[0x6f9fd8,0xe58a5a,0x74b083,0xc98bd0,0xf0c04e,0x7d86a8];
+const SKIN=[0xf8d3b4,0xeab78f,0xcf9468,0xa66d46,0x74482f],HAIRC=[0x2c2226,0x4a2f24,0x7b4a2b,0xb9772f,0xe3b75c,0xc4503c,0x5d8fd8,0xe07fae,0x9a7446,0xc09a62,0x201c22],SHIRT=[0x6f9fd8,0xe58a5a,0x74b083,0xc98bd0,0xf0c04e,0x7d86a8];
 const HAIRN=['Corto','Rizado','Largo','Chongo','Coletas','Picos','Gorra','Hongo','Beanie'];
 const hx=(c,f)=>{let r=0;for(const s of[16,8,0])r|=Math.max(0,Math.min(255,Math.round((c>>s&255)*f)))<<s;return r};
 const PC_={},ARCO=(a,b,y,z)=>Array.from({length:23},(_,i)=>{const t=i/22*Math.PI;return[Math.cos(t)*a,y+Math.sin(t)*b,z]});
-function parts(l,color){const key=[l.skin,l.hair,l.hc,l.gl,l.beard,l.hs,l.corona,color].join();if(PC_[key])return PC_[key];
-  const sk=SKIN[l.skin],hc=HAIRC[l.hc],dk=0x33242c,W=0xffffff,dc=hx(color,.78);
+function parts(l,color){const key=[l.skin,l.hair,l.hc,l.gl,l.beard,l.hs,l.corona,l.w,l.ce,l.ri,color].join();if(PC_[key])return PC_[key];
+  const w=l.w||1,sk=SKIN[l.skin],hc=HAIRC[l.hc],dk=0x33242c,W=0xffffff,dc=hx(color,.78);
   const head=mk(m=>{
-    m.ball(.26,.25,.245,0,.25,0,sk,{s:18});m.cyl(.07,.1,0,-.03,0,hx(sk,.92),{s:10});
-    for(const s of[-1,1]){m.ball(.05,.06,.035,s*.262,.23,0,sk,{s:8});
+    m.ball(.26*w,.25,.245,0,.25,0,sk,{s:18});if(w>1)m.ball(.23*w,.17,.2,0,.175,.012,sk,{s:20});m.cyl(.07,.1,0,-.03,0,hx(sk,.92),{s:10});
+    for(const s of[-1,1]){m.ball(.05,.06,.035,s*.262*w,.23,0,sk,{s:8});
       m.ball(.038,.05,.02,s*.1,.245,.236,dk,{s:10});m.ball(.013,.014,.01,s*.1+.014,.264,.255,W,{s:6,glow:.4});
-      m.box(.085,.018,.02,s*.105,.325,.222,l.hc==4?hx(hc,.7):hx(hc,.9),{r:.008,rz:-s*.12,rx:-.2});
+      m.box(l.ce?.1:.085,l.ce>1?.03:.018,.02,s*.105,l.ce?.318:.325,l.ce?.23:.222,l.hc==4||l.hc>7&&l.hc<10?hx(hc,.7):hx(hc,.9),{r:.008,rz:l.ce?s*.07:-s*.12,rx:-.2});
       m.ball(.045,.026,.012,s*.165,.18,.196,hx(0xff8f8f,1),{s:8})}
-    m.ball(.022,.02,.022,0,.205,.247,hx(sk,.9),{s:8});m.box(.075,.016,.014,0,.142,.226,0x8c3f42,{r:.007});
+    m.ball(.022,.02,.022,0,.205,.247,hx(sk,.9),{s:8});if(l.ri)m.tubo([-2,-1,0,1,2].map(i=>[i*.026,.137+i*i*.0045,.232-i*i*.003]),.009,0,0,0,0x8c3f42);else m.box(.075,.016,.014,0,.142,.226,0x8c3f42,{r:.007});
     if(l.beard){m.ball(.2,.12,.12,0,.1,.115,hc,{s:12});m.box(.09,.022,.02,0,.135,.236,0x8c3f42,{r:.008});m.box(.13,.03,.03,0,.168,.226,hc,{r:.013})}
     const cap=(k=1)=>m.ball(.29*k,.25*k,.27*k,0,.33,-.055,hc,{s:18});
     if(l.hair==0){cap();for(let i=0;i<4;i++)m.ball(.09,.06,.07,-.14+i*.09,.445-.01*Math.abs(i-1.5),.15,hc,{s:8,rz:.3})}
@@ -24,8 +24,16 @@ function parts(l,color){const key=[l.skin,l.hair,l.hc,l.gl,l.beard,l.hs,l.corona
     if(l.hair==6){m.ball(.275,.2,.25,0,.25,-.05,hc,{s:14});m.ball(.285,.2,.275,0,.36,-.02,color,{s:18});m.box(.36,.035,.24,0,.375,.26,dc,{r:.017,rx:.12});m.ball(.03,.02,.03,0,.56,-.02,dc,{s:6})}
     if(l.hair==7){m.ball(.31,.28,.29,0,.33,-.045,hc,{s:18});m.box(.44,.09,.09,0,.37,.17,hc,{r:.04,k:3})}
     if(l.hair==8){m.ball(.275,.2,.25,0,.24,-.05,hc,{s:14});m.ball(.285,.24,.275,0,.37,-.02,color,{s:18});m.ring(.265,.04,0,.4,-.01,dc,{rx:-.12});m.ball(.06,.06,.06,0,.63,-.03,W,{s:8})}
-    if(l.gl){const c=l.gl==1?0x2f2a35:0xb5473f;for(const s of[-1,1]){if(l.gl==1)m.ring(.075,.013,s*.1,.243,.262,c,{rx:Math.PI/2});else{for(const y of[.18,.3])m.box(.16,.022,.02,s*.1,y,.25,c,{r:.009});for(const x of[.03,.175])m.box(.02,.13,.02,s*x,.185,.25,c,{r:.009})}m.box(.02,.02,.14,s*.222,.25,.17,c,{r:.008,ry:-s*.5})}m.box(.05,.016,.02,0,.25,.262,c,{r:.007})}
-    if(l.corona){const o=0xffc93c;m.ring(.2,.034,0,.545,-.05,o,{glow:.25});for(let i=0;i<7;i++){const a=i/7*6.283,x=Math.sin(a)*.2,z=Math.cos(a)*.2-.05;m.cone(.052,.15,x,.55,z,o,{s:6,glow:.25});m.ball(.026,.026,.026,x,.715,z,i%2?0xff5f87:0x5fd0c5,{s:8,glow:.6})}}
+    /* Peinados de las cartas: 9 flequillo recto, 10 flequillo de lado, 11 copete con lados cortos, 12 raya en medio, 13 rizos altos, 14 corto */
+    const mech=(n,a0,a1,g)=>{for(let i=0;i<n;i++){const a=a0+(a1-a0)*i/(n-1),[y,h,z=0,e=.05]=g(i,a);m.ball(e,h,.034,Math.sin(a)*.262,y,Math.cos(a)*.246-.012,hc,{s:8,ry:a,rz:z})}},lados=(y=.27,h=.11)=>{for(const s of[-1,1])m.ball(.04,h,.1,s*.262*w,y,-.02,hc,{s:10})};
+    if(l.hair==9){m.ball(.3,.265,.29,0,.345,-.045,hc,{s:20});mech(11,-1.05,1.05,(i,a)=>[.4,.095+(i%2)*.012,0,.046]);lados(.29,.12);for(let i=0;i<5;i++)m.ball(.06,.03,.09,-.12+i*.06,.6-Math.abs(i-2)*.012,-.04,hc,{s:8,rz:(2-i)*.25})}
+    if(l.hair==10){m.ball(.3,.265,.29,0,.35,-.05,hc,{s:20});mech(9,-1.05,1.05,(i,a)=>[.415+i*.004,.1-i*.004,-.42,.052]);lados(.3,.1);for(let i=0;i<9;i++){const a=i*.7;m.ball(.1,.048,.07,Math.cos(a)*.15,.545+(i%3)*.014,-.05+Math.sin(a)*.14,hc,{s:9,rz:-Math.cos(a)*.75-.3,rx:Math.sin(a)*.6,ry:a})}}
+    if(l.hair==11){m.ball(.268*w,.21,.25,0,.305,-.06,hx(hc,.74),{s:18});m.ball(.215,.12,.225,0,.475,-.035,hc,{s:16});for(let i=0;i<5;i++)m.ball(.056,.052,.13,-.15+i*.075,.515+Math.sin(i/4*3.14)*.035,.085,hc,{s:9,rx:-.42,ry:.35,rz:-.2})}
+    if(l.hair==12){m.ball(.295,.26,.285,0,.35,-.055,hc,{s:20});for(const s of[-1,1]){m.ball(.135,.055,.06,s*.105,.47,.165,hc,{s:12,rz:-s*.55});m.ball(.05,.105,.05,s*.215,.375,.14,hc,{s:10,rz:s*.12});m.ball(.036,.08,.06,s*.268,.3,.06,hc,{s:9})}}
+    if(l.hair==13){m.ball(.28,.24,.27,0,.36,-.07,hc,{s:16});for(let i=0;i<40;i++){const a=i*2.4,t=.05+i/40*1.5,r=.3,z=Math.sin(a)*Math.sin(t)*r*.98-.05,y=.37+Math.cos(t)*.27;if(z>.12&&y<.42)continue;m.ball(.078,.074,.078,Math.cos(a)*Math.sin(t)*r*1.04,y,z,hc,{s:8})}}
+    if(l.hair==14){m.ball(.277*w,.25,.268,0,.335,-.05,hc,{s:20});mech(8,-.85,.85,(i,a)=>[.445,.062+(i%2)*.012,-.25,.05]);lados(.32,.075)}
+    if(l.gl>2){const c=l.gl==4?0xc9a86a:0x211e26,g=l.gl==3?.026:.013,a=l.gl==5?.105:.13;for(const s of[-1,1]){if(l.gl==4)m.ring(.08,.009,s*.102,.24,.262,c,{rx:Math.PI/2});else{for(const y of[.243-a/2,.243+a/2])m.box(.16,g,.022,s*.107,y-g/2,.252,c,{r:.008});for(const x of[.034,.18])m.box(g,a+g,.022,s*x,.243-a/2-g/2,.252,c,{r:.008})}m.box(g,g,.16,s*.225,.25,.165,c,{r:.006,ry:-s*.5})}m.box(.05,g,.02,0,.255,.262,c,{r:.006})}else if(l.gl){const c=l.gl==1?0x2f2a35:0xb5473f;for(const s of[-1,1]){if(l.gl==1)m.ring(.075,.013,s*.1,.243,.262,c,{rx:Math.PI/2});else{for(const y of[.18,.3])m.box(.16,.022,.02,s*.1,y,.25,c,{r:.009});for(const x of[.03,.175])m.box(.02,.13,.02,s*x,.185,.25,c,{r:.009})}m.box(.02,.02,.14,s*.222,.25,.17,c,{r:.008,ry:-s*.5})}m.box(.05,.016,.02,0,.25,.262,c,{r:.007})}
+    if(l.corona){const o=0xffc93c,u=l.hair==10?.04:0;m.ring(.2,.034,0,.545+u,-.05,o,{glow:.25});for(let i=0;i<7;i++){const a=i/7*6.283,x=Math.sin(a)*.2,z=Math.cos(a)*.2-.05;m.cone(.052,.15,x,.55+u,z,o,{s:6,glow:.25});m.ball(.026,.026,.026,x,.715+u,z,i%2?0xff5f87:0x5fd0c5,{s:8,glow:.6})}}
     if(l.hs){const c=0x33303c;m.tubo(ARCO(.31,.33,.27,-.03),.034,0,0,0,c);for(const s of[-1,1]){m.ball(.06,.095,.095,s*.3,.23,-.02,c,{s:10});m.ball(.03,.06,.06,s*.345,.23,-.02,color,{s:8,glow:.5})}m.box(.02,.02,.2,-.27,.13,.1,c,{r:.008,ry:.55});m.ball(.025,.025,.025,-.19,.13,.21,c,{s:6})}
   });
   const torso=mk(m=>{m.ball(.2,.24,.155,0,.17,0,color,{s:16});m.box(.36,.1,.26,0,-.05,0,dc,{r:.05,k:3});m.ring(.095,.038,0,.355,0,dc,{rx:.12});m.ball(.13,.09,.07,0,.33,-.12,dc,{s:10});

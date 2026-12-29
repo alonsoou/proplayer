@@ -264,15 +264,15 @@ function finishMatch(M){const out=[],r=M.ra=Math.round(M.ra*10)/10;
 const RAR=[{n:'Estrella',b:5,p:62,c:500,d:25},{n:'Élite',b:8,p:29,c:1200,d:60},{n:'Leyenda',b:11,p:8,c:3000,d:150},{n:'Dios rey',b:15,p:1,c:10000,d:1000}];
 const lk=(skin,hair,hc,gl=0,beard=0)=>({skin,hair,hc,gl,beard,hs:0,sh:0});
 const PROS=[
- ['inmortal','Rey Demonio',2,3,{...lk(0,0,0,1),corona:1}],
- ['timido','Tímido',0,2,lk(0,7,2)],['barranco','Barranco',1,2,lk(0,7,0,1)],['gorrita','Gorrita',2,2,lk(0,1,3)],['anchoa','Anchoa',2,2,lk(0,0,1)],['rafaga','Ráfaga',3,2,lk(1,5,0,1)],['monarca','Monarca',3,2,lk(0,7,1)],['querubin','Querubín',4,2,lk(0,7,4)],
- ['relampago','Relámpago',0,1,lk(0,5,1)],['primero','Primero',1,1,lk(0,0,2)],['fiordo','Fiordo',2,1,lk(0,2,3,0,1)],['temerario','Temerario',3,1,lk(0,5,4)],['gomita','Gumapusi',3,1,lk(1,0,0,2)],['vidaloca','Vidaloca',4,1,lk(0,7,0,2)],
- ['meteoro','Meteoro',0,0,lk(1,0,0)],['asombro','Asombro',0,0,lk(0,0,3,0,1)],['liana','Liana',1,0,lk(0,7,0)],['donpepe','Don Pepe',1,0,lk(1,1,1,0,1)],['pegaso','Pegaso',2,0,lk(2,5,0,0,1)],['espadin','Espadín',4,0,lk(1,0,1,1)],['nucleo','Núcleo',4,0,lk(0,0,0,1)]
+ ['inmortal','Inmortal',2,3,{...lk(0,10,10,5),ce:1,corona:1}],
+ ['timido','Tímido',0,2,{...lk(0,9,1,3),ce:1}],['barranco','Barranco',1,2,{...lk(0,9,10),ce:1,w:1.05}],['gorrita','Gorrita',2,2,{...lk(0,11,8),ce:1,w:.95}],['anchoa','Anchoa',2,2,{...lk(0,10,0),ce:1,w:.95}],['rafaga','Ráfaga',3,2,{...lk(0,14,10),ce:1,w:1.06}],['monarca','Monarca',3,2,{...lk(0,10,10,3),ce:1}],['querubin','Querubín',4,2,{...lk(0,9,1),ce:1,ri:1}],
+ ['relampago','Relámpago',0,1,{...lk(0,12,10,4),ce:1}],['primero','Primero',1,1,{...lk(1,9,10),ce:2}],['fiordo','Fiordo',2,1,{...lk(0,14,1),ce:1,w:.95}],['temerario','Temerario',3,1,{...lk(0,11,4),ce:1,w:.95}],['gomita','Gomita',3,1,{...lk(0,10,10),ce:1,w:1.05}],['vidaloca','Vidaloca',4,1,{...lk(1,14,10,5),ce:1}],
+ ['meteoro','Meteoro',0,0,{...lk(1,14,0),ce:1}],['asombro','Asombro',0,0,{...lk(0,11,9),ce:1,w:1.04}],['liana','Liana',1,0,{...lk(0,9,0),ce:1,ri:1}],['donpepe','Don Pepe',1,0,{...lk(1,10,1,3),ce:2}],['pegaso','Pegaso',2,0,{...lk(1,13,1),ce:2,ri:1}],['espadin','Espadín',4,0,{...lk(1,10,0,5),ce:1}],['nucleo','Núcleo',4,0,{...lk(0,14,10,3),ce:1}]
 ].map(([id,n,role,r,look])=>({id,n,role,r,look})),PRO=Object.fromEntries(PROS.map(p=>[p.id,p]));
 /* Las primeras cartas (1.4.0) se guardaron con otras claves: se reconocen por su huella y pasan a las de ahora */
 const CLAVES={'4678':'inmortal','4843':'timido','4326':'barranco','6491':'gorrita','118':'anchoa','5725':'rafaga','5328':'monarca','1133':'querubin','7546':'relampago','7133':'primero','4121':'fiordo','8186':'temerario','2191':'gomita','4268':'vidaloca','2789':'meteoro','7380':'asombro','7535':'liana','2291':'donpepe','1128':'pegaso','5470':'espadin','8667':'nucleo'};
 const claveN=id=>PRO[id]?id:CLAVES[[...id].reduce((x,c)=>(x*31+c.charCodeAt(0))%9973,7)];
-function cartasN(o){const c=o.col;if(c){const n={};for(const id in c.c){const k=claveN(id);if(k)n[k]=Math.max(n[k]||0,c.c[id])}c.c=n;for(const r in c.tit){const k=claveN(c.tit[r]);if(k)c.tit[r]=k;else delete c.tit[r]}}for(const p of[...(o.K?o.K.ros:[]),...(o.C?o.C.mates:[])])if(p&&p.carta){const k=claveN(p.carta);if(k){p.carta=k;p.nick=p.name=PRO[k].n}}}
+function cartasN(o){const c=o.col;if(c){const n={};for(const id in c.c){const k=claveN(id);if(k)n[k]=Math.max(n[k]||0,c.c[id])}c.c=n;for(const r in c.tit){const k=claveN(c.tit[r]);if(k)c.tit[r]=k;else delete c.tit[r]}}for(const p of[...(o.K?o.K.ros:[]),...(o.C?o.C.mates:[])])if(p&&p.carta){const k=claveN(p.carta);if(k){p.carta=k;p.nick=p.name=PRO[k].n;p.look={...PRO[k].look}}}}
 const SOBRE=100,NVMAX=5,PIEDAD=10,ADSOB=3;
 /* dia: diamantes, sob/soe: sobres normales y de Élite, c: {id: nivel}, tit: {puesto: id}, pit: sobres seguidos sin Élite, dd/dn: último día cobrado y cuántos van */
 const col=()=>S.col||(S.col={dia:0,sob:1,soe:0,c:{},tit:{},pit:0,dd:'',dn:0,ad:['',0]});
