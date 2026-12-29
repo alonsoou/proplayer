@@ -58,7 +58,6 @@ a{color:inherit}
 
 .opina{background:var(--sol);padding:clamp(64px,8vw,120px) var(--margen);display:grid;gap:20px}
 .opina h2{font-size:clamp(40px,5.500vw,72px);max-width:12em}.opina>p:first-of-type{font-size:clamp(20px,1.800vw,24px);max-width:30em}
-footer small{flex-basis:100%;font-size:14px;line-height:1.4;max-width:70ch;opacity:.75}
 footer{background:var(--fondo);color:var(--cal);padding:30px var(--margen) max(30px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 24px;font-size:17px}
 footer b{font-weight:800;font-size:22px;letter-spacing:-.03em}footer a{padding:4px 0}
 .sin3d #gl,.sin3d .pista,.sin3d #luz{display:none}.sin3d #patio{height:auto;min-height:0;padding-bottom:60px}
@@ -87,3 +86,22 @@ footer b{font-weight:800;font-size:22px;letter-spacing:-.03em}footer a{padding:4
 @keyframes brillo{0%,82%{transform:translateX(-130%) skewX(-14deg)}97%,100%{transform:translateX(330%) skewX(-14deg)}}
 @keyframes foco{0%,55%{opacity:1}75%,90%{opacity:.35}}
 @keyframes saluda{0%,84%,100%{transform:none}88%,94%{transform:rotate(-9deg)}91%,97%{transform:rotate(9deg)}}
+
+/* Páginas de texto, como la de privacidad: mismo pasto, mismo cuarto morado */
+.tapa{position:relative;overflow:hidden;background:var(--pasto);padding:clamp(24px,4.500vh,52px) var(--margen) clamp(52px,7vw,96px)}
+.tapa .marca{display:inline-block;font-size:clamp(38px,5vw,64px);text-decoration:none}
+.tapa h1{font-weight:800;font-size:clamp(42px,6.200vw,88px);line-height:1;letter-spacing:-.035em;max-width:11em;margin:clamp(36px,6vw,76px) 0 22px;text-wrap:balance}
+.tapa .lema{max-width:30em;margin-bottom:16px;text-wrap:pretty}
+.copos{position:absolute;inset:0;pointer-events:none}.copos i{position:absolute;top:-12px;width:var(--t);height:var(--t);border-radius:50%;background:#fff}
+.hoja .juego{padding-block:clamp(56px,7vw,100px)}
+.indice ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.indice a{display:inline-block;padding:7px 0;font-weight:600;font-size:21px;line-height:1.25;text-decoration:none;color:#dcd6f7}.indice a:hover,.indice a[aria-current]{color:var(--sol)}
+.legal{display:grid;gap:clamp(38px,4vw,56px);max-width:42em}.legal section,#contacto{scroll-margin-top:36px}
+.legal h2{font-size:clamp(28px,2.800vw,38px);line-height:1.1;letter-spacing:-.02em;margin-bottom:12px}
+.legal p+p{margin-top:12px}.legal ul{margin:0;padding-left:1.1em;display:grid;gap:10px}.legal li::marker{color:#5fd0c5}
+.legal a{text-underline-offset:3px;color:#ffe08a}
+@media(min-width:900px){.hoja .juego{grid-template-columns:minmax(0,4fr) minmax(0,8fr)}.indice{position:sticky;top:clamp(32px,10vh,90px);align-self:start}}
+@media(max-width:899px){.indice ul{display:flex;flex-wrap:wrap;gap:0 22px}.indice a{font-size:19px;padding:10px 0}}
+@media(prefers-reduced-motion:no-preference){.tapa h1,.tapa .lema,.tapa .nota{animation:sube .6s .35s cubic-bezier(.2,.8,.2,1) both}.tapa .lema{animation-delay:.47s}.tapa .nota{animation-delay:.58s}.copos i{animation:nieva var(--s) var(--r) linear infinite}}
+@media(prefers-reduced-motion:reduce){.copos{display:none}}
+@keyframes nieva{to{transform:translate(var(--x),110vh)}}
