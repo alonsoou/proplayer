@@ -80,7 +80,7 @@ const chair=(m,x,y,z,ry,lv,col)=>{const T=new Model();
   else{T.cyl(.05,.3,0,.08,0,DK,{s:8});for(let i=0;i<5;i++)T.box(.07,.06,.28,Math.sin(i*1.257)*.14,.03,Math.cos(i*1.257)*.14,DK,{ry:i*1.257,r:.02});T.box(.52,.12,.5,0,.36,0,DK,{r:.06,k:3});T.box(.4,.06,.4,0,.45,0,col,{r:.03});T.box(.5,.78,.12,0,.44,-.27,DK,{r:.06,k:3});T.box(.24,.6,.06,0,.5,-.2,col,{r:.03});if(lv>1){T.box(.34,.14,.1,0,1.02,-.2,W0,{r:.05});for(const s of[-1,1]){T.box(.07,.05,.3,s*.31,.62,0,DK,{r:.02});T.box(.05,.2,.05,s*.31,.44,-.05,DK)}}if(lv>2)T.box(.54,.04,.03,0,.42,.25,col,{glow:1})}
   bake(m,T,x,y,z,ry)};
 /* Copia un modelo en otro con giro */
-const bake=(m,T,x,y,z,ry)=>{const b=m.v.length/10,s=Math.sin(ry),c=Math.cos(ry),v=T.v;for(let i=0;i<v.length;i+=10){const a=v[i],d=v[i+2],e=v[i+3],f=v[i+5];m.v.push(a*c+d*s+x,v[i+1]+y,d*c-a*s+z,e*c+f*s,v[i+4],f*c-e*s,v[i+6],v[i+7],v[i+8],v[i+9])}for(const i of T.i)m.i.push(i+b)};
+const bake=(m,T,x,y,z,ry)=>{const b=m.v.length/10,b2=m.i.length;for(let j=0;j<T.g.length;j+=2)m.g.push(T.g[j]+b,T.g[j+1]+b2);const s=Math.sin(ry),c=Math.cos(ry),v=T.v;for(let i=0;i<v.length;i+=10){const a=v[i],d=v[i+2],e=v[i+3],f=v[i+5];m.v.push(a*c+d*s+x,v[i+1]+y,d*c-a*s+z,e*c+f*s,v[i+4],f*c-e*s,v[i+6],v[i+7],v[i+8],v[i+9])}for(const i of T.i)m.i.push(i+b)};
 /* Escritorio con equipo; el jugador se sienta en z negativo y mira a +z */
 const desk=(m,x,y,z,ry,g,col,w=1.5)=>{const T=new Model(),top=g.top||WD;T.box(w,.08,.72,0,.62,.62,top,{r:.03});for(const s of[-1,1])T.box(.09,.62,.6,s*(w/2-.1),0,.62,hx(top,.82),{r:.02});
   const mw=.62+g.mon*.1;T.box(.24,.03,.18,0,.7,.82,DK);T.box(.05,.16,.05,0,.7,.84,DK);T.box(mw,.4+g.mon*.03,.05,0,.83,.84,g.mon?DK:0xcfc6b8,{r:.02});T.box(mw-.05,.35+g.mon*.03,.02,0,.855,.812,g.mon>1?0x7fd6ff:0x9cc7ff,{r:.01,glow:.9});
@@ -104,6 +104,7 @@ const PANT=[0x7fb8ff,0xffb56b,0x8df0b0,0xe59bff].map(c=>mk(m=>{m.box(1,.56,.01,0
 const ROBOT=mk(m=>{m.cyl(.2,.09,0,.02,0,DK,{s:20});m.cyl(.13,.02,0,.105,0,W0,{s:18,b:.005});m.ball(.02,.012,.02,0,.13,.1,0x5fd0c5,{s:6,glow:1.4})});
 /* Iconos: modelos pequeños para miniaturas */
 const IC={
+ patio:m=>{m.box(.62,.09,.5,0,0,0,0xfdfbf4,{r:.04});m.box(.52,.03,.4,0,.08,0,0x46bfe6,{r:.01,glow:.3});m.ring(.1,.035,.1,.13,.06,0xff7f9f);m.cyl(.014,.5,-.16,.08,-.06,W0,{s:8});m.lathe([[.27,0],[.02,.13],[0,.13]],-.16,.5,-.06,0xef7a57,{s:20})},
  luces:m=>{[[-.2,.36,0xff6f8d],[.2,.36,0x8f7bf0],[0,.03,0x5fd0c5]].forEach(([x,y,c])=>m.cyl(.2,.06,x,y+.1,0,c,{s:6,rx:H_,glow:.6}))},
  sala:m=>{m.box(.76,.16,.34,0,.06,0,0x5a8fd8,{r:.05,k:3});m.box(.76,.34,.12,0,.12,-.16,0x4a7cc4,{r:.05,k:3});for(const s of[-1,1])m.box(.12,.28,.36,s*.36,.05,0,0x4a7cc4,{r:.05,k:3});m.box(.18,.16,.07,-.18,.22,-.06,0xffd257,{r:.03,rx:-.25})},
  tele:m=>{m.box(.86,.52,.05,0,.1,0,DK,{r:.02});m.box(.8,.46,.02,0,.13,.03,0x7fb8ff,{r:.01,glow:.7});m.box(.3,.03,.18,0,.02,0,DK);m.ball(.09,.09,.02,0,.36,.05,0xffd257,{glow:.7})},

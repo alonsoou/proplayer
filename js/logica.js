@@ -17,7 +17,7 @@ const TC=[0xf0708a,0x3fa7b5,0xf2a03d,0x5fae62,0x8a78d6,0xe0584f,0x4a86d8,0xd9b23
 const NICKS=['Zurdo','Krill','Taquito','Pixelia','Nocte','Bambú','Chispa','Moka','Vectr','Lince','Yuzu','Trébol','Fideo','Cosmo','Nébula','Tofu','Garza','Ruido','Búho','Mango','Kiwi','Ñoño','Brisa','Panda','Alebrije','Turbo','Grillo','Sopa','Límite','Eco','Tinta','Coyote','Pulga','Nube','Rombo','Cacao','Farol','Pingu','Zenit','Limón','Atole','Glitch','Tamal','Ratón','Vapor','Oso','Menta','Dado'];
 const NAMES=['Diego','Sofía','Emilio','Renata','Iker','Valeria','Mateo','Ximena','Bruno','Camila','Leo','Regina','Santi','Abril','Gael','Lucía','Nico','Paula','Hugo','Inés','Tomás','Julia','Dante','Marisol'];
 const SPN=[['Taquería El Respawn',0],['Sillas Lumbar',1],['Refrescos Zumbido',2],['Teclados Clac',1],['Papitas Crujix',2],['Internet Rapidín',0],['Lentes Azulado',1],['Banco Cochinito',0],['Ramen Medianoche',2],['Audífonos Bumbox',1],['Café Desvelo',0],['Mochilas Trueque',2]];
-const SPT=[['Gana 4 partidos en 7 semanas','win',4],['Haz 5 bloques de contenido','cont',5],['Llega a las semifinales','semi',1]];
+const SPT=[['Gana 4 partidos en 7 semanas','win',4],['Haz 5 directos con el equipo','cont',5],['Llega a las semifinales','semi',1]];
 
 const GEAR={
  pc:{n:'Computadora',d:'Sube lo que aprendes al practicar',c:[2500,9000,32000],ef:'+10% práctica'},
@@ -25,7 +25,7 @@ const GEAR={
  per:{n:'Mouse y teclado',d:'Jugadas más limpias',c:[900,3800,14000],ef:'+1 en partida'},
  silla:{n:'Silla',d:'Entrenar cansa menos',c:[1500,5200,16000],ef:'Todo cansa 6% menos'},
  cam:{n:'Cámara y luces',d:'Webcam y dos paneles de luz',c:[1100,4500,15000],ef:'+40% directos'},
- cama:{n:'Cama',d:'Duermes de verdad',c:[2000,7000,18000],ef:'+8 de energía por noche'}};
+ cama:{n:'Cama',d:'Duermes de verdad',c:[2000,7000,18000],ef:'+4 de energía por noche'}};
 /* Tu casa: es del jugador, no del equipo, y lo acompaña toda la carrera */
 const HOGAR={
  luces:{n:'Focos de colores',d:'Más paneles y luces gamer. Tócalos para cambiar el color',c:[700,4000,18000]},
@@ -47,17 +47,19 @@ const HOUSE={
  dor:{n:'Dormitorios',d:'Más energía cada noche',c:[35e3,11e4,32e4]},
  gym:{n:'Gimnasio',d:'Entrena el temple cada semana',c:[28e3,9e4,26e4]},
  est:{n:'Estudio',d:'El contenido rinde más',c:[3e4,1e5,3e5]},
- mer:{n:'Tienda del club',d:'Tus seguidores compran playeras',c:[4e4,13e4,38e4]}};
+ mer:{n:'Tienda del club',d:'Tus seguidores compran playeras',c:[4e4,13e4,38e4]},
+ patio:{n:'Patio',d:'Del lodo a la alberca. Sube la química cada semana',c:[2e4,7e4,24e4]}};
 /* La sede del equipo que te fichó: la paga sobre todo el fondo del equipo y se queda con él si te vas */
 const SEDE={
  jue:{n:'Estaciones de juego',d:'Computadoras, sillas y escritorios para los cinco',ef:'+15% al practicar en equipo',c:[800,2600,7000]},
- sala:{n:'Sala',d:'Sillones para juntarse. Con la tele abre el análisis',ef:'+2 de química al convivir',c:[600,2000,5500]},
+ sala:{n:'Sala',d:'Sillones para juntarse. Con la tele abre el análisis',ef:'+1 de química al cenar juntos',c:[600,2000,5500]},
  tele:{n:'Tele',d:'Para ver repeticiones. Con la sala abre el análisis',ef:'+15% al analizar',c:[700,2300,6000]},
  coc:{n:'Cocina',d:'Comida de verdad en lugar de papitas',ef:'Las actividades de equipo cansan 10% menos',c:[500,1800,5000]},
- luz:{n:'Luces y mural',d:'Que se note de quién es la casa',ef:'+20% de seguidores en directos del equipo',c:[500,1700,4800]}};
-const sedeK=t=>[1,2.5,6,14][t],sedeBase=t=>({jue:t,sala:[0,1,1,2][t],tele:[0,0,1,2][t],coc:[0,1,1,2][t],luz:[0,0,1,2][t]});
+ luz:{n:'Luces y mural',d:'Que se note de quién es la casa',ef:'+20% de seguidores en directos del equipo',c:[500,1700,4800]},
+ patio:{n:'Patio',d:'Hoy es lodo y basura. Primero se limpia, luego llega el billar y al final la alberca',ef:'+1 de química cada semana',c:[400,2000,6500]}};
+const sedeK=t=>[1,2.5,6,14][t],sedeBase=t=>({jue:t,sala:[0,1,1,2][t],tele:[0,0,1,2][t],coc:[0,1,1,2][t],luz:[0,0,1,2][t],patio:[0,0,1,2][t]});
 /* Partidas guardadas antes de que existiera la sede: se completa lo que falte */
-const club=()=>{const C=S.C;if(!C.sede){C.sede=sedeBase(C.t);C.fon=Math.round(900*sedeK(C.t))}C.syn??=40;return C};
+const club=()=>{const C=S.C;if(!C.sede){C.sede=sedeBase(C.t);C.fon=Math.round(900*sedeK(C.t))}C.syn??=40;C.sede.patio??=0;return C};
 const sedeC=k=>{const C=club(),c=SEDE[k].c[C.sede[k]];return c==null?null:Math.round(c*sedeK(C.t)/50)*50};
 const sedePone=k=>Math.max(0,sedeC(k)-Math.floor(club().fon));
 function sedeSube(k){const C=club(),c=sedeC(k);if(c==null)return 0;const p=sedePone(k);if(S.cash<p)return 0;C.fon-=c-p;if(p){S.cash-=p;note('Gaming house',-p)}C.sede[k]++;C.syn=cl(C.syn+2,0,100);return 1}
@@ -72,7 +74,7 @@ const beats=(a,b)=>(a==0&&b==2)||(a==1&&b==0)||(a==2&&b==1);
 /* ================= Utilidades ================= */
 const R=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a),RI=(a,b)=>Math.floor(R(a,b+1)),pick=a=>a[Math.floor(R(a.length))],cl=(v,a,b)=>Math.max(a,Math.min(b,v)),lgs=x=>1/(1+Math.exp(-x));
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=RI(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
-const money=n=>{const s=n<0?'−$':'$';n=Math.abs(Math.round(n));return s+(n<1e5?n.toLocaleString('es-MX'):n<1e6?Math.round(n/1e3)+' mil':(Math.floor(n/1e4)/100)+' M')};
+const money=n=>{const s=n<0?'−$':'$';n=Math.abs(Math.round(n));return s+(n<1e5?n.toLocaleString('es-MX'):n<999500?Math.round(n/1e3)+' mil':(Math.floor((n+500)/1e4)/100)+' M')};
 const short=n=>{n=Math.floor(n);return n<1000?''+n:n<1e6?(n<1e4?Math.floor(n/100)/10:Math.floor(n/1e3))+' mil':(Math.floor(n/1e4)/100)+' M'};
 const ovr=p=>STATS.reduce((s,k,i)=>s+p[k]*RW[p.role][i],0);
 const rank=lp=>{let r=0;for(let i=0;i<RANKS.length;i++)if(lp>=RANKS[i][1])r=i;return r};
@@ -102,38 +104,39 @@ const teamPlayers=()=>S.K?S.K.ros.filter(Boolean):S.C?[...S.C.mates.filter(p=>p.
 const clubPow=()=>{const K=S.K,f=form();let t=0;for(const p of K.ros)t+=p?ovr(p)*f+(p.me?gearPow()*.6:0):18;return t/5+K.house.pc*1+(K.syn-50)*.07+K.staff.coach*1.3};
 
 /* ================= Acciones del día ================= */
-/* La energía es la batería del día: llena alcanza para siete partidas (14 cada una) y se repone al dormir. `e` es lo que gasta cada actividad, y jugar es lo que más cansa.
-   La silla y la cocina del equipo la bajan */
-const NOCHE=62,OFICIAL=16;
-const tired=(c,k)=>Math.max(2,Math.round(c*(1-S.gear.silla*.06)*(S.C&&ACT[k]?.s?1-club().sede.coc*.1:1)));
+/* La energía es la batería de tu jugador: llena alcanza para cinco partidas. Dormir solo repone un poco; para llenarla hay que ver un anuncio o gastar diamantes.
+   `e` es lo que gasta cada actividad, y jugar es lo que más cansa. La silla y la cocina del equipo la bajan */
+const NOCHE=24,OFICIAL=20,E_DIA=40,AD_E=50,ADENE=6;
+const tired=(c,k)=>Math.max(2,Math.round(c*(1-S.gear.silla*.06)*(S.C&&k&&ACT[k].s?1-club().sede.coc*.1:1)));
+/* Las mismas seis actividades para ti y para tu equipo: s son las que hacen los cinco */
 const ACT={
- solo:{c:'Jugar',n:'Jugar clasificatoria',e:14,ph:'solo pro',i:'mando',d:'Sube de rango'},
- mec:{c:'Apuntar',n:'Practicar puntería',e:9,ph:'solo pro',i:'mouse',d:'Mecánica y temple'},
- gym:{c:'Gym',n:'Hacer ejercicio',e:11,ph:'solo pro',i:'pesa',d:'Temple y duermes mejor. Por la mañana corres en el parque'},
- stream:{c:'Directo',n:'Hacer directo',e:7,ph:'solo pro',i:'cam',d:'Seguidores y dinero'},
- mac:{c:'Videos',n:'Ver repeticiones',e:4,ph:'solo',i:'tele',d:'Visión y comunicación'},
- rest:{c:'Dormir',n:'Descansar',e:0,ph:'solo pro',i:'cama',d:'Recupera energía'},
- /* s: se hacen en la gaming house, con los cinco */
- scrim:{c:'Equipo',n:'Práctica en línea con tu equipo, cada quien en su cuarto',e:13,ph:'pro',i:'audif',d:'Química, comunicación y visión'},
- eanal:{c:'Análisis',n:'Ver repeticiones con el equipo',e:6,ph:'pro',i:'tele',d:'Visión y plan del rival',s:1},
- erun:{c:'Correr',n:'Correr juntos en el parque',e:10,ph:'pro',i:'pesa',d:'Temple y química',s:1},
- estream:{c:'Directo',n:'Directo con todo el equipo',e:8,ph:'pro',i:'cam',d:'Más seguidores que tú solo',s:1},
- econv:{c:'Convivir',n:'Comer y platicar juntos',e:3,ph:'pro',i:'taco',d:'Mucha química',s:1},
- kscrim:{c:'Entreno',n:'Práctica completa',e:14,ph:'club',i:'mando',d:'Todo el equipo mejora'},
- ktac:{c:'Táctica',n:'Sesión táctica',e:7,ph:'club',i:'libro',d:'Visión y plan del rival'},
- kcont:{c:'Grabar',n:'Grabar contenido',e:9,ph:'club',i:'cam',d:'Seguidores y dinero'},
- kspon:{c:'Marcas',n:'Reunirse con marcas',e:4,ph:'club',i:'maletin',d:'Ofertas de patrocinio'},
- kscout:{c:'Ojeo',n:'Salir de ojeo',e:6,ph:'club',i:'lupa',d:'Nuevos fichajes'},
- krest:{c:'Relax',n:'Día libre',e:0,ph:'club',i:'cama',d:'Energía y química'}};
-/* sede: 1 si estás viendo toda la gaming house, 0 si estás en tu cuarto */
-const actList=sede=>Object.keys(ACT).filter(k=>ACT[k].ph.split(' ').includes(S.fase)&&(S.fase!='pro'||!!ACT[k].s==!!sede));
+ solo:{c:'Jugar',n:'Jugar clasificatoria',e:20,i:'mando',d:'Sube de rango'},
+ mec:{c:'Apuntar',n:'Practicar puntería',e:12,i:'mouse',d:'Mecánica y temple'},
+ gym:{c:'Gym',n:'Hacer ejercicio',e:14,i:'pesa',d:'Temple y duermes mejor. Por la mañana corres en el parque'},
+ stream:{c:'Directo',n:'Hacer directo',e:10,i:'cam',d:'Seguidores y dinero'},
+ mac:{c:'Videos',n:'Ver repeticiones',e:6,i:'tele',d:'Visión y comunicación'},
+ rest:{c:'Dormir',n:'Dormir hasta mañana',e:0,i:'cama',d:'Pasa al siguiente día y recupera un poco de energía'},
+ scrim:{c:'Jugar',n:'Práctica con tu equipo',e:20,i:'mando',d:'Química, comunicación y visión',s:1},
+ eaim:{c:'Apuntar',n:'Puntería con tu equipo',e:12,i:'mouse',d:'Mecánica de todos',s:1},
+ erun:{c:'Gym',n:'Ejercicio con tu equipo',e:14,i:'pesa',d:'Temple y química. Por la mañana corren en el parque',s:1},
+ estream:{c:'Directo',n:'Directo con todo el equipo',e:10,i:'cam',d:'Más seguidores que tú solo',s:1},
+ eanal:{c:'Videos',n:'Ver repeticiones con tu equipo',e:6,i:'tele',d:'Visión y plan del rival',s:1},
+ econv:{c:'Dormir',n:'Cenar juntos y dormir hasta mañana',e:0,i:'cama',d:'Química, y pasa al siguiente día',s:1},
+ /* Del dueño del club: se hacen desde Marcas y Fichajes */
+ kspon:{c:'Marcas',n:'Reunirse con marcas',e:6,i:'maletin',d:'Ofertas de patrocinio',k:1},
+ kscout:{c:'Ojeo',n:'Salir de ojeo',e:8,i:'lupa',d:'Nuevos fichajes',k:1}};
+/* sede: 1 para las del equipo, 0 para las tuyas */
+const actList=sede=>Object.keys(ACT).filter(k=>!ACT[k].k&&!!ACT[k].s==!!(sede&&(S.C||S.K)));
+const esDormir=k=>k=='rest'||k=='econv';
 /* Lo que falta para poder hacer algo: [motivo, etiqueta corta] */
 const cerrado=k=>{
-  if(k=='erun'&&S.h>=19)return['Ya oscureció. Corran mañana antes de las 7:00 pm','Mañana'];
   if(k=='mac'&&!(hogar().tele&&hogar().sala))return['Necesitas tele y sala en tu casa','Tele y sala'];
-  if(k=='eanal'){const d=club().sede;if(!(d.tele&&d.sala))return['La gaming house necesita tele y sala','Tele y sala']}
+  if(k=='eanal'&&S.C){const d=club().sede;if(!(d.tele&&d.sala))return['La gaming house necesita tele y sala','Tele y sala']}
   return null};
-const blocked=k=>{const c=cerrado(k);return c?c[0]:ACT[k].e>0&&S.energy<tired(ACT[k].e,k)?'Te falta energía. Duerme un poco':''};
+const blocked=k=>{const c=cerrado(k);return c?c[0]:ACT[k].e>0&&S.energy<tired(ACT[k].e,k)?'Tu jugador está agotado':''};
+/* Llenar la batería: 'dia' con diamantes, 'ad' con un anuncio */
+const adEner=()=>{const a=S.adE||['',0];return a[0]==diaR()?Math.max(0,ADENE-a[1]):ADENE};
+function recarga(k){if(S.energy>=100)return 0;if(k=='dia'){const c=col();if(c.dia<E_DIA)return 0;c.dia-=E_DIA;S.energy=100}else{const q=adEner();if(!q)return 0;S.adE=[diaR(),ADENE-q+1];S.energy=cl(S.energy+AD_E,0,100)}return 1}
 function doAct(k){const out=[],g=1+S.gear.pc*.1,add=(s,v)=>{const d=gain(s,v);if(d>=.05)out.push(['+'+d.toFixed(1)+' '+STATN[s],1])},a=ACT[k];
   if(k!='solo'){S.last=[...S.last,k].slice(-2)}
   const cost=a.e>0?tired(a.e,k):a.e;
@@ -141,35 +144,38 @@ function doAct(k){const out=[],g=1+S.gear.pc*.1,add=(s,v)=>{const d=gain(s,v);if
   if(k=='mec'){add('mec',2.3*g);add('tem',.9)}
   if(k=='mac'){add('mac',2.4*(1+hogar().tele*.1));add('com',.8)}
   if(k=='gym'){add('tem',2*(1+(S.ritmo||0)*.4));S.fit=1;out.push(['Hoy duermes mejor',1])}
-  if(k=='rest'){const v=S.h>=20?20:30;S.energy=cl(S.energy+v,0,100);out.push(['+'+v+' energía',1])}
-  if(a.s||k=='scrim')equipoAct(k,out,add);
-  if(S.K)clubAct(k,out,g);
+  if(a.s)equipoAct(k,out,add);
+  if(a.k)clubAct(k,out);
   return out}
-/* Actividades con el equipo que te fichó */
-function equipoAct(k,out,add){const C=club(),D=C.sede,q=v=>{C.syn=cl(C.syn+v,0,100);out.push(['+'+v+' química',1])},m=v=>{for(const p of C.mates)if(p.role!=S.me.role)for(const s of STATS)p[s]=cl(p[s]+v*Math.max(0,1-ovr(p)/(p.pot+3)),1,99)};
+/* Actividades con los cinco, en el equipo que te fichó o en tu club */
+function equipoAct(k,out,add){if(S.K)return equipoK(k,out);const C=club(),D=C.sede,q=v=>{C.syn=cl(C.syn+v,0,100);out.push(['+'+v+' química',1])},m=v=>{for(const p of C.mates)if(p.role!=S.me.role)for(const s of STATS)p[s]=cl(p[s]+v*Math.max(0,1-ovr(p)/(p.pot+3)),1,99)};
   if(k=='scrim'){const j=1+D.jue*.15;add('com',1.8*j);add('mac',1.4*j);m(1.6*j);q(4)}
   if(k=='eanal'){add('mac',2.6*(1+D.tele*.15));add('com',1);m(1);S.prep=1;q(1);out.push(['Plan del rival listo',1])}
+  if(k=='eaim'){add('mec',2.3*(1+S.gear.pc*.1));add('tem',.6);m(1);q(1)}
   if(k=='erun'){add('tem',1.8*(1+(S.ritmo||0)*.4));S.fit=1;q(3)}
-  if(k=='econv'){add('com',1);q(5+D.sala*2)}}
+  if(k=='econv'){add('com',.6);q(3+D.sala)}}
 /* ================= Directo =================
    Dura lo que quieras: el reloj avanza, los seguidores entran a tu perfil en ese momento y se cobra al terminar */
 const vivo=eq=>S.vivo||(S.vivo={eq:eq?1:0,h:0,f:0,c:0,r:0});
 function vivoTick(eq,dh){const V=vivo(eq),q=Math.sqrt(S.fans),can=S.energy<5?.5:1;let f,c;dh=Math.min(dh,CIERRA-S.h);if(dh<=0)return 0;
-  if(eq){const C=club(),x=1+C.sede.luz*.2;f=(18+q*2+TIERS[C.t].fans*.12)*x;c=(150+q*8)*x}
+  if(eq&&S.K){const m=(1+S.K.house.est*.5)*.6;f=(36+q*2.6)*m;c=(360+q*13)*m}
+  else if(eq){const C=club(),x=1+C.sede.luz*.2;f=(18+q*2+TIERS[C.t].fans*.12)*x;c=(150+q*8)*x}
   else{const m=(1+S.gear.cam*.4)*(1+confort()*.015);f=(7+q*1.8)*m*(1+rank(S.lp)*.12);c=(230+q*13)*m}
   V.r+=f*DIRF*can*dh*R(.6,1.4);const n=Math.floor(V.r);V.r-=n;V.f+=n;S.fans+=n;V.c+=c*DIRC*can*dh*R(.8,1.2);V.h+=dh;S.h+=dh;S.energy=Math.max(0,S.energy-tired(ACT[eq?'estream':'stream'].e,eq?'estream':'stream')/DUR*dh);return n}
 const DIRF=.42,DIRC=.42;
-function vivoFin(){const V=S.vivo;if(!V)return null;S.vivo=null;const c=Math.round(V.c);S.cash+=c;note('Directos',c);gain('com',.9*Math.min(3,V.h/DUR));if(V.eq&&S.C){const C=club();C.fon+=c;C.syn=cl(C.syn+Math.min(6,V.h),0,100)}return{h:V.h,f:V.f,c,eq:V.eq}}
+function vivoFin(){const V=S.vivo;if(!V)return null;S.vivo=null;const c=Math.round(V.c);S.cash+=c;note('Directos',c);gain('com',.9*Math.min(3,V.h/DUR));if(V.eq&&S.C){const C=club();C.fon+=c;C.syn=cl(C.syn+Math.min(6,V.h),0,100)}if(V.eq&&S.K&&V.h>=1){const K=S.K;K.cont=(K.cont||0)+1;for(const s of K.sp)if(s.k=='cont')s.p++;K.syn=cl(K.syn+1,0,100)}return{h:V.h,f:V.f,c,eq:V.eq}}
 const trainAll=(k,b)=>{for(const p of S.K.ros)if(p){const lim=p.me?104:p.pot+4,c=p.me?1:1.15;p[k]=cl(p[k]+b*PACE*.6*c*Math.pow(Math.max(0,1-p[k]/lim),1.35)*(S.energy<8?.45:1),1,99)}};
-function clubAct(k,out,g){const K=S.K,h=1+K.house.pc*.15;
-  if(k=='kscrim'){trainAll('mec',1.5*h);trainAll('com',1.1*h);trainAll('mac',.5*h);K.syn=cl(K.syn+3,0,100);out.push(['+3 química',1],['El equipo mejora',1])}
-  if(k=='ktac'){trainAll('mac',1.5*(1+K.house.tac*.25));trainAll('tem',.6);K.syn=cl(K.syn+1.5,0,100);S.prep=1;out.push(['Plan del rival listo',1])}
-  if(k=='kcont'){const m=(1+K.house.est*.5)*.6,f=Math.ceil((30+Math.sqrt(S.fans)*2.2)*m*R(.7,1.3)),c=Math.round((300+Math.sqrt(S.fans)*11)*m*R(.7,1.3));S.fans+=f;S.cash+=c;note('Contenido',c);K.cont=(K.cont||0)+1;for(const s of K.sp)if(s.k=='cont')s.p++;out.push(['+'+short(f)+' seguidores',1],['+'+money(c),1])}
-  if(k=='krest'){S.energy=cl(S.energy+36,0,100);K.syn=cl(K.syn+1,0,100);out.push(['+36 energía',1])}
+function equipoK(k,out){const K=S.K,h=1+K.house.pc*.15;
+  if(k=='scrim'){trainAll('mec',1.5*h);trainAll('com',1.1*h);trainAll('mac',.5*h);K.syn=cl(K.syn+3,0,100);out.push(['+3 química',1],['El equipo mejora',1])}
+  if(k=='eaim'){trainAll('mec',1.7*h);trainAll('tem',.5);K.syn=cl(K.syn+1,0,100);out.push(['La puntería de todos mejora',1])}
+  if(k=='erun'){trainAll('tem',1.6*(1+(S.ritmo||0)*.4+K.house.gym*.15));S.fit=1;K.syn=cl(K.syn+3,0,100);out.push(['+3 química',1])}
+  if(k=='eanal'){trainAll('mac',1.5*(1+K.house.tac*.25));trainAll('tem',.6);K.syn=cl(K.syn+1.5,0,100);S.prep=1;out.push(['Plan del rival listo',1])}
+  if(k=='econv'){K.syn=cl(K.syn+4,0,100);out.push(['+4 química',1])}}
+function clubAct(k,out){const K=S.K;
   if(k=='kspon'){K.spo=[genSponsor(),genSponsor()];out.push(['2 propuestas nuevas',1])}
   if(k=='kscout'){K.mk=genMarket(1);out.push(['Fichajes nuevos',1])}}
 /* Pasan h horas. Devuelve 'bloque','noche' o 'finde' */
-function advance(h=DUR){S.h=Math.min(CIERRA,S.h+h);if(S.h<CIERRA-.4)return'bloque';S.h=ABRE;S.day++;S.energy=cl(S.energy+NOCHE+(S.fit?8:0)+(S.K?S.K.house.dor*8:S.gear.cama*8)+Math.floor(confort()/3),0,100);S.fit=0;return S.day>=5?'finde':'noche'}
+function advance(h=DUR){S.h=Math.min(CIERRA,S.h+h);if(S.h<CIERRA-.4)return'bloque';S.h=ABRE;S.day++;S.energy=cl(S.energy+NOCHE+(S.fit?5:0)+(S.K?S.K.house.dor*5:S.gear.cama*4)+Math.floor(confort()/5),0,100);S.fit=0;return S.day>=5?'finde':'noche'}
 
 /* ================= Ligas ================= */
 function newLeague(t,mine){const T=TIERS[t],names=shuffle(t==3?TI:TN).filter(n=>n!=mine.n),cols=shuffle(TC),n=7;
@@ -218,12 +224,14 @@ function stepMatch(M){if(M.over||M.dec)return null;M.t++;const t=M.t;
   const kill=n=>{M.k[s]+=n;M.g+=q*.45*n;for(let i=0;i<n;i++)if(!M.club&&Math.random()<.32){if(a){if(Math.random()<.45){M.kda[0]++;M.ra+=.17}else{M.kda[2]++;M.ra+=.08}}else{M.kda[1]++;M.ra-=.16}}};
   const tower=()=>{const T=M.tw[1-s],l=pick([0,1,2].filter(i=>T[i]>0).concat(T[1]>0?[1]:[]));if(l==null)return 0;T[l]--;M.g+=q*.7;return[l,3-T[l]]};
   const open=M.tw[1-s].some(x=>x<=0);
-  if(t>=16&&open&&Math.random()<(t>28?.65:.4)){kill(2);M.over=1;M.win=a;e={k:'fin',s,x:a?.9:.1,y:a?.1:.9,m:nm+' destruye el núcleo'}}
+  if(t>=16&&open&&M.k[s]+2>M.k[1-s]&&Math.random()<(t>28?.65:.4)){kill(2);M.over=1;M.win=a;e={k:'fin',s,x:a?.9:.1,y:a?.1:.9,m:nm+' destruye el núcleo'}}
   else if([8,14,20,26,32].includes(t)){M.ob[s]++;M.g+=q*(t>=20?1.5:.8);const n=RI(0,2);kill(n);e={k:'obj',s,x:t>=20?.33:.67,y:t>=20?.33:.67,m:nm+(t>=20?' derrota al Titán':' derrota al Guardián')}}
   else if(t>=12&&Math.random()<.5){const n=RI(2,4);kill(n);let m=nm+' gana la pelea ('+n+' bajas)',tr=Math.random()<.75&&tower();if(tr)m+=' y tira torre';const P=LP3[RI(0,2)][RI(0,2)];e={k:'pelea',s,x:P[0],y:P[1],m}}
   else if(Math.random()<.62){kill(1);const l=RI(0,2),P=LP3[l][RI(0,2)];e={k:'baja',s,l,x:P[0],y:P[1],m:nm+pick([' consigue una baja',' gana el duelo',' castiga un error',' embosca con éxito'])}}
   else{const tr=t>7&&Math.random()<.6&&tower();M.g+=q*.3;const l=tr?tr[0]:RI(0,2),P=LP3[l][a?2:0];e={k:tr?'torre':'farm',s,x:P[0],y:P[1],m:tr?nm+' derriba una torre':nm+pick([' domina la línea',' gana visión',' roba campamentos'])}}
-  M.g=cl(M.g,-12,12);if(t>=44&&!M.over){M.over=1;M.win=a}
+  M.g=cl(M.g,-12,12);/* Quien gana siempre termina con más bajas y con la ventaja de oro */
+  if(t>=44&&!M.over){if(M.k[0]==M.k[1])M.k[s]++;M.over=1;M.win=M.k[0]>M.k[1]}
+  if(M.over)M.g=M.win?Math.max(M.g,2):Math.min(M.g,-2);
   if(M.over)M.ra=cl(M.ra+(M.win?.6:-.45)+(M.club?0:(M.mep-M.opp)*.035)+R(-.35,.35),1,10);M.evs.push(e);return e}
 const decP=(M,o)=>cl(.56+dif().p+o[2]+((M.st?M.st[o[1]]:50)-M.opp)/110,.08,.93);
 /* i=0/1 opciones; i=2 jugada de reflejos con hit: acertarla vale mucho más que cualquier decisión (REF.g de golpe y REF.d para el resto de la partida) y fallarla (REF.f) cuesta poco más que una normal */
@@ -250,7 +258,7 @@ function finishMatch(M){const out=[],r=M.ra=Math.round(M.ra*10)/10;
     /* Ganar siempre suma bastante más de lo que resta perder */
     let v=M.win?cl(85+d*1.7,60,150)+Math.min(40,Math.max(0,S.streak-1)*10):-cl(24-d,10,30);v=Math.round(v+(r-6)*3);v=M.win?Math.max(60,v):cl(v,-30,-8);const a=rank(S.lp),a0=S.lp,ra0=rank(Math.max(S.best,a0));S.lp=Math.max(0,S.lp+v);M.dv=S.lp-a0;S.best=Math.max(S.best,S.lp);const b=rank(S.lp);
     out.push([(v>0?'+':'−')+Math.abs(v)+' puntos de liga',v>0]);if(M.win)ganaDia(b>ra0?28:3,out);if(b!=a)out.push([(b>a?'¡Subes a ':'Bajas a ')+RANKS[b][0]+(b>a?'!':''),b>a]);const g=1+S.gear.pc*.1;gain('mec',.6*g);gain('mac',.95*g);gain('tem',M.win?.3:.55);if(M.win&&b>=5){const f=Math.ceil(b*b*.6);S.fans+=f;out.push(['+'+f+' seguidores',1])}}
-  else if(M.mode=='practica'){out.push(...doAct(S.K?'kscrim':'scrim'));if(M.win){const w=S.K||S.C;w.syn=cl(w.syn+2,0,100);out.push(['+2 química por ganar',1])}}
+  else if(M.mode=='practica'){out.push(...doAct('scrim'));if(M.win){const w=S.K||S.C;w.syn=cl(w.syn+2,0,100);out.push(['+2 química por ganar',1])}}
   else if(M.mode!='prueba'){const L=S.L,T=TIERS[L.t],cup=M.mode=='cup';S.prep=0;S.energy=cl(S.energy-tired(OFICIAL),0,100);
     const f=Math.round((M.win?1:.2)*(cup?CUP.fans[M.fx.cup]:T.fans)*(S.K?1.6:r/7)*R(.8,1.2)*(L.sw>7?1.8:1));S.fans+=f;out.push(['+'+short(f)+' seguidores',1]);gain('tem',1);gain('com',.5);if(M.win)ganaDia(cup?50:L.sw==10?100:15,out);
     if(S.C){const C=club();C.rs.push(r);C.syn=cl(C.syn+(M.win?3:-1),0,100);if(M.win){const v=fondoSem();C.fon+=v;out.push(['+'+money(v)+' al fondo del equipo',1])}}
@@ -264,10 +272,10 @@ function finishMatch(M){const out=[],r=M.ra=Math.round(M.ra*10)/10;
 const RAR=[{n:'Estrella',b:5,p:62,c:500,d:25},{n:'Élite',b:8,p:29,c:1200,d:60},{n:'Leyenda',b:11,p:8,c:3000,d:150},{n:'Dios rey',b:15,p:1,c:10000,d:1000}];
 const lk=(skin,hair,hc,gl=0,beard=0)=>({skin,hair,hc,gl,beard,hs:0,sh:0});
 const PROS=[
- ['inmortal','Inmortal',2,3,{...lk(0,10,10,5),ce:1,corona:1}],
- ['timido','Tímido',0,2,{...lk(0,9,1,3),ce:1}],['barranco','Barranco',1,2,{...lk(0,9,10),ce:1,w:1.05}],['gorrita','Gorrita',2,2,{...lk(0,11,8),ce:1,w:.95}],['anchoa','Anchoa',2,2,{...lk(0,10,0),ce:1,w:.95}],['rafaga','Ráfaga',3,2,{...lk(0,14,10),ce:1,w:1.06}],['monarca','Monarca',3,2,{...lk(0,10,10,3),ce:1}],['querubin','Querubín',4,2,{...lk(0,9,1),ce:1,ri:1}],
- ['relampago','Relámpago',0,1,{...lk(0,12,10,4),ce:1}],['primero','Primero',1,1,{...lk(1,9,10),ce:2}],['fiordo','Fiordo',2,1,{...lk(0,14,1),ce:1,w:.95}],['temerario','Temerario',3,1,{...lk(0,11,4),ce:1,w:.95}],['gomita','Gomita',3,1,{...lk(0,10,10),ce:1,w:1.05}],['vidaloca','Vidaloca',4,1,{...lk(1,14,10,5),ce:1}],
- ['meteoro','Meteoro',0,0,{...lk(1,14,0),ce:1}],['asombro','Asombro',0,0,{...lk(0,11,9),ce:1,w:1.04}],['liana','Liana',1,0,{...lk(0,9,0),ce:1,ri:1}],['donpepe','Don Pepe',1,0,{...lk(1,10,1,3),ce:2}],['pegaso','Pegaso',2,0,{...lk(1,13,1),ce:2,ri:1}],['espadin','Espadín',4,0,{...lk(1,10,0,5),ce:1}],['nucleo','Núcleo',4,0,{...lk(0,14,10,3),ce:1}]
+ ['inmortal','Faker',2,3,{...lk(0,10,10,5),ce:1,corona:1}],
+ ['timido','TheShy',0,2,{...lk(0,9,1,3),ce:1}],['barranco','Canyon',1,2,{...lk(0,9,10),ce:1,w:1.05}],['gorrita','Caps',2,2,{...lk(0,11,8),ce:1,w:.95}],['anchoa','Chovy',2,2,{...lk(0,10,0),ce:1,w:.95}],['rafaga','Uzi',3,2,{...lk(0,14,10),ce:1,w:1.06}],['monarca','Ruler',3,2,{...lk(0,10,10,3),ce:1}],['querubin','Keria',4,2,{...lk(0,9,1),ce:1,ri:1}],
+ ['relampago','Zeus',0,1,{...lk(0,12,10,4),ce:1}],['primero','Oner',1,1,{...lk(1,9,10),ce:2}],['fiordo','Bjergsen',2,1,{...lk(0,14,1),ce:1,w:.95}],['temerario','Rekkles',3,1,{...lk(0,11,4),ce:1,w:.95}],['gomita','Gumayusi',3,1,{...lk(0,10,10),ce:1,w:1.05}],['vidaloca','Madlife',4,1,{...lk(1,14,10,5),ce:1}],
+ ['meteoro','Impact',0,0,{...lk(1,14,0),ce:1}],['asombro','Wunder',0,0,{...lk(0,11,9),ce:1,w:1.04}],['liana','Tarzan',1,0,{...lk(0,9,0),ce:1,ri:1}],['donpepe','Josedeodo',1,0,{...lk(1,10,1,3),ce:2}],['pegaso','Seiya',2,0,{...lk(1,13,1),ce:2,ri:1}],['espadin','SwordArt',4,0,{...lk(1,10,0,5),ce:1}],['nucleo','CoreJJ',4,0,{...lk(0,14,10,3),ce:1}]
 ].map(([id,n,role,r,look])=>({id,n,role,r,look})),PRO=Object.fromEntries(PROS.map(p=>[p.id,p]));
 /* Las primeras cartas (1.4.0) se guardaron con otras claves: se reconocen por su huella y pasan a las de ahora */
 const CLAVES={'4678':'inmortal','4843':'timido','4326':'barranco','6491':'gorrita','118':'anchoa','5725':'rafaga','5328':'monarca','1133':'querubin','7546':'relampago','7133':'primero','4121':'fiordo','8186':'temerario','2191':'gomita','4268':'vidaloca','2789':'meteoro','7380':'asombro','7535':'liana','2291':'donpepe','1128':'pegaso','5470':'espadin','8667':'nucleo'};
@@ -303,11 +311,10 @@ const dondePro=id=>{const t=col().tit;for(const r in t)if(t[r]==id)return+r;retu
 const ganaDia=(n,out)=>{col().dia+=n;out.push(['+'+n+' diamantes',1])};
 
 /* ================= Premios por anuncio (solo en la app) =================
-   Un premio de cada tipo: energía y puntos una vez por día, dinero una vez por semana */
+   Energía hasta ADENE veces por día real; puntos una vez por día del juego y dinero una vez por semana */
 const adKey=k=>k=='$'?S.week:S.week*6+S.day;
 const adFree=k=>!!globalThis.Anuncios?.listo()&&(S.ads||{})[k]!==adKey(k);
 const adUsed=k=>{(S.ads=S.ads||{})[k]=adKey(k)};
-const AD_E=35;
 const adCash=()=>S.K?Math.round(TIERS[S.K.t].prize*.08/50)*50:S.C?Math.max(500,Math.round(S.C.sal*.3/50)*50):500;
 const adPts=M=>M.win?Math.round(M.dv*.5):-M.dv;
 
@@ -332,7 +339,7 @@ const wage=o=>Math.round(125*Math.pow(1.066,o)/50)*50;
 function genMarket(q=0){const t=S.K?S.K.t:1,b=TIERS[t].str;return shuffle([0,1,2,3,4,RI(0,4),RI(0,4),RI(0,4)]).map(r=>{const o=cl(b+R(-12,3+q*3),20,95),p=genPlayer(r,o);p.sal=Math.round(wage(ovr(p))*R(.85,1.2)/50)*50;p.fee=p.sal*9;p.seen=q;p.no=0;return p})}
 function genSponsor(){const K=S.K,b=[0,6500,16e3,36e3][K.t],T=pick(SPT),n=pick(SPN.filter(s=>!K.sp.some(x=>x.n==s[0])&&!K.spo.some(x=>x.n==s[0]))),w=Math.round(b*R(.7,1.25)*(.7+Math.log10(1+S.fans)*.075)/100)*100;return{n:n[0],i:n[1],w,wk:8,d:T[0],k:T[1],q:T[2],p:0,bon:Math.round(w*R(2,4)/100)*100}}
 const spSlots=()=>2+(S.K.t>1)+(S.K.house.est>1);
-function foundClub(n,c,play){S.cash-=FOUND.cash*.6;S.C=null;S.fase='club';S.K={n,c,t:1,ros:[null,null,null,null,null],syn:35,house:{pc:0,tac:0,coc:0,dor:0,gym:0,est:0,mer:0},staff:{coach:0,ana:0,psi:0},sp:[],spo:[],mk:[]};
+function foundClub(n,c,play){S.cash-=FOUND.cash*.6;S.C=null;S.fase='club';S.K={n,c,t:1,ros:[null,null,null,null,null],syn:35,house:{pc:0,tac:0,coc:0,dor:0,gym:0,est:0,mer:0,patio:0},staff:{coach:0,ana:0,psi:0},sp:[],spo:[],mk:[]};
   if(play){S.K.ros[S.me.role]=S.me;S.me.look.sh=0}S.K.mk=genMarket(1);S.K.spo=[genSponsor(),genSponsor()];S.L=newLeague(1,{n,c});S.day=0;S.h=ABRE;S.energy=90;ponTit()}
 /* nivel: 0 baja, 1 justa, 2 generosa */
 function bid(p,lv){const K=S.K,f=[.8,1,1.2][lv],fee=Math.round(p.fee*f),sal=Math.round(p.sal*f/50)*50;if(S.cash<fee)return'dinero';
@@ -347,14 +354,14 @@ const houseRent=()=>[0,4500,11e3,26e3][S.K.t],merch=()=>Math.round(Math.sqrt(S.f
 function weekEnd(){const L=S.L,K=S.K,q=[];
   if(L&&L.sw<=10&&!(L.done==L.sw)){const f=fixture();if(f&&!L.played)closeRound(null);else if(!f)closeRound(null)}
   if(L)L.played=0;
-  if(S.C){S.cash+=S.C.sal;note('Sueldo',S.C.sal);const C=club();C.fon+=fondoSem();C.syn=cl(C.syn-3,0,100)}
+  if(S.C){S.cash+=S.C.sal;note('Sueldo',S.C.sal);const C=club();C.fon+=fondoSem();C.syn=cl(C.syn-3+C.sede.patio,0,100)}
   if(!K){const c=S.fase=='solo'?300:Math.round(300+S.C.sal*.18);S.cash-=c;note(S.fase=='solo'?'Internet y comida':'Gastos y agencia',-c)}
   if(K){for(const s of K.sp){S.cash+=s.w;note('Patrocinios',s.w);s.wk--}const m=merch();if(m){S.cash+=m;note('Tienda del club',m)}
     for(const[n,v]of[['Renta de la casa',houseRent()],['Sueldos de jugadores',payroll()],['Personal',staffPay()]])if(v){S.cash-=v;note(n,-v)}
     K.sp=K.sp.filter(s=>{if(s.p>=s.q&&!s.ok){s.ok=1;S.cash+=s.bon;note('Bonos de marcas',s.bon);q.push({k:'aviso',t:s.n+' está feliz',x:'Cumpliste el objetivo: '+s.d.toLowerCase()+'. Bono de '+money(s.bon)+'.'})}if(s.wk<=0){if(!s.ok){S.fans=Math.round(S.fans*.97);q.push({k:'aviso',t:s.n+' no renueva',x:'No se cumplió el objetivo y la marca se va molesta.'})}return false}return true});
-    S.energy+=K.house.coc*7;if(K.staff.psi)K.syn=cl(K.syn+K.staff.psi*1.5,0,100);if(K.house.gym)trainAll('tem',K.house.gym*.9);if(K.mk.length<5)K.mk=K.mk.concat(genMarket()).slice(0,8);if(S.week%2)K.mk=genMarket();if(!K.spo.length&&Math.random()<.35)K.spo=[genSponsor()];
+    S.energy+=K.house.coc*5;K.syn=cl(K.syn+K.house.patio,0,100);if(K.staff.psi)K.syn=cl(K.syn+K.staff.psi*1.5,0,100);if(K.house.gym)trainAll('tem',K.house.gym*.9);if(K.mk.length<5)K.mk=K.mk.concat(genMarket()).slice(0,8);if(S.week%2)K.mk=genMarket();if(!K.spo.length&&Math.random()<.35)K.spo=[genSponsor()];
     K.ros.forEach((p,r)=>{if(p&&!p.me&&!p.carta){p.ct--;if(p.ct<=0)q.push({k:'renueva',r})}})}
-  const lines=Object.entries(S.logw);S.logw={};S.energy=cl(S.energy+40,0,100);
+  const lines=Object.entries(S.logw);S.logw={};S.energy=cl(S.energy+20,0,100);
   S.week++;S.day=0;S.h=ABRE;
   if(S.week%20==0){S.me.age++;const a=S.me.age;if(a>=26)S.me.mec=cl(S.me.mec-(a-24)*1.1,20,99);if(K)for(const p of K.ros)if(p&&!p.me&&!p.carta){p.age++;if(p.age>=26)p.mec-=(p.age-24)*1.1}q.push({k:'aviso',t:'Cumples '+a+' años',x:a>=26?'Las manos ya no responden igual: pierdes algo de mecánica, pero lees mejor el juego.':a>=24?'Los novatos te dicen «señor». Tus mejores años son ahora.':'Pastel, velas y una partida más.'})}
   if(S.cash<0){S.debt++;if(K){if(S.debt>=4)q.push({k:'quiebra'});else q.push({k:'aviso',t:'El club está en números rojos',x:'Si llegas a cuatro semanas seguidas con deuda, pierdes el club. Van '+S.debt+'.'})}else if(S.debt>=2||S.cash<-800){S.debt=0;S.cash=300;S.day=2;S.h=ABRE;S.energy=cl(S.energy-15,0,100);q.push({k:'aviso',t:'Te cortaron el internet',x:'Pierdes lunes y martes mientras lo pagas. Haz más directos.'})}}else S.debt=0;
@@ -384,4 +391,4 @@ function rollEvent(){if(Math.random()>.04)return null;const e=EV.filter(e=>e.ph.
 const evDo=(e,i)=>{const r=e.o[i][1]();S.energy=cl(S.energy,0,100);if(S.K)S.K.syn=cl(S.K.syn,0,100);return r};
 const title=()=>S.troph.some(t=>t.g==3&&t.n=='Mundial')?'Leyenda':S.superpro?'Súper pro':S.C&&S.C.t>=2?'Estrella':S.C?'Profesional':S.lp>=2000?'Promesa':'Novato';
 /* Partidas guardadas antes de las horas libres y de los cuartos de final */
-function alDia(o){cartasN(o);if(o.h==null){o.h=[10,12,14,18,21][o.blk]||ABRE;delete o.blk}const L=o.L;if(L&&L.v!=2){L.v=2;if(L.sw>=8){if(L.sw==8&&L.po)L.sf=[L.po[0],L.po[3],L.po[1],L.po[2]];L.sw++;if(L.done!=null)L.done++}if(L.po&&L.po.length<8)L.po=[...L.po,...L.te.map((_,i)=>i).filter(i=>!L.po.includes(i))]}return o}
+function alDia(o){cartasN(o);if(o.K)o.K.house.patio??=0;if(o.h==null){o.h=[10,12,14,18,21][o.blk]||ABRE;delete o.blk}const L=o.L;if(L&&L.v!=2){L.v=2;if(L.sw>=8){if(L.sw==8&&L.po)L.sf=[L.po[0],L.po[3],L.po[1],L.po[2]];L.sw++;if(L.done!=null)L.done++}if(L.po&&L.po.length<8)L.po=[...L.po,...L.te.map((_,i)=>i).filter(i=>!L.po.includes(i))]}return o}

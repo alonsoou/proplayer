@@ -34,9 +34,9 @@ const lin=h=>[16,8,0].map(s=>Math.pow((h>>s&255)/255,2.2));
 const LISO=(s,r)=>Math.max(s,Math.min(30,Math.round(11+r*52)));
 /* Constructor de modelos: junta cajas redondeadas, esferas y tornos en una sola malla */
 class Model{
-  constructor(){this.v=[];this.i=[];this.off=[0,0,0]}
+  constructor(){this.v=[];this.i=[];this.g=[];this.off=[0,0,0]}
   at(x,y,z){this.off=[x,y,z];return this}
-  put(pos,nor,idx,col,o){const b=this.v.length/10,c=lin(col),e=o.glow||0,{x=0,y=0,z=0,rx=0,ry=0,rz=0}=o,[X,Y,Z]=this.off;
+  put(pos,nor,idx,col,o){this.g.push(this.v.length/10,this.i.length);const b=this.v.length/10,c=lin(col),e=o.glow||0,{x=0,y=0,z=0,rx=0,ry=0,rz=0}=o,[X,Y,Z]=this.off;
     const R=(p)=>{let[a,b,c]=p,s=Math.sin(rx),k=Math.cos(rx);[b,c]=[b*k-c*s,b*s+c*k];s=Math.sin(rz);k=Math.cos(rz);[a,b]=[a*k-b*s,a*s+b*k];s=Math.sin(ry);k=Math.cos(ry);return[a*k+c*s,b,c*k-a*s]};
     pos.forEach((p,i)=>{const q=R(p),n=R(nor[i]);this.v.push(q[0]+x+X,q[1]+y+Y,q[2]+z+Z,...n,...c,e)});for(const i of idx)this.i.push(b+i);return this}
   box(w,h,d,x,y,z,col,o={}){ // y es la base
@@ -71,6 +71,9 @@ class Model{
     [[3,0],[3,12],[4,24]].forEach(([n,o],i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,40,o)});
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,this.b[1]);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(this.i),gl.STATIC_DRAW);gl.bindVertexArray(null);
     this.a=a;this.n=this.i.length;this.v=this.i=null;return this}
+  /* Trozos [de vértice, de índice, a vértice, a índice] y copia de algunos de ellos */
+  *trozos(){const g=this.g;for(let j=0;j<g.length;j+=2)yield[g[j],g[j+1],g[j+2]??this.v.length/10,g[j+3]??this.i.length]}
+  copia([a,i,b,k]){const m=this,n=m.src,d=m.v.length/10;for(let q=a*10;q<b*10;q++)m.v.push(n.v[q]);for(let q=i;q<k;q++)m.i.push(n.i[q]-a+d)}
   free(){gl.deleteVertexArray(this.a);this.b.forEach(b=>gl.deleteBuffer(b))}
 }
 const mk=f=>{const m=new Model();f(m);return m.done()};
