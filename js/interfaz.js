@@ -19,7 +19,7 @@ function card(nodes,ops=['Continuar']){return new Promise(r=>{paused=true;const 
 const say=(t,x,ops)=>card([el('h2','',t),el('p','',x)],ops);
 
 /* ================= Guardado: navegador y nube ================= */
-const KEY='modo-leyenda-v1',VER='1.10.1'; /* igual que versionName en android/app/build.gradle */
+const KEY='modo-leyenda-v1',VER='1.10.2'; /* igual que versionName en android/app/build.gradle */
 let cloud=null,cloudBusy=false,cloudT=0;
 const pack=()=>{S.t=Date.now();return JSON.stringify(S)};
 function save(force){if(!S)return;const j=pack();try{localStorage.setItem(KEY,j)}catch{}globalThis.Respaldo?.guardar(j);if(cloud&&!cloudBusy&&(force||Date.now()-cloudT>25e3)){cloudBusy=true;cloudT=Date.now();cloud.set({t:S.t,j}).catch(()=>{}).finally(()=>cloudBusy=false)}}
@@ -49,9 +49,11 @@ const G_='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M2
 const listoC=async()=>{pop('Sesión iniciada',1);try{await sincro();chime();if(!S)await say('No hay partidas en tu cuenta','Crea a tu jugador. Desde ahora tu avance se guarda ahí.',['Crear jugador'])}catch{pop('Entraste, pero no pudimos leer tu partida. Lo intentamos de nuevo al guardar',0)}refresh()};
 async function entrar(){if(busy||paused||Cuenta.dentro)return;let ok=false;const estado=el('p','estado',''),deta=el('small','deta',''),caja=el('div','gcaja');estado.setAttribute('role','status');
   const cierra=()=>{if(ok)return;ok=true;$('card').done?.(0)},mal=e=>{if(ok)return;const c=String(e?.message||e?.code||'');if(b)b.disabled=false;
-    estado.textContent=e?.codigo=='red'?'No hay conexión. Revisa tu internet e intenta otra vez.':nav?'No se pudo entrar así. Toca «Entrar con el navegador»: es la misma cuenta.':'Google no pudo iniciar tu sesión. Intenta otra vez.';deta.textContent=c&&c!='red'?'Detalle: '+c.slice(0,140):''};
-  let b=null,nav=null;if(Cuenta.nativo()){b=el('button','btn google');b.innerHTML=G_;b.append(el('span','','Continuar con Google'));b.onclick=()=>{b.disabled=true;deta.textContent='';estado.textContent='Abriendo tus cuentas...';Cuenta.entraNativo().then(cierra,mal)};
-    nav=btn('Entrar con el navegador',()=>{deta.textContent='';estado.textContent='Termina en el navegador y toca «Volver al juego».';Cuenta.entraNavegador().catch(mal)},'alt');nav.id='navega';caja.append(b,nav);Cuenta.alVolver(cierra,mal)}
+    estado.textContent=e?.codigo=='red'?'No hay conexión. Revisa tu internet e intenta otra vez.':rap?'No se pudo entrar así. Toca «Continuar con Google»: es la misma cuenta.':'Google no pudo iniciar tu sesión. Intenta otra vez.';deta.textContent=c&&c!='red'?'Detalle: '+c.slice(0,140):''};
+  let b=null,rap=false;if(Cuenta.nativo()){
+    /* El navegador va primero porque funciona en todos los teléfonos; la hoja de cuentas de Android depende de las huellas registradas en Google Cloud */
+    const g=el('button','btn google');g.innerHTML=G_;g.append(el('span','','Continuar con Google'));g.onclick=()=>{rap=false;deta.textContent='';estado.textContent='Termina en el navegador y toca «Volver al juego».';Cuenta.entraNavegador().catch(mal)};
+    b=btn('Usar una cuenta del teléfono',()=>{rap=b.disabled=true;deta.textContent='';estado.textContent='Abriendo tus cuentas...';Cuenta.entraNativo().then(cierra,mal)},'alt');b.id='rapida';caja.append(g,b);Cuenta.alVolver(cierra,mal)}
   else{estado.textContent='Cargando...';Cuenta.botonWeb(caja,cierra,mal).then(()=>{if(estado.textContent=='Cargando...')estado.textContent=''},mal)}
   await card([el('h2','','Guarda tu progreso'),el('p','','Entra con tu cuenta de Google y tu partida te sigue aunque cambies de teléfono o borres el juego. Es gratis y opcional.'),caja,estado,deta],['Ahora no']);
   if(Cuenta.nativo())Cuenta.alVolver(listoC,()=>pop('Google no pudo iniciar tu sesión',0));

@@ -117,11 +117,11 @@ Por la cuenta de Google, marca además como **recopilados, no compartidos, opcio
 
 1. **Pruebas, Prueba interna, Crear versión.**
 2. Acepta la firma de apps de Google Play.
-3. Sube `be-a-pro-1.10.1.aab`.
+3. Sube `be-a-pro-1.10.2.aab`.
 4. Agrega tu correo como probador, abre el enlace en tu teléfono e instala.
 5. Juega un rato. Revisa que guarde la partida al cerrar.
 6. **No toques los anuncios de esta versión**: son reales, y tocar los tuyos puede costar la cuenta de AdMob. Registra antes tu teléfono en AdMob, **Configuración, Dispositivos de prueba**.
-7. Para que «Entrar con Google» funcione al instalar desde Play: copia el **SHA-1 de la clave de firma de apps** (sección de integridad o firma de la app) y crea con él un tercer cliente Android en Google Cloud, con el paquete `com.sooustudio.beapro`.
+7. Para que «Entrar con Google» funcione al instalar desde Play: copia **los tres SHA-1** de las claves de firma de apps (clásica para Android 16 o anterior, clásica para Android 17 y poscuántica) y crea un cliente Android en Google Cloud por cada uno, con el paquete `com.sooustudio.beapro`.
 
 Al subir el primer archivo queda fijo el identificador `com.sooustudio.beapro`.
 

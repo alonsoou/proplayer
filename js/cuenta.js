@@ -28,6 +28,9 @@ const Cuenta=(()=>{
   const carga=u=>new Promise((ok,no)=>{if(globalThis.google?.accounts?.id)return ok();const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>{s.remove();no(error('red'))};document.head.append(s)});
   const canjea=async(id_token,nonce)=>{abre(await pide('/auth/v1/token?grant_type=id_token',{auth:false,cuerpo:{provider:'google',id_token,nonce}}),0)};
   let plugin=null;
+  const plug=async()=>{if(!plugin){const p=Capacitor.registerPlugin('SocialLogin');await p.initialize({google:{webClientId:GOOGLE,skipAuthOnlyAuthorizationAfterSignIn:true}});plugin=p}};
+  /* También si la sesión venía de otra vez que se abrió el juego */
+  const suelta=()=>{if(nativo())plug().then(()=>plugin.logout({provider:'google'})).catch(()=>{})};
   /* Entrar por el navegador: la página entrar.html recibe solo la huella del sello y regresa con el pase de Google.
      Sin el sello, que nunca sale del teléfono, ese pase no sirve para nada */
   const KS='be-a-pro-sello',App=nativo()?Capacitor.registerPlugin('App'):null;let vuelve=null,pend=null;
@@ -37,7 +40,7 @@ const Cuenta=(()=>{
   return{
     get activa(){return!!GOOGLE&&!globalThis.claude&&(!nativo()||Capacitor.getPlatform()=='android')},get dentro(){return!!ses},get correo(){return ses?.correo||''},get base(){return ses?.b||0},igual:o=>!!ses?.h&&ses.h==huella(o),mismas:(a,b)=>huella(a)==huella(b),alDia(o,b){if(ses)pon({...ses,b,h:huella(o)})},nativo,
     /* En el teléfono: la hoja de cuentas de Android */
-    async entraNativo(){const[n,h]=await sello();if(!plugin){const p=Capacitor.registerPlugin('SocialLogin');await p.initialize({google:{webClientId:GOOGLE,skipAuthOnlyAuthorizationAfterSignIn:true}});plugin=p}
+    async entraNativo(){const[n,h]=await sello();await plug();
       const r=await plugin.login({provider:'google',options:{nonce:h,style:'standard'}}),t=r?.result?.idToken;if(!t)throw error('google');await canjea(t,n)},
     async entraNavegador(){const[n,h]=await sello();localStorage.setItem(KS,JSON.stringify({n,t:Date.now()}));const{id}=await App.getInfo();window.open('https://sooustudio.com.mx/entrar.html#n='+h+'&a='+id,'_blank')},
     alVolver(bien,mal){vuelve=[bien,mal];if(pend){const r=pend;pend=null;vuelve[r[0]](r[1])}},
@@ -49,6 +52,6 @@ const Cuenta=(()=>{
     /* Devuelve false si otro dispositivo guardó después que este: no se pisa nada */
     sube:(j,t,forzar=false)=>turno(async()=>{const r=await pide('/rest/v1/rpc/guarda_partida',{cuerpo:{p_datos:JSON.parse(j),p_t:t,p_base:ses?.b||0,p_forzar:forzar},sigue:true});if(r.ok&&ses)pon({...ses,b:r.t,h:huella(JSON.parse(j))});return r.ok}),
     borraPartida:()=>turno(async()=>{await pide('/rest/v1/partidas?t=gt.0',{metodo:'DELETE'});if(ses)pon({...ses,b:0,h:''})}),
-    borraCuenta:()=>turno(async()=>{await pide('/rest/v1/rpc/borra_cuenta',{cuerpo:{}});pon(null);plugin?.logout({provider:'google'}).catch(()=>{})}),
-    salir:()=>turno(async()=>{try{await pide('/auth/v1/logout?scope=local',{cuerpo:{}})}catch{}pon(null);plugin?.logout({provider:'google'}).catch(()=>{});globalThis.google?.accounts?.id?.disableAutoSelect?.()})}
+    borraCuenta:()=>turno(async()=>{await pide('/rest/v1/rpc/borra_cuenta',{cuerpo:{}});pon(null);suelta()}),
+    salir:()=>turno(async()=>{try{await pide('/auth/v1/logout?scope=local',{cuerpo:{}})}catch{}pon(null);suelta();globalThis.google?.accounts?.id?.disableAutoSelect?.()})}
 })();
