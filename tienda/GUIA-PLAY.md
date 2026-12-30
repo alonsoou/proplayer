@@ -117,7 +117,7 @@ Por la cuenta de Google, marca además como **recopilados, no compartidos, opcio
 
 1. **Pruebas, Prueba interna, Crear versión.**
 2. Acepta la firma de apps de Google Play.
-3. Sube `be-a-pro-1.10.2.aab`.
+3. Sube `be-a-pro-1.11.0.aab`.
 4. Agrega tu correo como probador, abre el enlace en tu teléfono e instala.
 5. Juega un rato. Revisa que guarde la partida al cerrar.
 6. **No toques los anuncios de esta versión**: son reales, y tocar los tuyos puede costar la cuenta de AdMob. Registra antes tu teléfono en AdMob, **Configuración, Dispositivos de prueba**.
@@ -142,7 +142,7 @@ Antes de vender, decide qué hacer con los nombres de los pros: hoy las cartas u
 
 4. En cada uno agrega una opción de compra de tipo **Comprar**, ponle precio y **actívala**. Si aparece la opción de compatibilidad con versiones anteriores, márcala.
 5. Agrega tu correo en **Configuración, Prueba de licencias**. Así puedes comprar con tarjetas de prueba, sin que te cobren.
-6. Instala desde el enlace de la prueba interna y abre **Cartas, Conseguir diamantes**. El botón aparece solo cuando Google entrega los precios; los productos nuevos pueden tardar unas horas.
+6. Instala desde el enlace de la prueba interna y abre **Tienda, Diamantes**. Los precios aparecen cuando Google los entrega; los productos nuevos pueden tardar unas horas.
 7. Prueba una compra aprobada, una cancelada y una rechazada, y que los diamantes sigan ahí al cerrar y abrir.
 
 Los precios se cambian en Play Console sin actualizar la app. La cantidad de diamantes está en `DIAM`, en `js/logica.js`. Algunos países restringen o prohíben los sobres al azar pagados (Bélgica, por ejemplo): empieza por México y revisa antes de agregar otros.

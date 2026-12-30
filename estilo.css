@@ -171,4 +171,14 @@ input{width:100%;min-height:50px;border-radius:15px;background:#fff;box-shadow:i
 .trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:10px 0 20px}.trio .pro.sale{animation-fill-mode:backwards}.trio .tit{bottom:-9px}
 /* Saltos del ejercicio */
 .saltos{display:flex!important;align-items:center;gap:6px}.saltos i{width:15px;height:15px;border-radius:50%;background:#ffffff40}.saltos .si{background:#4fd68a}.saltos .no{background:#ff6b6b}
-.inicioc{background:#fff;border-radius:18px;padding:12px 14px 14px;margin:4px 0 14px}.inicioc p{margin:0 0 10px}.inicioc .btn{margin:0}
+/* Menú principal */
+.titulo{display:none;position:fixed;left:0;right:0;top:calc(7vh + var(--st));margin:0;text-align:center;font:400 clamp(58px,19vw,92px)/.9 "Lilita One",var(--f);color:#fff;-webkit-text-stroke:10px var(--ink);paint-order:stroke fill;pointer-events:none;z-index:1;animation:en .5s var(--ease)}
+.enmenu .titulo{display:block}
+.enmenu #dock{background:none;box-shadow:none;width:min(100%,400px);max-height:none;padding:0 20px calc(18px + var(--sb))}.enmenu #body{overflow:visible;padding:0}
+.enmenu .btn{margin:0 0 10px;box-shadow:var(--sombra)}.btn.grande{font-size:25px;font-weight:900;line-height:1.1;min-height:74px;border-radius:24px}.btn.grande small{font-size:14px;font-weight:700;margin-top:2px}
+.btn.claro{background:#fff;color:var(--ink)}.fila{display:flex;gap:10px}.fila .btn{flex:1}
+.quien{margin:0 auto 10px;width:fit-content;max-width:100%;padding:6px 14px;border-radius:20px;background:#1c1c2bc7;color:#fff;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.redes{display:flex;justify-content:center;gap:12px}.redes button{width:48px;height:48px;border-radius:50%;background:#fff;box-shadow:var(--sombra);display:grid;place-items:center;padding:0}.redes svg{width:25px;display:block}
+.pie{text-align:center}.seg.dos:has(>:nth-child(3)){max-width:none}.seg.dos:has(>:nth-child(3)) button{font-size:14.5px;padding-inline:2px}
+.seg.tds button{padding-inline:3px;font-size:13.5px;letter-spacing:-.02em}.seg.tds:has(>:nth-child(5)) button{flex:1 1 auto;font-size:13px;letter-spacing:-.03em}#bdia{text-align:left;min-height:24px}
+@media(min-width:880px){body.enmenu:not(.bar1) #dock{left:50%;right:auto;bottom:24px;transform:translateX(-50%);width:400px;background:none;box-shadow:none;padding:0}}
