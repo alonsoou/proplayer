@@ -19,7 +19,7 @@ function card(nodes,ops=['Continuar']){return new Promise(r=>{paused=true;const 
 const say=(t,x,ops)=>card([el('h2','',t),el('p','',x)],ops);
 
 /* ================= Guardado: navegador y nube ================= */
-const KEY='modo-leyenda-v1',VER='1.11.0'; /* igual que versionName en android/app/build.gradle */
+const KEY='modo-leyenda-v1',VER='1.11.1'; /* igual que versionName en android/app/build.gradle */
 let cloud=null,cloudBusy=false,cloudT=0;
 const pack=()=>{S.t=Date.now();return JSON.stringify(S)};
 function save(force){if(!S)return;const j=pack();try{localStorage.setItem(KEY,j)}catch{}globalThis.Respaldo?.guardar(j);if(cloud&&!cloudBusy&&(force||Date.now()-cloudT>25e3)){cloudBusy=true;cloudT=Date.now();cloud.set({t:S.t,j}).catch(()=>{}).finally(()=>cloudBusy=false)}}
@@ -428,7 +428,7 @@ function creator(){const l=draft.look,step=(n,k,m,names)=>{const s=el('span'),up
   const inp=el('input');inp.id='nick';inp.maxLength=12;inp.placeholder='Tu apodo de jugador';inp.setAttribute('aria-label','Tu apodo');inp.value=draft.nick;inp.oninput=()=>draft.nick=inp.value;
   const seg=el('div','seg',...ROLES.map((r,i)=>{const b=el('button','',r);b.setAttribute('aria-pressed',i==draft.role);b.onclick=()=>{draft.role=i;[...seg.children].forEach((x,j)=>x.setAttribute('aria-pressed',i==j))};return b}));
   $('dock').querySelector('.top')?.remove();$('tabs').replaceChildren();$('dock').prepend(cabeza('Crea a tu jugador',()=>{enMenu=1;refresh()}));$('body').replaceChildren(el('p','','Tienes 18 años, $1,200 y una computadora prestada. Llega a ser el mejor del mundo.'),inp,seg,el('div','grid',step('Pelo','hair',9,HAIRN),step('Color','hc',8),step('Piel','skin',5),step('Lentes','gl',3,['No','Redondos','Cuadrados']),step('Barba','beard',2,['No','Sí']),step('Sudadera','sh',6)),
-   btn('Empezar mi carrera',async()=>{const d=draft;newGame(d.nick.trim(),d.role,d.look);S.q=[];try{const h=localStorage.getItem('be-a-pro-compras');if(h){hereda(JSON.parse(h));localStorage.removeItem('be-a-pro-compras')}}catch{}draft=null;actors={};tab='hoy';save(1);refresh();chime();await say('Despiertas a las 10:00 am','El día alcanza para unas siete partidas. Puedes hacer directo a la hora que quieras: dura hasta que lo cortes y cobras al terminar. Toca tu cara para ver tu perfil y los equipos; arriba a la derecha está la tienda, con tus cartas y diamantes. Cada semana pagas $300: los directos dan dinero. En Oro puedes pedir tu primera prueba.',['A jugar'])}))}
+   btn('Empezar mi carrera',async()=>{const d=draft;newGame(d.nick.trim(),d.role,d.look);S.q=[];try{const h=localStorage.getItem('be-a-pro-compras');if(h){hereda(JSON.parse(h));localStorage.removeItem('be-a-pro-compras')}}catch{}draft=null;actors={};tab='hoy';save(1);refresh();chime();await say('Despiertas a las 10:00 am','Tu energía llena alcanza para tres partidas y dormir recupera poco: combina jugar con entrenar y hacer directos. Puedes hacer directo a la hora que quieras: dura hasta que lo cortes y cobras al terminar. Toca tu cara para ver tu perfil y los equipos; arriba a la derecha está la tienda, con tus cartas y diamantes. Cada semana pagas $300: los directos dan dinero. En Oro puedes pedir tu primera prueba.',['A jugar'])}))}
 
 /* ================= Tocar la casa ================= */
 function color(){const h=hogar();h.hue=(h.hue+1)%HUES.length;setScene(homeScene());save()}

@@ -20,9 +20,9 @@ for(let g=0;g<N;g++){newGame("Bot",2,randLook());S.dif=+(process.argv[2]??1);con
    for(const k in HOUSE){const c=HOUSE[k].c[K.house[k]];if(c&&S.cash>c*2+80000){S.cash-=c;K.house[k]++}}
    if(S.cash>150000&&K.staff.coach<K.t)K.staff.coach++}
   // bloque
-  let a;const m=S.me;if(S.energy<20&&Math.random()<REC)S.energy=cl(S.energy+AD_E,0,100);if(S.energy<20&&S.col&&S.col.dia>=E_DIA&&goodp)recarga('dia');
-  if(S.K)a=S.energy<20?'econv':S.K.sp.length<spSlots()&&!S.K.spo.length?'kspon':S.K.ros.includes(null)?'kscout':pick(['scrim','scrim','eanal','estream','eaim']);
-  else{const L=(S.C&&goodp?['eanal','scrim','scrim','scrim','estream','eaim']:S.C?['eanal','scrim','scrim','estream','eaim','erun']:['mec','mac','solo','solo','stream','gym']).filter(k=>!blocked(k));a=S.energy<20||!L.length?'rest':S.fase=='solo'&&S.cash<350&&!blocked('stream')?'stream':pick(L)}
+  let a;const m=S.me;if(S.energy<tired(ACT.solo.e)&&Math.random()<REC)S.energy=cl(S.energy+AD_E,0,100);if(S.energy<tired(ACT.solo.e)&&S.col&&S.col.dia>=E_DIA&&goodp)recarga('dia');
+  if(S.K)a=S.energy<tired(ACT.solo.e)?'econv':S.K.sp.length<spSlots()&&!S.K.spo.length?'kspon':S.K.ros.includes(null)?'kscout':pick(['scrim','scrim','eanal','estream','eaim']);
+  else{const L=(S.C&&goodp?['eanal','scrim','scrim','scrim','estream','eaim']:S.C?['eanal','scrim','scrim','estream','eaim','erun']:['mec','mac','solo','solo','stream','gym']).filter(k=>!blocked(k));a=S.energy<tired(ACT.solo.e)||!L.length?'rest':S.fase=='solo'&&S.cash<350&&!blocked('stream')?'stream':pick(L)}
   if(a=='scrim'){const M=practica();autoMatch(M);finishMatch(M)}else
   if(/stream$/.test(a)){vivoTick(a=='estream',DUR);vivoFin();S.h-=DUR}else doAct(a);if(a=='solo'){const M=soloMatch();autoMatch(M);finishMatch(M)}
   for(let r=0;r<9;r++)if(S.lp>=RANKS[r][1])mark(RANKS[r][0]);

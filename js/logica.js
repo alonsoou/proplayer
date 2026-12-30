@@ -26,7 +26,7 @@ const GEAR={
  per:{n:'Mouse y teclado',d:'Jugadas más limpias',c:[900,3800,14000],ef:'+1 en partida'},
  silla:{n:'Silla',d:'Entrenar cansa menos',c:[1500,5200,16000],ef:'Todo cansa 6% menos'},
  cam:{n:'Cámara y luces',d:'Webcam y dos paneles de luz',c:[1100,4500,15000],ef:'+40% directos'},
- cama:{n:'Cama',d:'Duermes de verdad',c:[2000,7000,18000],ef:'+4 de energía por noche'}};
+ cama:{n:'Cama',d:'Duermes de verdad',c:[2000,7000,18000],ef:'+2 de energía por noche'}};
 /* Tu casa: es del jugador, no del equipo, y lo acompaña toda la carrera */
 const HOGAR={
  luces:{n:'Focos de colores',d:'Más paneles y luces gamer. Tócalos para cambiar el color',c:[700,4000,18000]},
@@ -100,26 +100,26 @@ function newGame(nick,role,look){used=RI(0,40);S={v:1,nick:nick||'Novato',cash:1
   me:{role,nick:nick||'Novato',name:'Tú',age:18,look,mec:13,mac:10,com:9,tem:10,pot:99,me:1},gear:{pc:0,mon:0,per:0,silla:0,cam:0,cama:0},debt:0,C:null,L:null,K:null,prep:0,tried:-1,troph:[],best:0,wl:[0,0],streak:0,superpro:0,last:[],snd:1,t:Date.now(),logw:{},won:0};return S}
 const note=(k,v)=>{S.logw[k]=(S.logw[k]||0)+v};
 const gain=(k,b)=>{const m=S.me,old=m[k],age=k=='mec'?(m.age>=27?.4:m.age>=25?.7:1):1;m[k]=cl(old+b*PACE*.56*Math.pow(1-old/106,1.9)*age*(S.energy<8?.45:1),1,99);return m[k]-old};
-const form=()=>.88+.12*Math.min(1,S.energy/50);
+const form=()=>.88+.12*Math.min(1,S.energy/30);
 const gearPow=()=>S.gear.mon+S.gear.per+S.gear.pc*.4;
 const myPow=()=>ovr(S.me)*form()+gearPow();
 const teamPlayers=()=>S.K?S.K.ros.filter(Boolean):S.C?[...S.C.mates.filter(p=>p.role!=S.me.role),S.me]:[S.me];
 const clubPow=()=>{const K=S.K,f=form();let t=0;for(const p of K.ros)t+=p?ovr(p)*f+(p.me?gearPow()*.6:0):18;return t/5+K.house.pc*1+(K.syn-50)*.07+K.staff.coach*1.3};
 
 /* ================= Acciones del día ================= */
-/* La energía es la batería de tu jugador: llena alcanza para cinco partidas. Dormir solo repone un poco; para llenarla hay que ver un anuncio o gastar diamantes.
+/* La energía es la batería de tu jugador: llena alcanza para tres partidas. Dormir solo repone un poco; para llenarla hay que ver un anuncio o gastar diamantes.
    `e` es lo que gasta cada actividad, y jugar es lo que más cansa. La silla y la cocina del equipo la bajan */
-const NOCHE=24,OFICIAL=20,E_DIA=40,AD_E=50,ADENE=6;
+const NOCHE=10,OFICIAL=20,E_DIA=40,AD_E=50,ADENE=6;
 const tired=(c,k)=>Math.max(2,Math.round(c*(1-S.gear.silla*.06)*(S.C&&k&&ACT[k].s?1-club().sede.coc*.1:1)));
 /* Un solo menú de seis actividades. Sin equipo las haces tú; con equipo las hacen los cinco (s) y también cuentan para ti */
 const ACT={
- solo:{c:'Jugar',n:'Jugar clasificatoria',e:20,i:'mando',d:'Sube de rango'},
+ solo:{c:'Jugar',n:'Jugar clasificatoria',e:30,i:'mando',d:'Sube de rango'},
  mec:{c:'Apuntar',n:'Practicar puntería',e:12,i:'mouse',d:'Mecánica y temple'},
  gym:{c:'Gym',n:'Hacer ejercicio',e:14,i:'pesa',d:'Temple y duermes mejor. Por la mañana corres en el parque'},
  stream:{c:'Directo',n:'Hacer directo',e:10,i:'cam',d:'Seguidores y dinero'},
  mac:{c:'Videos',n:'Ver repeticiones',e:6,i:'tele',d:'Visión y comunicación'},
  rest:{c:'Dormir',n:'Dormir hasta mañana',e:0,i:'cama',d:'Pasa al siguiente día y recupera un poco de energía'},
- scrim:{c:'Jugar',n:'Jugar clasificatoria con tu equipo',e:20,i:'mando',d:'Sube tu rango y la química',s:1},
+ scrim:{c:'Jugar',n:'Jugar clasificatoria con tu equipo',e:30,i:'mando',d:'Sube tu rango y la química',s:1},
  eaim:{c:'Apuntar',n:'Puntería con tu equipo',e:12,i:'mouse',d:'Mecánica de todos',s:1},
  erun:{c:'Gym',n:'Ejercicio con tu equipo',e:14,i:'pesa',d:'Temple y química. Por la mañana corren en el parque',s:1},
  estream:{c:'Directo',n:'Directo con todo el equipo',e:10,i:'cam',d:'Más seguidores que tú solo',s:1},
@@ -179,7 +179,7 @@ function clubAct(k,out){const K=conMarcas();
   if(k=='kspon'){K.spo=[];K.spo=[genSponsor()];K.spo.push(genSponsor());out.push(['2 propuestas nuevas',1])}
   if(k=='kscout'){K.mk=genMarket(1);out.push(['Fichajes nuevos',1])}}
 /* Pasan h horas. Devuelve 'bloque','noche' o 'finde' */
-function advance(h=DUR){S.h=Math.min(CIERRA,S.h+h);if(S.h<CIERRA-.4)return'bloque';S.h=ABRE;S.day++;S.energy=cl(S.energy+NOCHE+(S.fit?5:0)+(S.K?S.K.house.dor*5:S.gear.cama*4)+Math.floor(confort()/5),0,100);S.fit=0;return S.day>=5?'finde':'noche'}
+function advance(h=DUR){S.h=Math.min(CIERRA,S.h+h);if(S.h<CIERRA-.4)return'bloque';S.h=ABRE;S.day++;S.energy=cl(S.energy+NOCHE+(S.fit?2:0)+(S.K?S.K.house.dor*2:S.gear.cama*2)+Math.floor(confort()/15),0,100);S.fit=0;return S.day>=5?'finde':'noche'}
 
 /* ================= Ligas ================= */
 function newLeague(t,mine){const T=TIERS[t],names=shuffle(t==3?TI:TN).filter(n=>n!=mine.n),cols=shuffle(TC),n=7;
@@ -392,7 +392,7 @@ function weekEnd(){const L=S.L,K=S.K,q=[];
     for(const[n,v]of[['Renta de la casa',houseRent()],['Sueldos de jugadores',payroll()],['Personal',staffPay()]])if(v){S.cash-=v;note(n,-v)}
     S.energy+=K.house.coc*5;K.syn=cl(K.syn+K.house.patio,0,100);if(K.staff.psi)K.syn=cl(K.syn+K.staff.psi*1.5,0,100);if(K.house.gym)trainAll('tem',K.house.gym*.9);if(K.mk.length<5)K.mk=K.mk.concat(genMarket()).slice(0,8);if(S.week%2)K.mk=genMarket();
     K.ros.forEach((p,r)=>{if(p&&!p.me&&!p.carta){p.ct--;if(p.ct<=0)q.push({k:'renueva',r})}})}
-  const lines=Object.entries(S.logw);S.logw={};S.energy=cl(S.energy+20,0,100);
+  const lines=Object.entries(S.logw);S.logw={};S.energy=cl(S.energy+25,0,100);
   S.week++;S.day=0;S.h=ABRE;
   if(S.week%20==0){S.me.age++;const a=S.me.age;if(a>=26)S.me.mec=cl(S.me.mec-(a-24)*1.1,20,99);if(K)for(const p of K.ros)if(p&&!p.me&&!p.carta){p.age++;if(p.age>=26)p.mec-=(p.age-24)*1.1}q.push({k:'aviso',t:'Cumples '+a+' años',x:a>=26?'Las manos ya no responden igual: pierdes algo de mecánica, pero lees mejor el juego.':a>=24?'Los novatos te dicen «señor». Tus mejores años son ahora.':'Pastel, velas y una partida más.'})}
   if(S.cash<0){S.debt++;if(K){if(S.debt>=4)q.push({k:'quiebra'});else q.push({k:'aviso',t:'El club está en números rojos',x:'Si llegas a cuatro semanas seguidas con deuda, pierdes el club. Van '+S.debt+'.'})}else if(S.debt>=2||S.cash<-800){S.debt=0;S.cash=300;S.day=2;S.h=ABRE;S.energy=cl(S.energy-15,0,100);q.push({k:'aviso',t:'Te cortaron el internet',x:'Pierdes lunes y martes mientras lo pagas. Haz más directos.'})}}else S.debt=0;
