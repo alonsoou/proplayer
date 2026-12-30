@@ -182,3 +182,4 @@ input{width:100%;min-height:50px;border-radius:15px;background:#fff;box-shadow:i
 .pie{text-align:center}.seg.dos:has(>:nth-child(3)){max-width:none}.seg.dos:has(>:nth-child(3)) button{font-size:14.5px;padding-inline:2px}
 .seg.tds button{padding-inline:3px;font-size:13.5px;letter-spacing:-.02em}.seg.tds:has(>:nth-child(5)) button{flex:1 1 auto;font-size:13px;letter-spacing:-.03em}#bdia{text-align:left;min-height:24px}
 @media(min-width:880px){body.enmenu:not(.bar1) #dock{left:50%;right:auto;bottom:24px;transform:translateX(-50%);width:400px;background:none;box-shadow:none;padding:0}}
+.quien.ojo{white-space:normal;text-align:center;border-radius:16px;line-height:1.35}

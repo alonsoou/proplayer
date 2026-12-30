@@ -22,7 +22,13 @@ const say=(t,x,ops)=>card([el('h2','',t),el('p','',x)],ops);
 const KEY='modo-leyenda-v1',VER='1.11.1'; /* igual que versionName en android/app/build.gradle */
 let cloud=null,cloudBusy=false,cloudT=0;
 const pack=()=>{S.t=Date.now();return JSON.stringify(S)};
-function save(force){if(!S)return;const j=pack();try{localStorage.setItem(KEY,j)}catch{}globalThis.Respaldo?.guardar(j);if(cloud&&!cloudBusy&&(force||Date.now()-cloudT>25e3)){cloudBusy=true;cloudT=Date.now();cloud.set({t:S.t,j}).catch(()=>{}).finally(()=>cloudBusy=false)}}
+/* En el navegador: si otra pestaña ya guardó, esta quedó atrasada. Deja de guardar y se recarga al volver a ella */
+let otra=0,sinG=0;const web=()=>!Cuenta.nativo();
+const alDiaP=()=>{if(otra&&!document.hidden){otra=2;location.reload()}};
+addEventListener('storage',e=>{if(e.key!=KEY&&e.key!==null||otra)return;otra=1;if(document.hasFocus())alDiaP()});addEventListener('focus',alDiaP);addEventListener('pagehide',()=>save(1));
+/* Le pide al navegador que no borre la partida cuando le falte espacio */
+const protege=()=>{if(web())navigator.storage?.persist?.().catch(()=>{})};
+function save(force){if(!S||otra)return;const j=pack();try{localStorage.setItem(KEY,j)}catch{if(web()&&!sinG){sinG=1;pop('Este navegador no deja guardar. Entra con Google para no perder tu partida',0)}}globalThis.Respaldo?.guardar(j);if(cloud&&!cloudBusy&&(force||Date.now()-cloudT>25e3)){cloudBusy=true;cloudT=Date.now();cloud.set({t:S.t,j}).catch(()=>{}).finally(()=>cloudBusy=false)}}
 function relink(o){if(!o||o.v!=1||!o.me)return null;if(o.K)o.K.ros=o.K.ros.map(p=>p&&p.me?o.me:p);o.q=o.q||[];alDia(o);if(o.vivo){o.cash+=Math.round(o.vivo.c)||0;o.vivo=null}if(!o.hogar)o.hogar={luces:0,sala:0,tele:0,asis:0,pecera:0,masc:1,deco:0,pet:'gato',hue:0};return o}
 const read=j=>{try{return relink(typeof j=='string'?JSON.parse(j):j)}catch{return null}};
 async function link(){if(Cuenta.activa)return sincro(1);try{const[db,u]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);if(!db||!u)return;const id=await u.id();if(!id)return;const d=db.doc('data/users/'+id+'/partida'),s=await d.get();if(s.metadata&&s.metadata.fromCache&&!s.exists)return;cloud=d;
@@ -148,7 +154,8 @@ function avisos(){const c=$('avisos');if(!S||busy||playing||tab!='hoy'){c.replac
     else{const falta=()=>'Para fundar tu equipo te falta: '+foundReq().filter(x=>!x[1]).map(x=>x[0].split(':')[0].toLowerCase()).join(' y ');if(r[2][1]&&!v.f)L.push(['f','yo','¡Llegaste a '+short(FOUND.fans)+' seguidores!',falta(),ir('f',eq)]);if(r[1][1]&&!v.c)L.push(['c','marcas','¡Juntaste '+money(FOUND.cash)+'!',falta(),ir('c',eq)]);if(r[0][1]&&!v.s)L.push(['s','liga','¡Ya eres súper pro!',falta(),ir('s',eq)])}}
   if((S.C||S.K)&&hayMarca()){const s=conMarcas().spo[0];L.push(['mk'+s.n,'marcas',s.n+' quiere patrocinarlos',money(s.w)+' por semana. Toca para ver el contrato',ir(0,()=>{tab='marcas';refresh();$('body').scrollTop=0})])}
   const cc=col(),aC=()=>irTienda('cartas');if(cc.sob+cc.soe)L.unshift(['sob'+(cc.sob+cc.soe),'cartas',cc.sob+cc.soe>1?'Tienes '+(cc.sob+cc.soe)+' sobres por abrir':'Tienes un sobre por abrir','Puede salir un pro para tu equipo',ir(0,aC)]);if(diarioOk())L.unshift(['dd','regalo','Premio del día '+(cc.dn%7+1),txtD(DIARIO[cc.dn%7])+'. Tócalo para cobrarlo',ir(0,cobraD)]);
-  if(Cuenta.activa&&!Cuenta.dentro&&S.week>0&&!v.cu)L.push(['cu','yo','Guarda tu progreso','Entra con Google para no perder tu partida',ir('cu',entrar)]);
+  /* En el navegador es más fácil perder la partida: el aviso sale desde el segundo día y regresa cada semana */
+  if(Cuenta.activa&&!Cuenta.dentro){const t=f=>['cu','yo','Guarda tu progreso','Entra con Google para no perder tu partida',ir(0,()=>{v.cu=S.week+1;f()})];if(web()){if((S.week||S.day)&&(v.cu||0)<S.week+1)L.unshift(t(entrar))}else if(S.week>0&&!v.cu)L.push(t(entrar))}
   if(regaloOk())L.unshift(['rg','regalo','Regalo de '+regaloDe(),'Te espera bajo el árbol. Tócalo para abrirlo',ir(0,abreN)]);
   if(S.energy<tired(ACT.solo.e))L.unshift(['en','energia','Tu jugador está agotado','Recupera energía para seguir jugando',ir(0,energia)]);
   const vi=v.vi=v.vi||{};let nuevo=0;for(const a of L)if(!vi[a[0]]){vi[a[0]]=1;nuevo=1}for(const k in vi)if(!L.some(a=>a[0]==k))delete vi[k];if(nuevo)chime();
@@ -203,7 +210,7 @@ function diaP(){const C=globalThis.Compras,L=C?C.lista():[],n=[segT(),el('p','te
 const REDES=[['Sitio web','https://sooustudio.com.mx/','<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3.500 6 3.500 9s-.5 6-3.500 9c-3-3-3.500-6-3.500-9S9 6 12 3z"/>']];
 const redes=()=>el('div','redes',...REDES.map(([n,u,p])=>{const b=el('button');b.innerHTML=SVG(p);b.setAttribute('aria-label',n);b.title=n;b.onclick=()=>window.open(u,'_blank');return b}));
 const cabeza=(t,f)=>{const x=el('button');x.id='cerrar';x.innerHTML=SVG('<path d="M6 6l12 12M18 6 6 18"/>');x.setAttribute('aria-label','Cerrar');x.onclick=f;return el('div','top',el('h2','',t),x)};
-function jugar(){enMenu=0;tab='hoy';beep(520,.07);refresh();$('body').scrollTop=0;if(S)resume()}
+function jugar(){protege();enMenu=0;tab='hoy';beep(520,.07);refresh();$('body').scrollTop=0;if(S)resume()}
 const alMenu=()=>{if(busy||paused||playing)return;save(1);enMenu=1;tab='hoy';refresh()};
 const sonBox=()=>el('div','',el('h3','','Sonido'),el('div','seg',...['Apagado','Encendido'].map((n,i)=>{const b=el('button','',n);b.id='son-'+i;b.setAttribute('aria-pressed',i==(S.snd?1:0));b.onclick=()=>{S.snd=i;beep(500,.06);save();refresh()};return b})));
 function ajustes(){const m=btn('Ir al menú principal',alMenu,'alt'),r=S&&btn('Empezar de nuevo',reset,'alt');m.id='almenu';return[...(S?[sonBox(),musBox(),difBox()]:[]),...cuentaBox(),S||!Cuenta.activa?el('h3','','Partida'):'',S?'':Cuenta.activa?'':el('p','','Todavía no empiezas tu carrera.'),enMenu?'':m,r||'',legal(),el('p','nota pie','Versión '+VER)]}
@@ -211,7 +218,7 @@ function menuP(){$('dock').querySelector('.top')?.remove();$('avisos').replaceCh
   if(enMenu=='ajustes'){$('dock').prepend(cabeza('Configuración',()=>{if(busy||paused)return;enMenu=1;refresh()}));$('body').replaceChildren(...ajustes());return}
   const j=btn('Jugar',()=>{if(!paused&&!busy)jugar()},'grande'),c=btn('Configuración',()=>{if(paused||busy)return;enMenu='ajustes';refresh();$('body').scrollTop=0},'claro'),D=Cuenta.dentro,n=[j];j.id='jugar';c.id='config';
   j.append(el('small','',S?S.nick+', semana '+(S.week+1):'Empieza tu carrera'));
-  if(Cuenta.activa&&!D){const b=el('button','btn google');b.id='recupera';b.innerHTML=G_;b.append(el('span','','Iniciar sesión'));b.onclick=entrar;n.push(b)}
+  if(Cuenta.activa&&!D){const b=el('button','btn google');b.id='recupera';b.innerHTML=G_;b.append(el('span','','Iniciar sesión'));b.onclick=entrar;n.push(b);if(S&&web())n.push(el('p','quien ojo','Tu partida solo está en este navegador. Inicia sesión para no perderla.'))}
   const app=Cuenta.nativo()&&Capacitor.getPlatform()=='android',x=app&&btn('Salir',async()=>{if(paused||busy)return;save(1);await wait(300);Capacitor.registerPlugin('App').exitApp()},'claro');if(x)x.id='salirapp';
   n.push(el('div','fila',c,x||''));if(D)n.push(el('p','quien','Sesión iniciada: '+(Cuenta.correo||'tu cuenta')));n.push(redes());$('body').replaceChildren(...n)}
 const PAN={
