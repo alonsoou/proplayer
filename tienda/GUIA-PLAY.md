@@ -52,7 +52,7 @@ TU EQUIPO
 • Consigue patrocinios y mejora la casa del club.
 • Prepara la táctica y pelea por los trofeos.
 
-Se juega en vertical y sin registro. Incluye anuncios opcionales: solo se reproducen si tú los pides, a cambio de un premio dentro del juego. También hay compras opcionales de diamantes, que abren sobres con cartas al azar; las probabilidades se muestran antes de comprar. Los equipos y las marcas son ficticios.
+Se juega en vertical. Puedes jugar sin registrarte, o entrar con Google para no perder tu partida. Incluye anuncios opcionales: solo se reproducen si tú los pides, a cambio de un premio dentro del juego. También hay compras opcionales de diamantes, que abren sobres con cartas al azar; las probabilidades se muestran antes de comprar. Los equipos y las marcas son ficticios.
 ```
 
 **Imágenes** (carpeta `tienda/`)
@@ -97,7 +97,7 @@ Lo que recopila es el sistema de anuncios de Google. Compara con la [lista ofici
 - ¿Recopila o comparte datos? Sí
 - ¿Se cifran en tránsito? Sí
 - ¿Permite crear una cuenta? **Sí**, con OAuth («Entrar con Google»). Es opcional.
-- Enlace para borrar la cuenta : `https://sooustudio.com.mx/borrar-cuenta.html`
+- Enlace para borrar la cuenta: `https://sooustudio.com.mx/borrar-cuenta.html`
 
 Marca estos tipos como **recopilados y compartidos**, con los fines de publicidad, analíticas y prevención de fraudes:
 
@@ -119,7 +119,9 @@ Por la cuenta de Google, marca además como **recopilados, no compartidos, opcio
 2. Acepta la firma de apps de Google Play.
 3. Sube `be-a-pro-1.10.1.aab`.
 4. Agrega tu correo como probador, abre el enlace en tu teléfono e instala.
-5. Juega un rato. Revisa que guarde la partida al cerrar y que el anuncio de prueba dé el premio.
+5. Juega un rato. Revisa que guarde la partida al cerrar.
+6. **No toques los anuncios de esta versión**: son reales, y tocar los tuyos puede costar la cuenta de AdMob. Registra antes tu teléfono en AdMob, **Configuración, Dispositivos de prueba**.
+7. Para que «Entrar con Google» funcione al instalar desde Play: copia el **SHA-1 de la clave de firma de apps** (sección de integridad o firma de la app) y crea con él un tercer cliente Android en Google Cloud, con el paquete `com.sooustudio.beapro`.
 
 Al subir el primer archivo queda fijo el identificador `com.sooustudio.beapro`.
 
@@ -166,7 +168,7 @@ Anota lo que te digan y lo que corriges: Google lo pregunta al pedir acceso a pr
 ## 6. Antes de lanzar al público
 
 - [x] Código de la app de AdMob (lleva `~`).
-- [ ] Poner el código del anuncio con premio (lleva `/`). **Este archivo trae anuncios de prueba, que no pagan**: sirven para la prueba, no para el lanzamiento.
+- [x] Código del anuncio con premio (lleva `/`). El `.aab` ya trae anuncios reales.
 - [ ] Publicar en AdMob el mensaje de consentimiento.
 - [ ] Verificar la app en AdMob con `app-ads.txt`.
 - [ ] Subir el nuevo archivo, con `versionCode` mayor.
