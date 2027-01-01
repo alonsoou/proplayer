@@ -26,12 +26,13 @@ jobs:
           for v in EQUIPO LLAVE_ID EMISOR LLAVE; do [ -n "${!v}" ] || { echo "::error::Falta un secreto: $v"; exit 1; }; done
           umask 077; printf '%s\n' "$LLAVE" > "$RUNNER_TEMP/llave.p8"
       - run: npm ci && npm run sync
+      # Se archiva sin firmar: con una cuenta nueva, sin iPhones registrados, Xcode no puede crear el perfil de desarrollo.
+      # La firma vacía solo deja escrito el permiso de Apple; la firma real de tienda se pone al enviar.
       - name: Archiva
         run: |
           set -o pipefail
-          xcodebuild archive -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" -allowProvisioningUpdates \
-            -authenticationKeyPath "$RUNNER_TEMP/llave.p8" -authenticationKeyID "$LLAVE_ID" -authenticationKeyIssuerID "$EMISOR" \
-            DEVELOPMENT_TEAM="$EQUIPO" CODE_SIGN_IDENTITY="Apple Development" CURRENT_PROJECT_VERSION=${{ github.run_number }} | tail -30
+          xcodebuild archive -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION=${{ github.run_number }} | tail -15
+          codesign -f -s - --entitlements ios/App/App/App.entitlements "$RUNNER_TEMP/App.xcarchive/Products/Applications/App.app"
       - name: Envía a App Store Connect
         run: |
           cat > "$RUNNER_TEMP/opciones.plist" <<FIN
