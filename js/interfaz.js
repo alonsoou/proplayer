@@ -19,7 +19,7 @@ function card(nodes,ops=['Continuar']){return new Promise(r=>{paused=true;const 
 const say=(t,x,ops)=>card([el('h2','',t),el('p','',x)],ops);
 
 /* ================= Guardado: navegador y nube ================= */
-const KEY='modo-leyenda-v1',VER='1.12.0'; /* igual que versionName en android/app/build.gradle */
+const KEY='modo-leyenda-v1',VER='1.12.1'; /* igual que versionName en android/app/build.gradle */
 let cloud=null,cloudBusy=false,cloudT=0;
 const pack=()=>{S.t=Date.now();return JSON.stringify(S)};
 /* En el navegador: si otra pestaña ya guardó, esta quedó atrasada. Deja de guardar y se recarga al volver a ella */
@@ -376,11 +376,12 @@ function playMatch(M){return new Promise(res=>{const pr=M.mode=='practica',ofi=M
   function log(e){const d=el('div',e.s?'b':'g',M.t+'′ '+e.m);feed.prepend(d);while(feed.children.length>7)feed.lastChild.remove()}
   function ev(e){place(e);if(e){ping.x=e.x;ping.y=e.y;ping.t=0;ping.c=e.s?'#ff8a70':'#fff';log(e);reac(e);beep(e.s?230:560,.08,.03,'triangle')}head()}
   let acc=0,ended=false,tim=null;head();place();
-  function ask(){document.querySelectorAll('.blanco').forEach(b=>b.remove());if(O)O.haz('duda',pick(['¿Qué hago?','Piensa, piensa...','Hay que decidir']),99);const D=M.dec,opts=el('div','opts'),pc=i=>Math.round(decP(M,D.s[i])*100)+'% de éxito';ctl.hidden=true;const go=(i,h)=>{tim=null;dec.replaceChildren();ctl.hidden=false;ev(decide(M,i,h));chime(M.evs.at(-1).k=='bien')};
-   opts.append(...[1,2].map(i=>btn(el('span','',D.s[i][0],el('small','',pc(i)+(i==2?', mucho en juego':''))),()=>go(i-1),i==1?'alt':'')));
-   if(D.z)opts.append(btn(el('span','','Jugada de reflejos',el('small','','Nivel '+refN(M)+' de 10')),()=>{const b=el('button'),z=el('i'),m=el('b');b.id='tim';b.setAttribute('aria-label','Toca cuando la marca blanca esté en la zona amarilla');const a=R(.2,.8-D.z);z.style.cssText=`left:${a*100}%;width:${D.z*100}%`;b.append(z,m);let done=0;const hit=()=>{if(done||!tim)return;done=1;const p=tim.p;tim.stop=1;const ok=p>=a-.012&&p<=a+D.z+.012;b.style.background=ok?'#1f7d55':'#b3341f';setTimeout(()=>go(2,ok),450)};b.onpointerdown=e=>{e.preventDefault();hit()};b.onclick=hit;dec.replaceChildren(el('b','','Toca en la zona amarilla'),b);b.focus({preventScroll:true});tim={t:0,p:0,m,v:refV(M),hit}},'sun'));
-   dec.replaceChildren(el('b','',D.s[0]),opts)}
-  playing=dt=>{horaR=.055*speed;paint(dt);if(O)O.tick(dt);if(ended)return;if(O&&!M.dec&&speed<4&&(tb-=dt)<0){tb=R(3.2,5.5);blanco()}if(tim&&!tim.stop){tim.t+=dt*tim.v;const q=tim.t%2;tim.p=q>1?2-q:q;tim.m.style.left=tim.p*100+'%';if(tim.t>10*tim.v)tim.hit()}if(M.dec)return;acc+=dt*speed;if(acc>.85){acc=0;const e=stepMatch(M);if(M.dec)ask();else ev(e);if(M.over)setTimeout(end,900)}};
+  /* El momento clave es siempre la jugada de reflejos. La marca espera medio segundo para que nadie la toque sin querer */
+  function ask(){document.querySelectorAll('.blanco').forEach(b=>b.remove());if(O)O.haz('juega',pick(['¡Ahora o nunca!','¡Concentrado!','¡Esta es la mía!']),99);const D=M.dec,b=el('button'),z=el('i'),m=el('b'),a=R(.2,.8-D.z);ctl.hidden=true;
+   b.id='tim';b.setAttribute('aria-label','Toca cuando la marca blanca esté en la zona amarilla');z.style.cssText=`left:${a*100}%;width:${D.z*100}%`;b.append(z,m);
+   const go=h=>{tim=null;dec.onpointerdown=null;dec.replaceChildren();ctl.hidden=false;ev(decide(M,2,h));chime(h)},hit=()=>{if(!tim||tim.stop||tim.t<0)return;const p=tim.p;tim.stop=1;const ok=p>=a-.012&&p<=a+D.z+.012;b.style.background=ok?'#1f7d55':'#b3341f';setTimeout(()=>go(ok),350)};
+   dec.onpointerdown=e=>{e.preventDefault();hit()};b.onclick=hit;dec.replaceChildren(el('b','',D.s[0]),b,el('small','','Toca cuando llegue a lo amarillo. Nivel '+refN(M)+' de 10'));b.focus({preventScroll:true});beep(700,.08,.05,'triangle');const v=refV(M);tim={t:-.5*v,p:0,m,v,hit}}
+  playing=dt=>{horaR=.055*speed;paint(dt);if(O)O.tick(dt);if(ended)return;if(O&&!M.dec&&speed<4&&(tb-=dt)<0){tb=R(3.2,5.5);blanco()}if(tim&&!tim.stop){tim.t+=dt*tim.v;const q=Math.max(0,tim.t)%2;tim.p=q>1?2-q:q;tim.m.style.left=tim.p*100+'%';if(tim.t>8*tim.v)tim.hit()}if(M.dec)return;acc+=dt*speed;if(acc>.85){acc=0;const e=stepMatch(M);if(M.dec)ask();else ev(e);if(M.over)setTimeout(end,900)}};
   async function end(){if(ended)return;ended=true;head();dec.replaceChildren();ctl.hidden=true;document.querySelectorAll('.blanco').forEach(b=>b.remove());if(O){O.haz(M.win?'celebra':'sufre',M.win?'¡Ganamos!':'La siguiente es nuestra',99);if(M.win){O.amor(8);confetti()}}const o=finishMatch(M);save();if(big){mood3d=M.win?0:1;if(M.win)confetti()}chime(M.win);await wait(calm?0:big?1700:1500);
    const kd=M.club?[]:[el('div','chips',el('span','','Calificación '+M.ra),el('span','',M.kda.join(' / ')))];
    const ad=M.dv!=null&&adFree('p')?adPts(M):0,pick=await card([el('h2','',M.win?'Victoria':'Derrota'),el('div','big '+(M.win?'good':'bad'),M.k[0]+' : '+M.k[1]),...kd,...o.map(x=>el('p',x[1]?'good':'bad',x[0])),M.dv!=null&&rankBox()].filter(Boolean),ad>0?['Continuar',M.win?'Ver anuncio: +'+ad+' puntos':'Ver anuncio y no perder puntos']:undefined);

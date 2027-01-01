@@ -33,7 +33,7 @@ Empiezas en un cuarto prestado, con una compu vieja y muchas ganas. ¿Hasta dón
 Be a Pro es un juego de gestión acogedor en 3D sobre la vida de un jugador de esports. Sube de rango, haz directos, consigue que un equipo te fiche y, cuando estés listo, funda el tuyo.
 
 TU CARRERA
-• Juega clasificatorias y toma decisiones en plena partida.
+• Juega clasificatorias y demuestra tus reflejos en plena partida.
 • Entrena tu puntería, estudia videos y cuida tu energía.
 • Haz pruebas con equipos, firma contratos y compite cada temporada.
 
@@ -117,7 +117,7 @@ Por la cuenta de Google, marca además como **recopilados, no compartidos, opcio
 
 1. **Pruebas, Prueba interna, Crear versión.**
 2. Acepta la firma de apps de Google Play.
-3. Sube `be-a-pro-1.12.0.aab`.
+3. Sube `be-a-pro-1.12.1.aab`.
 4. Agrega tu correo como probador, abre el enlace en tu teléfono e instala.
 5. Juega un rato. Revisa que guarde la partida al cerrar.
 6. **No toques los anuncios de esta versión**: son reales, y tocar los tuyos puede costar la cuenta de AdMob. Registra antes tu teléfono en AdMob, **Configuración, Dispositivos de prueba**.

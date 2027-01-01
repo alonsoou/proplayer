@@ -223,7 +223,7 @@ function newMatch(o){ /* o:{mode,na,nb,ca,cb,pa,pb,opp,me,plan,ost,rosA,rosB} */
 const pwin=(M,x=0)=>lgs((M.d+M.day)/17+M.g*.085+x);
 const LP3=[[[.16,.55],[.12,.18],[.5,.12]],[[.36,.64],[.5,.5],[.64,.36]],[[.5,.88],[.84,.84],[.88,.5]]];
 function stepMatch(M){if(M.over||M.dec)return null;M.t++;const t=M.t;
-  if((t==5||t==13||t==21)&&M.dn<3){const ph=M.dn,s=pick((M.club?KSIT:SIT)[ph]);M.dec={ph,s,z:cl((.15+(M.mec-M.opp+12)/200)*dif().z*(1-M.nr*.45),.14,.42)*(M.club?0:1)};return null}
+  if((t==5||t==13||t==21)&&M.dn<3){const ph=M.dn,s=pick((M.club?KSIT:SIT)[ph]);M.dec={ph,s,z:cl((.15+(M.mec-M.opp+12)/200)*dif().z*(1-M.nr*.45),.14,.42)};return null}
   const a=Math.random()<pwin(M),s=a?0:1,q=s?-1:1,nm=[M.na,M.nb][s];let e;
   const kill=n=>{M.k[s]+=n;M.g+=q*.45*n;for(let i=0;i<n;i++)if(!M.club&&Math.random()<.32){if(a){if(Math.random()<.45){M.kda[0]++;M.ra+=.17}else{M.kda[2]++;M.ra+=.08}}else{M.kda[1]++;M.ra-=.16}}};
   const tower=()=>{const T=M.tw[1-s],l=pick([0,1,2].filter(i=>T[i]>0).concat(T[1]>0?[1]:[]));if(l==null)return 0;T[l]--;M.g+=q*.7;return[l,3-T[l]]};
@@ -238,11 +238,12 @@ function stepMatch(M){if(M.over||M.dec)return null;M.t++;const t=M.t;
   if(M.over)M.g=M.win?Math.max(M.g,2):Math.min(M.g,-2);
   if(M.over)M.ra=cl(M.ra+(M.win?.6:-.45)+(M.club?0:(M.mep-M.opp)*.035)+R(-.35,.35),1,10);M.evs.push(e);return e}
 const decP=(M,o)=>cl(.56+dif().p+o[2]+((M.st?M.st[o[1]]:50)-M.opp)/110,.08,.93);
-/* i=0/1 opciones; i=2 jugada de reflejos con hit: acertarla vale mucho más que cualquier decisión (REF.g de golpe y REF.d para el resto de la partida) y fallarla (REF.f) cuesta poco más que una normal */
-const REF={g:8,d:15,f:2.6};
-function decide(M,i,hit){const D=M.dec;M.dec=null;M.dn++;let ok,v;if(i==2){ok=hit;v=ok?REF.g:REF.f/.8;if(ok)M.d+=REF.d}else{const o=D.s[1+i];ok=Math.random()<decP(M,o);v=o[3]}
+/* En la partida siempre se juega i=2; i=0/1 solo los usa la simulación. i=2 jugada de reflejos con hit: acertarla vale mucho más que cualquier decisión (REF.g de golpe y REF.d para el resto de la partida) y fallarla (REF.f) cuesta poco más que una normal.
+   Con tu propio club vale menos (REFK): acertar la mitad deja las mismas victorias que tenían las decisiones */
+const REF={g:8,d:15,f:2.6},REFK={g:4,d:3,f:2.6};
+function decide(M,i,hit){const D=M.dec;M.dec=null;M.dn++;let ok,v;if(i==2){const F=M.club?REFK:REF;ok=hit;v=ok?F.g:F.f/.8;if(ok)M.d+=F.d}else{const o=D.s[1+i];ok=Math.random()<decP(M,o);v=o[3]}
   M.g+=ok?v:-v*.8;M.ra+=(ok?.32:-.3)*(v>1.7?1.7:1);if(ok&&v>1.7){const n=i==2?3:1;M.k[0]+=n;if(!M.club)M.kda[0]+=n}if(!ok&&v>1.7){M.k[1]++;if(!M.club)M.kda[1]++}
-  const e={k:ok?'bien':'mal',s:ok?0:1,x:.5,y:.5,m:ok&&i==2?pick(['¡Jugadón! Tres bajas seguidas','¡Reflejos de campeón!','¡Tú solo contra tres!']):ok?pick(['¡Salió perfecto!','Decisión de crack','El equipo responde']):pick(['No salió','Te leyeron la jugada','Error caro']),dec:1};M.g=cl(M.g,-12,12);M.evs.push(e);return e}
+  const e={k:ok?'bien':'mal',s:ok?0:1,x:.5,y:.5,m:ok&&i==2?pick(['¡Jugadón! Tres bajas seguidas','¡Reflejos de campeón!',M.club?'¡Tu equipo los barrió!':'¡Tú solo contra tres!']):ok?pick(['¡Salió perfecto!','Decisión de crack','El equipo responde']):pick(['No salió','Te leyeron la jugada','Error caro']),dec:1};M.g=cl(M.g,-12,12);M.evs.push(e);return e}
 function autoMatch(M){let g=0;while(!M.over&&g++<200){if(M.dec){const a=decP(M,M.dec.s[1])*1.8*M.dec.s[1][3],b=decP(M,M.dec.s[2]);decide(M,(b*1.8-.8)*M.dec.s[2][3]>(decP(M,M.dec.s[1])*1.8-.8)*M.dec.s[1][3]?1:0)}stepMatch(M)}return M}
 
 function soloMatch(){const o=oppAt(S.lp),me=myPow(),os=[0,0,0,0].map(()=>o+R(-5,5)),op=o+R(-4,4);
