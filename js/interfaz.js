@@ -19,7 +19,7 @@ function card(nodes,ops=['Continuar']){return new Promise(r=>{paused=true;const 
 const say=(t,x,ops)=>card([el('h2','',t),el('p','',x)],ops);
 
 /* ================= Guardado: navegador y nube ================= */
-const KEY='modo-leyenda-v1',VER='1.11.1'; /* igual que versionName en android/app/build.gradle */
+const KEY='modo-leyenda-v1',VER='1.12.0'; /* igual que versionName en android/app/build.gradle */
 let cloud=null,cloudBusy=false,cloudT=0;
 const pack=()=>{S.t=Date.now();return JSON.stringify(S)};
 /* En el navegador: si otra pestaña ya guardó, esta quedó atrasada. Deja de guardar y se recarga al volver a ella */

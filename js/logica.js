@@ -314,8 +314,8 @@ function compraPro(id){const c=col(),p=precioPro(id);if(c.c[id]||c.dia<p)return 
 const DIARIO=[{dia:20},{dia:30},{dia:40},{sob:1},{dia:60},{dia:80},{dia:100,soe:1}];
 const diarioOk=()=>col().dd<diaR();
 function cobraDiario(){const c=col();if(!diarioOk())return null;const i=c.dn%7,g=DIARIO[i];for(const k in g)c[k]+=g[k];c.dd=diaR();c.dn++;return{i,g}}
-/* ================= Navidad: del 1 de diciembre al 6 de enero, según la fecha del teléfono ================= */
-let NAVI=(d=>d.getMonth()==11||d.getMonth()==0&&d.getDate()<7)(new Date());
+/* ================= Navidad: solo en diciembre, según la fecha del teléfono ================= */
+let NAVI=new Date().getMonth()==11;
 /* Quién dejó los regalos del árbol: primero tus patrocinadores y luego marcas que quieren conocerte */
 const marcasN=()=>[...new Set([...(S&&(S.C||S.K)?conMarcas().sp.map(s=>s.n):[]),...SPN.map(s=>s[0])])].filter(n=>SPN.some(s=>s[0]==n)).slice(0,4);
 /* Un regalo por día real */
