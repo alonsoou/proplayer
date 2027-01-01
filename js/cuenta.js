@@ -1,5 +1,5 @@
 "use strict";
-/* ================= Cuenta: inicio de sesión con Google y partida en la nube =================
+/* ================= Cuenta: inicio de sesión con Google (en iPhone, con Apple) y partida en la nube =================
    Habla con Supabase por HTTP, sin bibliotecas. La llave es pública: cada quien solo puede leer y escribir su propia fila (servidor/partidas.sql).
    GOOGLE es el identificador de cliente «Aplicación web» de Google Cloud; es público. Si se deja vacío, la cuenta no aparece en el juego */
 const Cuenta=(()=>{
@@ -9,6 +9,7 @@ const Cuenta=(()=>{
   /* Huella de lo jugado, sin la hora ni los avisos vistos: abrir y cerrar el juego no cuenta como avance */
   const huella=o=>{const{t,av,...r}=o,s=JSON.stringify(r,(k,v)=>v&&typeof v=='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort(([a],[b])=>a<b?-1:1)):v);let a=5381,b=52711;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=a*33^c;b=b*31^c}return(a>>>0).toString(36)+(b>>>0).toString(36)};
   const nativo=()=>!!globalThis.Capacitor?.isNativePlatform?.();
+  const apple=()=>nativo()&&Capacitor.getPlatform()=='ios';let hojaA=null;const hoja=nonce=>(hojaA=hojaA||Capacitor.registerPlugin('EntrarApple')).entrar({nonce});
   const error=(c,m)=>Object.assign(Error(m||c),{codigo:c});
   async function pide(ruta,{metodo='POST',cuerpo,auth=true,sigue=false}={}){const h={apikey:LLAVE,'Content-Type':'application/json'};if(auth)h.Authorization='Bearer '+await token();
     const b=cuerpo===undefined?undefined:JSON.stringify(cuerpo),corte=new AbortController(),reloj=setTimeout(()=>corte.abort(),20e3);let r;
@@ -26,11 +27,11 @@ const Cuenta=(()=>{
   const hex_=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
   async function sello(){const n=hex_(crypto.getRandomValues(new Uint8Array(24)));return[n,hex_(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(n)))]}
   const carga=u=>new Promise((ok,no)=>{if(globalThis.google?.accounts?.id)return ok();const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>{s.remove();no(error('red'))};document.head.append(s)});
-  const canjea=async(id_token,nonce)=>{abre(await pide('/auth/v1/token?grant_type=id_token',{auth:false,cuerpo:{provider:'google',id_token,nonce}}),0)};
+  const canjea=async(id_token,nonce,provider='google')=>{abre(await pide('/auth/v1/token?grant_type=id_token',{auth:false,cuerpo:{provider,id_token,nonce}}),0)};
   let plugin=null;
   const plug=async()=>{if(!plugin){const p=Capacitor.registerPlugin('SocialLogin');await p.initialize({google:{webClientId:GOOGLE,skipAuthOnlyAuthorizationAfterSignIn:true}});plugin=p}};
   /* También si la sesión venía de otra vez que se abrió el juego */
-  const suelta=()=>{if(nativo())plug().then(()=>plugin.logout({provider:'google'})).catch(()=>{})};
+  const suelta=()=>{if(nativo()&&!apple())plug().then(()=>plugin.logout({provider:'google'})).catch(()=>{})};
   /* Entrar por el navegador: la página entrar.html recibe solo la huella del sello y regresa con el pase de Google.
      Sin el sello, que nunca sale del teléfono, ese pase no sirve para nada */
   const KS='be-a-pro-sello',App=nativo()?Capacitor.registerPlugin('App'):null;let vuelve=null,pend=null;
@@ -38,10 +39,14 @@ const Cuenta=(()=>{
     let r;try{await canjea(t,n);r=[0]}catch(e){r=[1,e]}if(vuelve)vuelve[r[0]]?.(r[1]);else pend=r}
   if(App){App.addListener('appUrlOpen',e=>regresa(e.url));App.getLaunchUrl?.().then(r=>r?.url&&regresa(r.url)).catch(()=>{})}
   return{
-    get activa(){return!!GOOGLE&&!globalThis.claude&&(!nativo()||Capacitor.getPlatform()=='android')},get dentro(){return!!ses},get correo(){return ses?.correo||''},get base(){return ses?.b||0},igual:o=>!!ses?.h&&ses.h==huella(o),mismas:(a,b)=>huella(a)==huella(b),alDia(o,b){if(ses)pon({...ses,b,h:huella(o)})},nativo,
+    get activa(){return!!GOOGLE&&!globalThis.claude},get apple(){return apple()},get marca(){return apple()?'Apple':'Google'},get dentro(){return!!ses},get correo(){return ses?.correo||''},get base(){return ses?.b||0},igual:o=>!!ses?.h&&ses.h==huella(o),mismas:(a,b)=>huella(a)==huella(b),alDia(o,b){if(ses)pon({...ses,b,h:huella(o)})},nativo,
     /* En el teléfono: la hoja de cuentas de Android */
     async entraNativo(){const[n,h]=await sello();await plug();
       const r=await plugin.login({provider:'google',options:{nonce:h,style:'standard'}}),t=r?.result?.idToken;if(!t)throw error('google');await canjea(t,n)},
+    /* En iPhone: la hoja de Apple */
+    async entraApple(){const[n,h]=await sello(),r=await hoja(h);if(!r?.idToken)throw error('apple');await canjea(r.idToken,n,'apple')},
+    /* Antes de borrar la cuenta se retira el permiso en Apple; para eso Apple pide confirmar otra vez */
+    async sueltaApple(){const[,h]=await sello(),r=await hoja(h);if(r?.codigo)await pide('/functions/v1/apple-baja',{cuerpo:{codigo:r.codigo}})},
     async entraNavegador(){const[n,h]=await sello();localStorage.setItem(KS,JSON.stringify({n,t:Date.now()}));const{id}=await App.getInfo();window.open('https://sooustudio.com.mx/entrar.html#n='+h+'&a='+id,'_blank')},
     alVolver(bien,mal){vuelve=[bien,mal];if(pend){const r=pend;pend=null;vuelve[r[0]](r[1])}},
     /* Para entrar.html: el botón con el sello que mandó la app */

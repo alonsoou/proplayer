@@ -1,0 +1,45 @@
+name: TestFlight
+# Firma la app de iPhone y la envía a App Store Connect. Se lanza a mano: Actions, TestFlight, Run workflow.
+# Necesita cuatro secretos del repositorio: APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID y ASC_KEY_P8.
+on: workflow_dispatch
+permissions:
+  contents: read
+concurrency:
+  group: testflight
+jobs:
+  enviar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      EQUIPO: ${{ secrets.APPLE_TEAM_ID }}
+      LLAVE_ID: ${{ secrets.ASC_KEY_ID }}
+      EMISOR: ${{ secrets.ASC_ISSUER_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - name: Prepara la llave
+        env:
+          LLAVE: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          for v in EQUIPO LLAVE_ID EMISOR LLAVE; do [ -n "${!v}" ] || { echo "::error::Falta un secreto: $v"; exit 1; }; done
+          umask 077; printf '%s\n' "$LLAVE" > "$RUNNER_TEMP/llave.p8"
+      - run: npm ci && npm run sync
+      - name: Archiva
+        run: |
+          set -o pipefail
+          xcodebuild archive -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/llave.p8" -authenticationKeyID "$LLAVE_ID" -authenticationKeyIssuerID "$EMISOR" \
+            DEVELOPMENT_TEAM="$EQUIPO" CODE_SIGN_IDENTITY="Apple Development" CURRENT_PROJECT_VERSION=${{ github.run_number }} | tail -30
+      - name: Envía a App Store Connect
+        run: |
+          cat > "$RUNNER_TEMP/opciones.plist" <<FIN
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>destination</key><string>upload</string><key>signingStyle</key><string>automatic</string><key>teamID</key><string>$EQUIPO</string><key>manageAppVersionAndBuildNumber</key><false/></dict></plist>
+          FIN
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/opciones.plist" -exportPath "$RUNNER_TEMP/envio" -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/llave.p8" -authenticationKeyID "$LLAVE_ID" -authenticationKeyIssuerID "$EMISOR"
+      - if: always()
+        run: rm -f "$RUNNER_TEMP/llave.p8"

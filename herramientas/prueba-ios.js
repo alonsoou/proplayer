@@ -7,9 +7,10 @@ if(segunda)localStorage.removeItem('modo-leyenda-v1');
 Capacitor.registerPlugin=(n,...x)=>{const p=reg(n,...x);return n!='AdMob'?p:new Proxy(p,{get:(t,k)=>k=='requestConsentInfo'?async()=>({canRequestAds:true,status:'NOT_REQUIRED'}):k=='trackingAuthorizationStatus'&&!segunda?async()=>({status:'denied'}):t[k]})};
 addEventListener('error',e=>log('error',e.message));addEventListener('unhandledrejection',e=>log('rechazo',String(e.reason&&e.reason.message||e.reason)));
 addEventListener('load',async()=>{await w(4000);const $1=s=>document.querySelector(s);
- if(segunda){log('restaurada',S&&S.nick,S&&S.energy);return}
+ if(segunda){log('restaurada',S&&S.nick,S&&S.energy);$1('#jugar').click();return}
  log('arranque',Capacitor.getPlatform(),innerWidth,innerHeight,getComputedStyle(document.getElementById('hud')).top);
- const i=$1('#nick');i.value='Krill';i.oninput();[...document.querySelectorAll('.btn')].find(b=>b.textContent=='Empezar mi carrera').click();await w(1500);$1('#card .btn').click();await w(6000);
+ log('apple',!!$1('#recupera.apple'));await Promise.race([Capacitor.registerPlugin('EntrarApple').entrar({nonce:''}).catch(e=>log('hoja',e.code)),w(3000)]);
+ $1('#jugar').click();await w(1500);const i=$1('#nick');i.value='Krill';i.oninput();[...document.querySelectorAll('.btn')].find(b=>b.textContent=='Empezar mi carrera').click();await w(1500);$1('#card .btn').click();await w(6000);
  S.energy=20;__g.refresh();localStorage.setItem('ci','2');log('jugando',S.nick);
  for(let k=0;k<60&&!Anuncios.listo();k++)await w(1000);log('anuncio listo',Anuncios.listo());
  if(Anuncios.listo()){$1('#vit').click();await w(1500);$1('#card .btn').click();log('anuncio pedido')}

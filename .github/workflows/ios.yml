@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   simulador:
-    name: Juega en el simulador y compila para iPhone real
+    name: Juega en el simulador
     runs-on: macos-26
     timeout-minutes: 45
     steps:
@@ -21,7 +21,6 @@ jobs:
       - run: npm ci && npm run web
       - run: |
           cp herramientas/prueba-ios.js www/js/prueba.js
-          sed -i '' 's#<script src="js/config.js">#<script src="js/prueba.js"></script><script src="js/config.js">#' www/index.html
           npx cap sync ios
       - run: |
           set -o pipefail
@@ -39,17 +38,25 @@ jobs:
           for i in $(seq 1 90); do grep -q "anuncio pedido\|listo\",false" capturas/registro-1.txt && break; sleep 1; done; sleep 12; foto 3-anuncio
           xcrun simctl terminate $ID $A; sleep 2; abrir 2; sleep 14; foto 4-restaurada; sleep 10; foto 5-permiso
           sips -Z 1100 capturas/*.png >/dev/null; grep -h PRUEBA capturas/*.txt || true
-          grep -q 'jugando' capturas/registro-1.txt; grep -q 'restaurada.*Restaurado' capturas/registro-2.txt; ! grep -hE 'PRUEBA.*(error|rechazo)' capturas/*.txt
+          grep -q 'jugando' capturas/registro-1.txt; grep -q 'apple.*true' capturas/registro-1.txt; grep -q 'hoja.*SELLO' capturas/registro-1.txt; grep -q 'restaurada.*Restaurado' capturas/registro-2.txt; ! grep -hE 'PRUEBA.*(error|rechazo)' capturas/*.txt
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: capturas-iphone, path: capturas }
-      - if: always()
-        name: Compila para iPhone real, sin firmar
+  telefono:
+    name: Compila para iPhone real
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Compila para iPhone real, sin firmar
         run: |
           set -o pipefail
           npm run sync
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath dd CODE_SIGNING_ALLOWED=NO build | tail -15
           APP=dd/Build/Products/Release-iphoneos/App.app
           test -f $APP/PrivacyInfo.xcprivacy && test -f $APP/public/index.html
-          if grep -q prueba.js $APP/public/index.html; then echo 'La prueba se coló en la app'; exit 1; fi
+          if [ -f $APP/public/js/prueba.js ]; then echo 'La prueba se coló en la app'; exit 1; fi
           du -sh $APP
