@@ -42,8 +42,8 @@ jobs:
           abrir 1; espera 1 'Loading app' 120; foto 1a-inicio; sleep 1; foto 1b-inicio; sleep 1; foto 1c-inicio; sleep 12; foto 2-juego; espera 1 jugando 120
           for i in $(seq 1 90); do grep -q "anuncio pedido\|listo\",false" capturas/registro-1.txt && break; sleep 1; done; sleep 12; foto 3-anuncio
           T 60 xcrun simctl terminate $ID $A; sleep 2; abrir 2; espera 2 'restaurada' 120; sleep 5; foto 4-restaurada; sleep 10; foto 5-permiso
-          sips -Z 1100 capturas/*.png >/dev/null; grep -h PRUEBA capturas/*.txt || true
-          grep -q 'jugando' capturas/registro-1.txt; grep -q 'apple.*true' capturas/registro-1.txt; grep -q 'hoja.*SELLO' capturas/registro-1.txt; grep -q 'restaurada.*Restaurado' capturas/registro-2.txt; ! grep -hE 'PRUEBA.*(error|rechazo)' capturas/*.txt
+          sips -Z 1100 capturas/*.png >/dev/null; grep -hE 'PRUEBA|UMP|Publisher misconf' capturas/*.txt || true
+          grep -q 'jugando' capturas/registro-1.txt; grep -q 'apple.*true' capturas/registro-1.txt; grep -q 'hoja.*SELLO' capturas/registro-1.txt; grep -q 'PRUEBA.*tienda' capturas/registro-1.txt; grep -q 'restaurada.*Restaurado' capturas/registro-2.txt; ! grep -hE 'PRUEBA.*(error|rechazo)' capturas/*.txt
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: capturas-iphone, path: capturas }

@@ -2,10 +2,11 @@ import UIKit
 import Capacitor
 import AuthenticationServices
 
-/// Pantalla del juego. Registra el inicio de sesión con Apple, que vive en este mismo archivo y no necesita bibliotecas de terceros.
+/// Pantalla del juego. Registra el inicio de sesión con Apple y la tienda, que no necesitan bibliotecas de terceros.
 class JuegoViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(EntrarApplePlugin())
+        bridge?.registerPluginInstance(TiendaPlugin())
     }
 }
 

@@ -2,7 +2,7 @@
 import{cpSync,rmSync,mkdirSync,readFileSync,writeFileSync,existsSync}from'node:fs';
 const cfg=JSON.parse(readFileSync('app/config.json','utf8')),PRUEBA='ca-app-pub-3940256099942544';
 // Con ANUNCIOS=prueba la app de iPhone pide anuncios de prueba: así se reparte en TestFlight sin arriesgar la cuenta de AdMob.
-if(process.env.ANUNCIOS=='prueba')cfg.ios.admobPremio=PRUEBA+'/1712485313';
+if(process.env.ANUNCIOS=='prueba'){cfg.ios.admobPremio=PRUEBA+'/1712485313';cfg.prueba=true}
 rmSync('www',{recursive:true,force:true});mkdirSync('www/fuentes',{recursive:true});
 cpSync('js','www/js',{recursive:true});cpSync('estilo.css','www/estilo.css');for(const f of['anuncios','compras'])cpSync(`app/${f}.js`,`www/js/${f}.js`);
 cpSync('node_modules/@capacitor/core/dist/capacitor.js','www/js/capacitor.js');

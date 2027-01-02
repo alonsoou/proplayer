@@ -19,7 +19,7 @@ function card(nodes,ops=['Continuar']){return new Promise(r=>{paused=true;const 
 const say=(t,x,ops)=>card([el('h2','',t),el('p','',x)],ops);
 
 /* ================= Guardado: navegador y nube ================= */
-const KEY='modo-leyenda-v1',VER='1.13.1'; /* igual que versionName en android/app/build.gradle */
+const KEY='modo-leyenda-v1',VER='1.14.0'; /* igual que versionName en android/app/build.gradle */
 let cloud=null,cloudBusy=false,cloudT=0;
 const pack=()=>{S.t=Date.now();return JSON.stringify(S)};
 /* En el navegador: si otra pestaña ya guardó, esta quedó atrasada. Deja de guardar y se recarga al volver a ella */
@@ -111,19 +111,19 @@ $('byo').onclick=()=>{if(busy)return;tab=YO.includes(tab)?'hoy':TABS().some(t=>t
 
 /* Anuncios con premio: siempre los pide el jugador y el premio solo llega si termina de verlo */
 async function watch(k,give){viendo=true;calla();let ok=false;try{ok=await globalThis.Anuncios.ver()}finally{viendo=false;calla()}if(ok){adUsed(k);give();chime();save(1)}else pop('Sin premio',0);return ok}
-/* Venta de diamantes: solo existe en la app de Google Play */
+/* Venta de diamantes: solo existe en las apps de las tiendas */
 const hayVenta=()=>!!globalThis.Compras?.lista().length;
 const gracias=n=>{chime();confetti();refresh();return card([el('h2','','Diamantes recibidos'),el('div','premio',gema('+'+n.toLocaleString('es-MX'))),el('p','','Ya están en tu partida. ¡Gracias por apoyar el juego!')],['Listo'])};
 async function comprarD(id){if(busy||paused)return;lock(true);let r;try{r=await Compras.comprar(id)}finally{lock(false)}
   if(r.e=='ok'&&r.n)await gracias(r.n);
-  if(r.e=='espera')await say('Pago pendiente','Google Play todavía no confirma tu pago. Cuando lo haga, tus diamantes llegan solos al abrir el juego.',['Entendido']);
-  if(r.e=='error')await say('No se completó la compra','Revisa tu conexión y tu forma de pago en Google Play. Si se te cobró, los diamantes llegan solos al volver a abrir el juego.',['Entendido'])}
+  if(r.e=='espera')await say('Pago pendiente',Compras.tienda+' todavía no confirma tu pago. Cuando lo haga, tus diamantes llegan solos al abrir el juego.',['Entendido']);
+  if(r.e=='error')await say('No se completó la compra','Revisa tu conexión y tu forma de pago en '+Compras.tienda+'. Si se te cobró, los diamantes llegan solos al volver a abrir el juego.',['Entendido'])}
 /* La energía se llena con un anuncio o con diamantes; dormir solo repone un poco */
 async function energia(){if(busy||paused)return;if(S.energy>=95){pop('Energía llena',1);return}
-  const A=globalThis.Anuncios,q=adEner(),ad=A&&q&&A.listo(),d=col().dia,L=[];if(ad)L.push(['Ver anuncio: +'+AD_E+' de energía','ad']);if(d>=E_DIA)L.push(['Llenar por '+E_DIA+' diamantes','dia']);if(d<E_DIA&&hayVenta())L.push(['Conseguir diamantes','dia2']);L.push([L.length?'Ahora no':'Entendido','']);
+  const A=globalThis.Anuncios,q=adEner();if(A&&q&&!A.listo())A.pide();const ad=A&&q&&A.listo(),d=col().dia,L=[];if(ad)L.push(['Ver anuncio: +'+AD_E+' de energía','ad']);if(d>=E_DIA)L.push(['Llenar por '+E_DIA+' diamantes','dia']);if(d<E_DIA&&hayVenta())L.push(['Conseguir diamantes','dia2']);L.push([L.length?'Ahora no':'Entendido','']);
   const b=el('b');b.style.width=S.energy+'%';if(S.energy<25)b.style.background='var(--bad)';
   const t=L.length>1?'Jugar cansa. Dormir solo recupera un poco.':'Jugar cansa. '+(A&&q?'El anuncio todavía está cargando: inténtalo en un momento. ':'')+'Llenarla cuesta '+E_DIA+' diamantes: ganas al jugar y con el premio diario. Dormir también recupera un poco.';
-  const i=await card([el('h2','',S.energy<20?'Tu jugador está agotado':'Recupera energía'),el('div','bate',el('i','bar alta',b),el('span','num',''+Math.round(S.energy))),el('p','',t),el('p','tengo',gema('Tienes '+d.toLocaleString('es-MX')))],L.map(x=>x[0])),k=L[i][1];
+  const i=await card([el('h2','',S.energy<20?'Tu jugador está agotado':'Recupera energía'),el('div','bate',el('i','bar alta',b),el('span','num',''+Math.round(S.energy))),el('p','',t),A&&q&&!ad&&A.falla()?el('small','deta','Detalle: '+A.falla()):'',el('p','tengo',gema('Tienes '+d.toLocaleString('es-MX')))],L.map(x=>x[0])),k=L[i][1];
   if(k=='dia2')return irTienda('dia');const lleno=()=>{hud();pop('+ energía',1);burst(actors.me?actors.me.x:0,1,actors.me?actors.me.z:0,14)};
   if(k=='dia'&&recarga('dia')){chime();save(1);refresh();lleno()}if(k=='ad'&&!busy){const t0=tab;lock(true);await watch('e',()=>{recarga('ad')&&lleno()});tab=t0;lock(false)}}
 $('vit').onclick=energia;
@@ -139,7 +139,7 @@ const SUBT=()=>[...(S.K?[['club','Casa'],['setup','Setup'],['club2','Personal']]
 /* Botones de arriba: el carrito abre los diamantes; la casa (o el escudo, si ya hay equipo) junta casa y setup; las cartas van aparte */
 const grupo=()=>!enTienda()?'':subT=='dia'?'tienda':subT=='cartas'?subT:'casa';
 const BOT=()=>[...(Cuenta.apple?[]:[['tienda','Diamantes','dia',SVG(TI_.tienda),0]]),['casa',S.C||S.K?'Casa del equipo':'Mi casa',S.K?'club':S.C?'sede':'casa',S.C||S.K?crestMe().innerHTML:SVG(TI_.casa),hayCasa()||hayGear()],['cartas','Cartas','cartas',SVG(TI_.cartas),hayCartas()]];
-/* En iPhone no se venden diamantes: no hay carrito y todo lo suyo lleva a Cartas, donde se ve cómo ganarlos */
+/* En iPhone no hay carrito: los diamantes se venden dentro de Cartas */
 const irTienda=s=>{if(s=='dia'&&Cuenta.apple)s='cartas';tab=S.fase=='club'?'casa':'tienda';subT=s;refresh();$('body').scrollTop=0};
 const sinFoco=()=>{if(conFoco){conFoco=false;mira=null;zoomA=0;zoom=1;pan=[0,0]}};
 function refresh(){if(S){const L=SUBT();if(!L.some(x=>x[0]==subT))subT=L[0][0];if(!S.C&&!S.K)vista=0;else if(!busy&&!playing)vista=enTienda()&&!enSede()?0:1}if(S&&at!='arena')setScene(playing?at:homeScene());hud();if(!S||busy||playing||!enTienda()||/^(cartas|dia)$/.test(subT))sinFoco();const eq=!!S&&!busy&&!playing&&enTienda()&&enSede();$('dock').classList.toggle('eq',eq);if(eq)tinte();document.body.classList.toggle('enmenu',enMenu==1);document.body.classList.toggle('bar1',!!S&&!enMenu&&!playing&&(tab=='hoy'||!TABS().some(t=>t[0]==tab)));if(enMenu)return menuP();if(!S)return creator();if(playing)return;
@@ -209,13 +209,15 @@ function clubShop(){const K=S.K;return[segT(),...(subT=='club'?vitrina('club',Ob
   vitrina('club',Object.keys(STAFF).map(k=>{const l=K.staff[k],D=STAFF[k],c=D.c[l],f=l&&btn('Despedir',()=>{K.staff[k]=0;save();refresh()},'s alt');return{k,n:CORTO[k],ef:D.d+(l?'. Pagas '+usd(D.c[l-1])+' por semana':''),l,c,pone:0,x:f||'',b:[l?'Mejorar':'Contratar',()=>paga(0,k,()=>K.staff[k]++)]}})))]}
 const miles=n=>Math.floor(n).toLocaleString('es-MX');
 function cartasP(){const c=col(),ad=globalThis.Anuncios?.listo()&&adSobre(),n=Object.keys(c.c).length,g=c.soe?'soe':c.sob?'sob':'',b=btn(g?(g=='soe'?'Abrir sobre de Élite':'Abrir sobre gratis')+(c[g]>1?' ('+c[g]+')':''):'Abrir por '+SOBRE+' diamantes',()=>abre(g||'dia'));b.id='abrir';const v=btn('Conseguir diamantes',()=>irTienda('dia'),'alt');v.id='venta';b.disabled=!g&&c.dia<SOBRE;if(Cuenta.apple)v.hidden=true;const a=ad?btn('Ver anuncio y abrir uno (quedan '+ad+' hoy)',porAnuncio,'sun'):'';if(a)a.id='ad-sobre';
-  return[el('div','caja',el('span','sobre mini'+(g=='soe'?' el':'')),el('div','',el('b','','Sobre de pros'),el('small','','Trae una carta. '+(PIEDAD-c.pit>1?'Leyenda o mejor asegurada en '+(PIEDAD-c.pit)+' sobres':'El siguiente trae Leyenda o mejor'))),gema(c.dia.toLocaleString('es-MX'))),b,a,v,!g&&c.dia<SOBRE?el('p','nota','Gana diamantes con el premio diario, ganando partidas y subiendo de rango.'):'',
+  return[el('div','caja',el('span','sobre mini'+(g=='soe'?' el':'')),el('div','',el('b','','Sobre de pros'),el('small','','Trae una carta. '+(PIEDAD-c.pit>1?'Leyenda o mejor asegurada en '+(PIEDAD-c.pit)+' sobres':'El siguiente trae Leyenda o mejor'))),gema(c.dia.toLocaleString('es-MX'))),b,a,v,!g&&c.dia<SOBRE?el('p','nota','Gana diamantes con el premio diario, ganando partidas y subiendo de rango.'):'',...(Cuenta.apple&&globalThis.Compras?[el('h3','','Diamantes'),...paquetes()]:[]),
    el('h3','','Premio diario'),tira(),el('h3','','Tus pros: '+n+' de '+PROS.length),el('div','album',...PROS.map(p=>{const e=carta(p.id);e.id='p-'+p.id;e.onclick=()=>detalle(p.id);return e})),
    el('p','nota','Junta cartas iguales para desbloquear a cada pro: '+RAR.map(r=>r.n+' '+r.j).join(', ')+'. Con otras tantas sube de nivel, hasta '+NVMAX+', y después dan diamantes. '+ODDS()+'. En cada '+PIEDAD+' sobres sale al menos una Leyenda o mejor; los sobres de Élite siempre traen Élite o mejor.')]}
 /* Diamantes: siempre se ven. Si no se pueden comprar aquí, se dice por qué */
-function diaP(){const C=globalThis.Compras,L=C?C.lista():[],n=[segT(),el('p','tengo',gema('Tienes '+col().dia.toLocaleString('es-MX')))];
+function paquetes(){const C=globalThis.Compras,L=C?C.lista():[],n=[];
   if(C)n.push(...DIAM.map(d=>{const p=L.find(x=>x.id==d.id),b=btn(p?p.precio:'Sin precio',()=>{beep(520,.07);comprarD(d.id)},'s');b.id='c-'+d.id;b.disabled=!p||busy;b.setAttribute('aria-label',d.n+' diamantes'+(p?' por '+p.precio:', todavía sin precio'));return el('div','row paq',gema(d.n.toLocaleString('es-MX')),el('div'),b)}));
-  if(C&&!L.length){const b=btn('Buscar precios otra vez',async()=>{b.disabled=true;b.textContent='Buscando...';await C.recarga();if(enTienda()&&subT=='dia'&&!busy)refresh()},'alt');b.id='precios';n.push(el('p','','Google Play todavía no entrega los precios. Instala el juego desde Google Play y revisa tu internet. Si los productos son nuevos, pueden tardar unas horas en aparecer.'),C.falla()?el('small','deta','Detalle: '+C.falla()):'',b)}
+  if(C&&!L.length){const b=btn('Buscar precios otra vez',async()=>{b.disabled=true;b.textContent='Buscando...';await C.recarga();if(enTienda()&&!busy)refresh()},'alt');b.id='precios';n.push(el('p','',C.tienda+' todavía no entrega los precios. '+(Cuenta.apple?'Revisa tu internet':'Instala el juego desde Google Play y revisa tu internet')+'. Si los productos son nuevos, pueden tardar unas horas en aparecer.'),C.falla()?el('small','deta','Detalle: '+C.falla()):'',b)}
+  return n}
+function diaP(){const C=globalThis.Compras,n=[segT(),el('p','tengo',gema('Tienes '+col().dia.toLocaleString('es-MX'))),...paquetes()];
   if(!C&&!Cuenta.apple)n.push(el('div','caja',gema(''),el('div','',el('b','','Se compran en Google Play'),el('small','','La venta de diamantes solo funciona en la app de Android instalada desde Google Play. Aquí los ganas jugando.'))));
   return[...n,el('h3','','Gana diamantes gratis'),tira(),el('p','nota','También ganas diamantes en las partidas y al subir de rango. Con '+SOBRE+' abres un sobre con una carta al azar y con '+E_DIA+' llenas tu energía. '+ODDS()+'.')]}
 /* ================= Menú principal y configuración =================
