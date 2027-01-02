@@ -19,7 +19,7 @@ function card(nodes,ops=['Continuar']){return new Promise(r=>{paused=true;const 
 const say=(t,x,ops)=>card([el('h2','',t),el('p','',x)],ops);
 
 /* ================= Guardado: navegador y nube ================= */
-const KEY='modo-leyenda-v1',VER='1.12.1'; /* igual que versionName en android/app/build.gradle */
+const KEY='modo-leyenda-v1',VER='1.12.2'; /* igual que versionName en android/app/build.gradle */
 let cloud=null,cloudBusy=false,cloudT=0;
 const pack=()=>{S.t=Date.now();return JSON.stringify(S)};
 /* En el navegador: si otra pestaña ya guardó, esta quedó atrasada. Deja de guardar y se recarga al volver a ella */
@@ -138,14 +138,17 @@ const legal=()=>{const A=globalThis.Anuncios,n=el('div','legal'),b=(t,f)=>{const
 let subT='setup',elige={},conFoco=false;const enTienda=()=>tab=='tienda'||tab=='casa',enSede=()=>enTienda()&&/^(sede|club)/.test(subT);
 /* Con equipo se compra para la casa del equipo y tu setup; sin equipo, para tu casa y tu setup */
 const SUBT=()=>[...(S.K?[['club','Casa'],['club2','Personal'],['setup','Setup']]:S.C?[['sede','Casa'],['setup','Setup']]:[['setup','Setup'],['casa','Casa']]),['cartas','Cartas'],['dia','Diamantes']];
+/* Cada sección de la tienda tiene su botón arriba: setup, la casa (o el escudo, si ya hay equipo), cartas y diamantes */
+const grupo=()=>!enTienda()?'':subT=='setup'?'tienda':/^(cartas|dia)$/.test(subT)?subT:'casa';
+const BOT=()=>[['tienda','Tienda','setup',SVG(TI_.tienda),hayGear()],['casa',S.C||S.K?'Casa del equipo':'Mi casa',S.K?'club':S.C?'sede':'casa',S.C||S.K?crestMe().innerHTML:SVG(TI_.casa),hayCasa()],['cartas','Cartas','cartas',SVG(TI_.cartas),hayCartas()],['dia','Diamantes','dia',GEMA,0]];
 const irTienda=s=>{tab=S.fase=='club'?'casa':'tienda';subT=s;refresh();$('body').scrollTop=0};
 const sinFoco=()=>{if(conFoco){conFoco=false;mira=null;zoomA=0;zoom=1;pan=[0,0]}};
 function refresh(){if(S){const L=SUBT();if(!L.some(x=>x[0]==subT))subT=L[0][0];if(!S.C&&!S.K)vista=0;else if(!busy&&!playing)vista=enTienda()&&!enSede()?0:1}if(S&&at!='arena')setScene(playing?at:homeScene());hud();if(!S||busy||playing||!enTienda()||/^(cartas|dia)$/.test(subT))sinFoco();const eq=!!S&&!busy&&!playing&&enTienda()&&enSede();$('dock').classList.toggle('eq',eq);if(eq)tinte();document.body.classList.toggle('enmenu',enMenu==1);document.body.classList.toggle('bar1',!!S&&!enMenu&&!playing&&(tab=='hoy'||!TABS().some(t=>t[0]==tab)));if(enMenu)return menuP();if(!S)return creator();if(playing)return;
   const T=TABS();if(!T.some(t=>t[0]==tab))tab='hoy';
-  const aviso=S.K?S.K.ros.includes(null):foundReq().every(r=>r[1]),marca=(S.C||S.K)&&hayMarca();$('byo').className=aviso||marca?'dot':'';$('byo').setAttribute('aria-pressed',YO.includes(tab));document.body.classList.toggle('muchos',T.length>7);
-  $('tabs').replaceChildren(...T.filter(t=>t[0]!='hoy'&&!YO.includes(t[0])).map(([k,n])=>{const b=el('button',(k=='tienda'||k=='casa')&&(hayMejora()||hayCartas())?'dot':'');b.innerHTML=SVG(TI_[k]);b.setAttribute('aria-label',n);b.title=n;b.setAttribute('aria-pressed',k==tab);b.onclick=()=>{if(busy)return;tab=tab==k?'hoy':k;subT='';beep(420,.05,.03);refresh();$('body').scrollTop=0};return b}));
+  const aviso=S.K?S.K.ros.includes(null):foundReq().every(r=>r[1]),marca=(S.C||S.K)&&hayMarca();$('byo').className=aviso||marca?'dot':'';$('byo').setAttribute('aria-pressed',YO.includes(tab));
+  $('tabs').replaceChildren(...[...BOT(),...T.filter(t=>/^(ajustes|fich)$/.test(t[0])).map(([k,n])=>[k,n,'',SVG(TI_[k]),0])].map(([k,n,s,ic,d])=>{const on=s?grupo()==k:k==tab,b=el('button',(d?'dot ':'')+(k=='casa'&&(S.C||S.K)?'escu':''));b.id='b-'+k;b.innerHTML=ic;b.setAttribute('aria-label',n);b.title=n;b.setAttribute('aria-pressed',on);b.onclick=()=>{if(busy)return;beep(420,.05,.03);if(s&&!on)return irTienda(s);tab=on?'hoy':k;refresh();$('body').scrollTop=0};return b}));
   $('body').replaceChildren(...PAN[tab]());avisos();$('dock').querySelector('.top')?.remove();if(tab!='hoy'){const x=el('button');x.id='cerrar';x.innerHTML=SVG('<path d="M6 6l12 12M18 6 6 18"/>');x.setAttribute('aria-label','Cerrar');x.onclick=()=>{if(!busy){tab='hoy';refresh()}};if(YO.includes(tab))subYo=tab;
-   $('dock').prepend(el('div','top',YO.includes(tab)?el('div','seg dos',...YO.filter(k=>T.some(t=>t[0]==k)).map(k=>{const b=el('button',k=='equipo'&&aviso||k=='marcas'&&marca?'dot':'',T.find(t=>t[0]==k)[1]);b.setAttribute('aria-pressed',k==tab);b.onclick=()=>{if(busy||k==tab)return;tab=k;beep(420,.05,.03);refresh();$('body').scrollTop=0};return b})):enTienda()?el('div','tit',eq&&crestMe(),el('h2','','Tienda')):el('h2','',T.find(t=>t[0]==tab)[1]),x))}
+   $('dock').prepend(el('div','top',YO.includes(tab)?el('div','seg dos',...YO.filter(k=>T.some(t=>t[0]==k)).map(k=>{const b=el('button',k=='equipo'&&aviso||k=='marcas'&&marca?'dot':'',T.find(t=>t[0]==k)[1]);b.setAttribute('aria-pressed',k==tab);b.onclick=()=>{if(busy||k==tab)return;tab=k;beep(420,.05,.03);refresh();$('body').scrollTop=0};return b})):enTienda()?el('div','tit',eq&&crestMe(),el('h2','',BOT().find(b=>b[0]==grupo())[1])):el('h2','',T.find(t=>t[0]==tab)[1]),x))}
   entra()}
 /* Transiciones cortas: la hoja sube al abrirse y su contenido aparece; al cambiar entre tú y el equipo se desliza */
 let antes='';function entra(){const k=tab+'|'+vista+'|'+subT;if(k==antes)return;const[a,v]=antes.split('|'),op={duration:240,easing:'cubic-bezier(.2,.8,.2,1)'};antes=k;if(calm||!a||busy)return;
@@ -178,11 +181,11 @@ const paga=(c,k,f,n)=>{if(busy||S.cash<c){beep(180,.15,.05,'square');return}S.ca
 /* Colores del equipo en su tienda: se oscurecen hasta que el texto blanco se lea bien */
 function tinte(){const l=c=>dot(lin(c),[.2126,.7152,.0722]);let c=S.K?S.K.c:S.C.c;for(let i=0;i<14&&1.05/(l(c)+.05)<5.6;i++)c=hx(c,.9);const st=$('dock').style;st.setProperty('--eq',hex(c));st.setProperty('--eq2',hex(hx(c,.72)))}
 /* ================= Tu cuarto ================= */
-const segT=(L=SUBT())=>el('div','seg tds',...L.map(([k,n])=>{const x=el('button',k=='cartas'&&hayCartas()?'dot':'',n);x.id='t-'+k;x.setAttribute('aria-pressed',subT==k);x.onclick=()=>{if(busy||subT==k)return;subT=k;beep(420,.05,.03);refresh();$('body').scrollTop=0};return x}));
+const segT=(L=SUBT().filter(x=>grupo()=='casa'&&/^club/.test(x[0])))=>L.length<2?'':el('div','seg tds',...L.map(([k,n])=>{const x=el('button','',n);x.id='t-'+k;x.setAttribute('aria-pressed',subT==k);x.onclick=()=>{if(busy||subT==k)return;subT=k;beep(420,.05,.03);refresh();$('body').scrollTop=0};return x}));
 const hogarC=k=>HOGAR[k].c[hogar()[k]],hogarOk=k=>{const c=hogarC(k);return c!=null&&S.cash>=c&&casaNv()>=pideNv(hogar()[k])};
 const hayMarca=()=>{const E=conMarcas();return!!E.spo.length&&E.sp.length<spSlots()};
-const mejorable=()=>!S.C&&!S.K&&Object.keys(HOGAR).some(k=>hogarOk(k)&&hogarC(k)<S.cash*.35)||Object.keys(GEAR).some(k=>{const c=GEAR[k].c[S.gear[k]];return c!=null&&c<S.cash*.35});
-const hayMejora=()=>!!S.C&&Object.keys(SEDE).some(k=>sedeC(k)!=null&&sedePone(k)==0)||mejorable();
+const hayGear=()=>Object.keys(GEAR).some(k=>{const c=GEAR[k].c[S.gear[k]];return c!=null&&c<S.cash*.35});
+const hayCasa=()=>S.C?Object.keys(SEDE).some(k=>sedeC(k)!=null&&sedePone(k)==0):!S.K&&Object.keys(HOGAR).some(k=>hogarOk(k)&&hogarC(k)<S.cash*.35);
 async function mejora(k){const h=hogar(),c=hogarC(k);if(busy||!hogarOk(k))return;if(k=='masc'&&!h.masc){const i=await say('¿A quién adoptas?','Va a pasear por tu casa y te acompaña cuando juegas.',['Perro','Gato','Todavía no']);if(i==2)return;h.pet=i?'gato':'perro'}
   const a=casaNv();paga(c,k,()=>h[k]++,'Mi casa');const n=casaNv();if(n>a){confetti();await say('¡Subiste a nivel '+(n+1)+'!','Ahora es '+CASAN[n].toLowerCase()+'. Cambian el piso y las paredes'+(n<3?' y se abren mejoras nuevas.':'.'))}}
 const CORTO={pc:'Compu',mon:'Monitor',per:'Teclado',silla:'Silla',cam:'Cámara',cama:'Cama',luces:'Luces',sala:'Sala',tele:'Tele',asis:'Asistente',pecera:'Pecera',masc:'Mascota',deco:'Adornos',jue:'Estaciones',coc:'Cocina',luz:'Luces',tac:'Táctica',dor:'Cuartos',gym:'Gimnasio',est:'Estudio',mer:'Tienda',patio:'Patio',coach:'Coach',ana:'Analista',psi:'Psicólogo'};

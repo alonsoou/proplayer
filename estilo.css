@@ -33,10 +33,9 @@ p{margin:0 2px 12px;color:var(--soft)}
 #byo{width:54px;height:54px;border-radius:50%;padding:0;position:relative;display:grid;place-items:center}
 #byo canvas{width:48px;height:48px;border-radius:50%;background:linear-gradient(#cfe4ff,#eadcff);display:block}
 #byo[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
-#menu,#tabs{display:flex;gap:8px;justify-content:flex-end}
-#menu button{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;position:relative;padding:0}#menu svg{width:23px;height:23px;display:block}
-#tabs button[aria-pressed=true]{background:var(--ink);color:#fff}
-.muchos #menu{display:grid;justify-items:end}.muchos #tabs{display:contents}.muchos #bsnd{order:-1}.muchos:not(.bar1) #menu{grid-template-columns:44px 44px}
+#menu{display:grid;grid-template-columns:repeat(3,44px);gap:8px}#tabs{display:contents}#bsnd{order:3;grid-column:3}#b-tienda{order:1}#b-ajustes{order:2}#b-casa{order:4}#b-cartas{order:5}#b-dia{order:6}#b-fich{order:7;grid-column:3}
+#menu button{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;position:relative;padding:0}#menu svg{width:23px;height:23px;display:block}#menu #b-casa svg{width:27px;height:27px}#menu #b-dia svg{width:25px;height:25px}
+#tabs button[aria-pressed=true]{background:var(--ink);color:#fff}#tabs .escu[aria-pressed=true]{background:#fff;box-shadow:0 0 0 3px var(--ink)}
 .dot::after{content:"";position:absolute;right:0;top:0;width:12px;height:12px;border-radius:9px;background:#f0432c;box-shadow:0 0 0 2px #fff}
 .juego #info,.juego #tabs{display:none}.juego #menu{margin-left:auto}
 #labels{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:3}
