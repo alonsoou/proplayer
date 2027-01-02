@@ -9,6 +9,10 @@ on:
         type: choice
         options: [prueba, reales]
         default: prueba
+      corregir:
+        description: 'Cambiar el identificador de la app en App Store Connect (una sola vez)'
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -34,6 +38,7 @@ jobs:
           for v in EQUIPO LLAVE_ID EMISOR LLAVE; do [ -n "${!v}" ] || { echo "::error::Falta un secreto: $v"; exit 1; }; done
           umask 077; printf '%s\n' "$LLAVE" > "$RUNNER_TEMP/llave.p8"
       - name: Revisa los datos con Apple
+        env: { CORREGIR: '${{ inputs.corregir }}' }
         run: node herramientas/revisa-apple.mjs
       - run: npm ci && npm run sync
       # Se archiva sin firmar: con una cuenta nueva, sin iPhones registrados, Xcode no puede crear el perfil de desarrollo.
