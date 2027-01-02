@@ -1,0 +1,17 @@
+name: Diamantes
+# Lee los productos de App Store Connect y dice qué les falta. No cambia nada. Se lanza a mano.
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  revisa:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node herramientas/revisa-diamantes.mjs
+        env:
+          LLAVE_ID: ${{ secrets.ASC_KEY_ID }}
+          EMISOR: ${{ secrets.ASC_ISSUER_ID }}
+          LLAVE: ${{ secrets.ASC_KEY_P8 }}
