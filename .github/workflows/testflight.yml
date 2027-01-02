@@ -9,10 +9,6 @@ on:
         type: choice
         options: [prueba, reales]
         default: prueba
-      corregir:
-        description: 'Cambiar el identificador de la app en App Store Connect (una sola vez)'
-        type: boolean
-        default: false
 permissions:
   contents: read
 concurrency:
@@ -38,7 +34,6 @@ jobs:
           for v in EQUIPO LLAVE_ID EMISOR LLAVE; do [ -n "${!v}" ] || { echo "::error::Falta un secreto: $v"; exit 1; }; done
           umask 077; printf '%s\n' "$LLAVE" > "$RUNNER_TEMP/llave.p8"
       - name: Revisa los datos con Apple
-        env: { CORREGIR: '${{ inputs.corregir }}' }
         run: node herramientas/revisa-apple.mjs
       - run: npm ci && npm run sync
       # Se archiva sin firmar: con una cuenta nueva, sin iPhones registrados, Xcode no puede crear el perfil de desarrollo.
@@ -47,15 +42,30 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild archive -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION=${{ github.run_number }} | tail -15
-          codesign -f -s - --entitlements ios/App/App/App.entitlements "$RUNNER_TEMP/App.xcarchive/Products/Applications/App.app"
-      - name: Envía a App Store Connect
+          A="$RUNNER_TEMP/App.xcarchive"
+          for f in "$A"/Products/Applications/App.app/Frameworks/*; do codesign -f -s - "$f"; done
+          codesign -f -s - --entitlements ios/App/App/App.entitlements "$A/Products/Applications/App.app"
+          P=/usr/libexec/PlistBuddy; for c in "Add :ApplicationProperties:Team string $EQUIPO" "Add :ApplicationProperties:SigningIdentity string Apple Distribution"; do $P -c "$c" "$A/Info.plist" || true; done
+      - name: Firma para la tienda
         run: |
           cat > "$RUNNER_TEMP/opciones.plist" <<FIN
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-          <plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>destination</key><string>upload</string><key>signingStyle</key><string>automatic</string><key>teamID</key><string>$EQUIPO</string><key>manageAppVersionAndBuildNumber</key><false/></dict></plist>
+          <plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>destination</key><string>export</string><key>signingStyle</key><string>automatic</string><key>teamID</key><string>$EQUIPO</string><key>manageAppVersionAndBuildNumber</key><false/></dict></plist>
           FIN
           xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/opciones.plist" -exportPath "$RUNNER_TEMP/envio" -allowProvisioningUpdates \
             -authenticationKeyPath "$RUNNER_TEMP/llave.p8" -authenticationKeyID "$LLAVE_ID" -authenticationKeyIssuerID "$EMISOR"
+      # Los registros son públicos: de la firma solo se muestra el tipo, nunca el nombre
+      - name: Comprueba la firma
+        run: |
+          cd "$RUNNER_TEMP" && mkdir ver && unzip -q envio/*.ipa -d ver; APP=ver/Payload/App.app; mal=0
+          for f in $APP/Frameworks/* $APP; do t=$(codesign -dvv "$f" 2>&1 | grep -m1 '^Authority=\|^Signature=' | cut -d: -f1 || true); codesign --verify --strict "$f" 2>/dev/null && v=válida || v=rota; echo "$(basename $f): $t, $v"; case "$t" in *Distribution*) [ $v = válida ] || mal=1;; *) mal=1;; esac; done
+          test -f $APP/embedded.mobileprovision && echo 'con perfil' || { echo 'sin perfil'; mal=1; }
+          codesign -d --entitlements - $APP 2>/dev/null | grep -q applesignin && echo 'con inicio de Apple' || { echo 'sin inicio de Apple'; mal=1; }
+          exit $mal
+      - name: Envía a App Store Connect
+        run: |
+          mkdir -p ~/.appstoreconnect/private_keys; cp "$RUNNER_TEMP/llave.p8" ~/.appstoreconnect/private_keys/AuthKey_$LLAVE_ID.p8
+          xcrun altool --upload-app -t ios -f "$RUNNER_TEMP"/envio/*.ipa --apiKey "$LLAVE_ID" --apiIssuer "$EMISOR"
       - if: always()
-        run: rm -f "$RUNNER_TEMP/llave.p8"
+        run: rm -rf "$RUNNER_TEMP/llave.p8" ~/.appstoreconnect/private_keys

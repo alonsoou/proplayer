@@ -15,17 +15,7 @@ const b = o => Buffer.from(JSON.stringify(o)).toString('base64url'), t = Math.fl
 const c = b({ alg: 'ES256', kid: LLAVE_ID, typ: 'JWT' }) + '.' + b({ iss: EMISOR, iat: t, exp: t + 600, aud: 'appstoreconnect-v1' });
 const pase = c + '.' + sign('sha256', Buffer.from(c), { key: llave, dsaEncoding: 'ieee-p1363' }).toString('base64url');
 const pide = async r => { const x = await fetch('https://api.appstoreconnect.apple.com/v1/' + r, { headers: { authorization: 'Bearer ' + pase } }), j = await x.json().catch(() => ({})); return { ok: x.ok, e: x.status + ' ' + (j.errors || []).map(e => e.code).join(' '), d: j.data || [] }; };
-let apps = await pide('apps?filter[bundleId]=' + ID);
-/* CORREGIR: cambio único del identificador, solo si hay una única app y se llama Be a Pro */
-if (process.env.CORREGIR === 'true' && apps.ok && !apps.d.length) {
-  const t = (await pide('apps?limit=50')).d;
-  if (di(t.length === 1 && /^be a pro/i.test(t[0].attributes.name), 'hay una sola app y es Be a Pro')) {
-    const x = await fetch('https://api.appstoreconnect.apple.com/v1/apps/' + t[0].id, { method: 'PATCH', headers: { authorization: 'Bearer ' + pase, 'content-type': 'application/json' }, body: JSON.stringify({ data: { type: 'apps', id: t[0].id, attributes: { bundleId: ID } } }) });
-    const j = await x.json().catch(() => ({}));
-    di(x.ok, 'identificador cambiado (' + x.status + ' ' + (j.errors || []).map(e => e.code + ' ' + e.title).join(' ') + ')');
-    for (let i = 0; i < 6 && !apps.d.length; i++) { await new Promise(r => setTimeout(r, 5000)); apps = await pide('apps?filter[bundleId]=' + ID); }
-  }
-}
+const apps = await pide('apps?filter[bundleId]=' + ID);
 if (di(apps.ok, 'Apple acepta la llave (' + apps.e.trim() + ')')) {
   if (!di(apps.d.some(a => a.attributes.bundleId === ID), 'hay una app en App Store Connect con ' + ID)) {
     const todas = await pide('apps?limit=50');
