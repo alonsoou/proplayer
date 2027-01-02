@@ -1,0 +1,29 @@
+/* Antes de enviar a TestFlight: dice cuál dato de Apple falla. Los registros son públicos, así que nunca imprime valores. */
+import { createPrivateKey, sign } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+const ID = 'com.sooustudio.beapro', { EQUIPO = '', LLAVE_ID = '', EMISOR = '', RUNNER_TEMP } = process.env;
+let malos = 0;
+const di = (bien, texto) => { console.log((bien ? 'BIEN ' : '::error::') + texto); if (!bien) malos++; return bien; };
+di(/^[A-Z0-9]{10}$/.test(EQUIPO), 'APPLE_TEAM_ID: deben ser 10 letras mayúsculas y números, sin espacios');
+di(/^[A-Z0-9]{8,14}$/.test(LLAVE_ID), 'ASC_KEY_ID: deben ser unas 10 letras mayúsculas y números, sin espacios');
+di(/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(EMISOR), 'ASC_ISSUER_ID: debe ser el código largo con guiones, sin espacios');
+if (EQUIPO && EQUIPO === LLAVE_ID) di(false, 'APPLE_TEAM_ID y ASC_KEY_ID son iguales: uno está en el lugar del otro');
+let llave;
+try { llave = createPrivateKey(readFileSync(RUNNER_TEMP + '/llave.p8')); } catch {}
+if (!di(llave?.asymmetricKeyType === 'ec', 'ASC_KEY_P8: debe ser el texto completo del archivo, con las líneas BEGIN y END')) process.exit(1);
+const b = o => Buffer.from(JSON.stringify(o)).toString('base64url'), t = Math.floor(Date.now() / 1000);
+const c = b({ alg: 'ES256', kid: LLAVE_ID, typ: 'JWT' }) + '.' + b({ iss: EMISOR, iat: t, exp: t + 600, aud: 'appstoreconnect-v1' });
+const pase = c + '.' + sign('sha256', Buffer.from(c), { key: llave, dsaEncoding: 'ieee-p1363' }).toString('base64url');
+const pide = async r => { const x = await fetch('https://api.appstoreconnect.apple.com/v1/' + r, { headers: { authorization: 'Bearer ' + pase } }), j = await x.json().catch(() => ({})); return { ok: x.ok, e: x.status + ' ' + (j.errors || []).map(e => e.code).join(' '), d: j.data || [] }; };
+const apps = await pide('apps?filter[bundleId]=' + ID);
+if (di(apps.ok, 'Apple acepta la llave (' + apps.e.trim() + ')')) {
+  di(apps.d.length > 0, 'hay una app en App Store Connect con ' + ID);
+  const ids = await pide('bundleIds?filter[identifier]=' + ID), x = ids.d.find(i => i.attributes.identifier === ID);
+  if (di(ids.ok, 'la llave puede ver identificadores (' + ids.e.trim() + '); si no, falta el acceso de Administrador') && di(!!x, 'el identificador ' + ID + ' está registrado')) {
+    di(x.attributes.seedId === EQUIPO, 'APPLE_TEAM_ID es el del equipo dueño de la app');
+    const p = await pide('bundleIds/' + x.id + '/bundleIdCapabilities');
+    di(p.d.some(i => i.attributes.capabilityType === 'APPLE_ID_AUTH'), 'el identificador tiene Sign In with Apple');
+  }
+  const cer = await pide('certificates?limit=1'); di(cer.ok, 'la llave puede crear certificados (' + cer.e.trim() + '); si no, falta el acceso de Administrador');
+}
+process.exit(malos ? 1 : 0);

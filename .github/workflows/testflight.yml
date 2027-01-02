@@ -33,6 +33,8 @@ jobs:
         run: |
           for v in EQUIPO LLAVE_ID EMISOR LLAVE; do [ -n "${!v}" ] || { echo "::error::Falta un secreto: $v"; exit 1; }; done
           umask 077; printf '%s\n' "$LLAVE" > "$RUNNER_TEMP/llave.p8"
+      - name: Revisa los datos con Apple
+        run: node herramientas/revisa-apple.mjs
       - run: npm ci && npm run sync
       # Se archiva sin firmar: con una cuenta nueva, sin iPhones registrados, Xcode no puede crear el perfil de desarrollo.
       # La firma vacía solo deja escrito el permiso de Apple; la firma real de tienda se pone al enviar.
