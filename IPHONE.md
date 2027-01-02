@@ -26,7 +26,7 @@ En Xcode: App, Signing & Capabilities, elige tu equipo, conecta el iPhone y puls
 
 ## Poner tus anuncios
 
-En AdMob la app de iPhone es distinta de la de Android. Crea la app (iOS) y su bloque **con premio**, y pon ambos identificadores en la sección `ios` de `app/config.json`. Los actuales son de prueba y no pagan. Luego ejecuta `npm run sync`.
+En AdMob la app de iPhone es distinta de la de Android. Sus identificadores están en la sección `ios` de `app/config.json`. Luego ejecuta `npm run sync`.
 
 En «Privacidad y mensajes» publica el mensaje europeo y, si quieres, el de seguimiento de iOS. Sin este último, el juego pide directamente el permiso de Apple.
 
@@ -54,7 +54,7 @@ El número de compilación sube solo en cada envío.
 ## Publicar en la App Store
 
 1. El identificador `com.sooustudio.beapro` **no se puede cambiar después de publicar.**
-2. Pon antes los anuncios reales de iPhone en `app/config.json`.
+2. Envía la versión final con **Anuncios: reales**. Para probar en TestFlight usa **prueba**: tocar anuncios propios reales puede costar la cuenta de AdMob.
 3. Usa las capturas de `tienda/iphone/` y la política `https://sooustudio.com.mx/privacidad.html`.
 4. En Privacidad de la app declara correo, identificador de usuario y contenido del juego (para que funcione la app, ligados a la persona, sin rastreo) y lo que recopila AdMob (identificador del dispositivo, ubicación aproximada, interacción con anuncios y diagnóstico), que se usa para rastreo.
 5. La primera versión no vende diamantes: `app/compras.js` solo funciona en Android.

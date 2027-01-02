@@ -12,6 +12,7 @@ concurrency:
 jobs:
   simulador:
     name: Juega en el simulador
+    env: { ANUNCIOS: prueba }
     runs-on: macos-26
     timeout-minutes: 45
     steps:

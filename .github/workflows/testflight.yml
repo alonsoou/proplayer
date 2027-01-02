@@ -1,7 +1,14 @@
 name: TestFlight
 # Firma la app de iPhone y la envía a App Store Connect. Se lanza a mano: Actions, TestFlight, Run workflow.
 # Necesita cuatro secretos del repositorio: APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID y ASC_KEY_P8.
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      anuncios:
+        description: 'Anuncios: de prueba para TestFlight, reales para la App Store'
+        type: choice
+        options: [prueba, reales]
+        default: prueba
 permissions:
   contents: read
 concurrency:
@@ -12,6 +19,7 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 60
     env:
+      ANUNCIOS: ${{ inputs.anuncios }}
       EQUIPO: ${{ secrets.APPLE_TEAM_ID }}
       LLAVE_ID: ${{ secrets.ASC_KEY_ID }}
       EMISOR: ${{ secrets.ASC_ISSUER_ID }}
