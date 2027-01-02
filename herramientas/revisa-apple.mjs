@@ -17,7 +17,12 @@ const pase = c + '.' + sign('sha256', Buffer.from(c), { key: llave, dsaEncoding:
 const pide = async r => { const x = await fetch('https://api.appstoreconnect.apple.com/v1/' + r, { headers: { authorization: 'Bearer ' + pase } }), j = await x.json().catch(() => ({})); return { ok: x.ok, e: x.status + ' ' + (j.errors || []).map(e => e.code).join(' '), d: j.data || [] }; };
 const apps = await pide('apps?filter[bundleId]=' + ID);
 if (di(apps.ok, 'Apple acepta la llave (' + apps.e.trim() + ')')) {
-  di(apps.d.length > 0, 'hay una app en App Store Connect con ' + ID);
+  if (!di(apps.d.some(a => a.attributes.bundleId === ID), 'hay una app en App Store Connect con ' + ID)) {
+    const todas = await pide('apps?limit=50');
+    console.log('Apps en este equipo: ' + todas.d.length);
+    for (const a of todas.d) { const i = a.attributes.bundleId; console.log('- se llama Be a Pro: ' + /be a pro/i.test(a.attributes.name) + '; identificador con comodín: ' + i.includes('*') + '; empieza igual: ' + i.startsWith('com.sooustudio') + '; solo cambian mayúsculas: ' + (i.toLowerCase() === ID)); }
+    const ids = await pide('bundleIds?limit=50'); console.log('Identificadores registrados: ' + ids.d.length);
+  }
   const ids = await pide('bundleIds?filter[identifier]=' + ID), x = ids.d.find(i => i.attributes.identifier === ID);
   if (di(ids.ok, 'la llave puede ver identificadores (' + ids.e.trim() + '); si no, falta el acceso de Administrador') && di(!!x, 'el identificador ' + ID + ' está registrado')) {
     di(x.attributes.seedId === EQUIPO, 'APPLE_TEAM_ID es el del equipo dueño de la app');
