@@ -19,7 +19,7 @@ function card(nodes,ops=['Continuar']){return new Promise(r=>{paused=true;const 
 const say=(t,x,ops)=>card([el('h2','',t),el('p','',x)],ops);
 
 /* ================= Guardado: navegador y nube ================= */
-const KEY='modo-leyenda-v1',VER='1.12.2'; /* igual que versionName en android/app/build.gradle */
+const KEY='modo-leyenda-v1',VER='1.12.3'; /* igual que versionName en android/app/build.gradle */
 let cloud=null,cloudBusy=false,cloudT=0;
 const pack=()=>{S.t=Date.now();return JSON.stringify(S)};
 /* En el navegador: si otra pestaña ya guardó, esta quedó atrasada. Deja de guardar y se recarga al volver a ella */
@@ -100,15 +100,13 @@ const YO=['yo','equipo','liga','marcas'];let subYo='yo';
 let tab='hoy',busy=false,shown=0,enMenu=1;
 /* Reloj del marcador: se mueve solo mientras haces algo */
 let relojT='';function reloj2(f){const h=horaV,t=horaT(Math.floor(h*12+.01)/12);if(t==relojT&&!f)return;relojT=t;$('hora').textContent=t;$('mh').setAttribute('transform','rotate('+h%12*30+' 12 12)');$('mm').setAttribute('transform','rotate('+h%1*360+' 12 12)')}
+/* Puntos para la siguiente división; de Maestro en adelante, para el siguiente rango */
+const faltan=()=>{const r=rank(S.lp),b=RANKS[r][1],n=RANKS[r+1];return n?'Faltan '+Math.max(1,Math.ceil((r>5?n[1]:Math.min(n[1],b+100*(Math.floor((S.lp-b)/100)+1)))-S.lp))+' pts':Math.floor(S.lp)+' puntos'};
 function hud(){$('hud').hidden=!S||!!enMenu;if(!S)return;$('cash').textContent=money(S.cash);$('cash').className=S.cash<0?'bad':'';const gd=col().dia;$('dia').textContent=gd<1e4?gd.toLocaleString('es-MX'):short(gd);$('date').textContent=DAYS[Math.min(5,S.day)]+', sem. '+(S.week+1);reloj2(1);
-  const v=(i,x)=>{$(i).style.width=x+'%';$(i).className=x<25?'low':''};v('ben',S.energy);$('nen').textContent=Math.round(S.energy);$('vit').className=S.energy<95?'mas':'';let t,p;
-  if(S.K){const m=meI(S.L),L=S.L;t=L.sw<=7?(table(L).indexOf(m)+1)+'.º en '+TIERS[S.K.t].s:(fixture()||{t:'Sin partido'}).t;p=(TIERS.length-1-S.K.t?S.K.t/4*100:75)+(8-table(L).indexOf(m))*3}
-  else{const r=rank(S.lp),n=RANKS[r+1];t=rankName(S.lp);p=n?(S.lp-RANKS[r][1])/(n[1]-RANKS[r][1])*100:100}
-  const r=S.K?'k'+S.K.n+S.K.c+S.K.e:rank(S.lp);if($('goalm').dataset.r!=r){$('goalm').dataset.r=r;$('goalm').innerHTML=S.K?ESC.svg(S.K.n,S.K.c,S.K.e):badge(r)}
-  const y=JSON.stringify(S.me.look)+(S.K?S.K.n+S.K.c+S.K.e:S.C?S.C.n+S.C.c:'');if($('byo').dataset.y!=y){$('byo').dataset.y=y;$('byo').replaceChildren(face(S.me.look,S.K?S.K.c:S.C?S.C.c:SHIRT[S.me.look.sh]))}$('goalt').textContent=t;$('goalb').style.width=cl(p,2,100)+'%';$('waves').style.display=S.snd?'':'none'}
+  const v=(i,x)=>{$(i).style.width=x+'%';$(i).className=x<25?'low':''};v('ben',S.energy);$('nen').textContent=Math.round(S.energy);$('vit').className=S.energy<95?'mas':'';const r=rank(S.lp);if($('goalm').dataset.r!=r){$('goalm').dataset.r=r;$('goalm').innerHTML=badge(r)}$('goalt').textContent=rankName(S.lp);$('goalf').textContent=faltan();
+  const y=JSON.stringify(S.me.look)+(S.K?S.K.n+S.K.c+S.K.e:S.C?S.C.n+S.C.c:'');if($('byo').dataset.y!=y){$('byo').dataset.y=y;$('byo').replaceChildren(face(S.me.look,S.K?S.K.c:S.C?S.C.c:SHIRT[S.me.look.sh]))}}
 const nextTxt=()=>{const f=fixture();return f?f.t+' contra '+f.op.n:'sin partido esta semana'};
-$('bsnd').onclick=()=>{S.snd=S.snd?0:1;hud();save()};
-$('goal').onclick=()=>{if(busy)return;tab=S.K?'liga':'yo';refresh()};
+$('goal').onclick=()=>{if(busy)return;tab='yo';refresh();$('body').scrollTop=0};
 $('byo').onclick=()=>{if(busy)return;tab=YO.includes(tab)?'hoy':TABS().some(t=>t[0]==subYo)?subYo:'yo';beep(420,.05,.03);refresh();$('body').scrollTop=0};
 
 /* Anuncios con premio: siempre los pide el jugador y el premio solo llega si termina de verlo */
@@ -137,10 +135,10 @@ const legal=()=>{const A=globalThis.Anuncios,n=el('div','legal'),b=(t,f)=>{const
    Fichas con dibujo y precio; al tocar una, la cámara va a donde queda y abajo aparece el botón de compra */
 let subT='setup',elige={},conFoco=false;const enTienda=()=>tab=='tienda'||tab=='casa',enSede=()=>enTienda()&&/^(sede|club)/.test(subT);
 /* Con equipo se compra para la casa del equipo y tu setup; sin equipo, para tu casa y tu setup */
-const SUBT=()=>[...(S.K?[['club','Casa'],['club2','Personal'],['setup','Setup']]:S.C?[['sede','Casa'],['setup','Setup']]:[['setup','Setup'],['casa','Casa']]),['cartas','Cartas'],['dia','Diamantes']];
-/* Cada sección de la tienda tiene su botón arriba: setup, la casa (o el escudo, si ya hay equipo), cartas y diamantes */
-const grupo=()=>!enTienda()?'':subT=='setup'?'tienda':/^(cartas|dia)$/.test(subT)?subT:'casa';
-const BOT=()=>[['tienda','Tienda','setup',SVG(TI_.tienda),hayGear()],['casa',S.C||S.K?'Casa del equipo':'Mi casa',S.K?'club':S.C?'sede':'casa',S.C||S.K?crestMe().innerHTML:SVG(TI_.casa),hayCasa()],['cartas','Cartas','cartas',SVG(TI_.cartas),hayCartas()],['dia','Diamantes','dia',GEMA,0]];
+const SUBT=()=>[...(S.K?[['club','Casa'],['setup','Setup'],['club2','Personal']]:S.C?[['sede','Casa'],['setup','Setup']]:[['casa','Casa'],['setup','Setup']]),['cartas','Cartas'],['dia','Diamantes']];
+/* Botones de arriba: el carrito abre los diamantes; la casa (o el escudo, si ya hay equipo) junta casa y setup; las cartas van aparte */
+const grupo=()=>!enTienda()?'':subT=='dia'?'tienda':subT=='cartas'?subT:'casa';
+const BOT=()=>[['tienda','Diamantes','dia',SVG(TI_.tienda),0],['casa',S.C||S.K?'Casa del equipo':'Mi casa',S.K?'club':S.C?'sede':'casa',S.C||S.K?crestMe().innerHTML:SVG(TI_.casa),hayCasa()||hayGear()],['cartas','Cartas','cartas',SVG(TI_.cartas),hayCartas()]];
 const irTienda=s=>{tab=S.fase=='club'?'casa':'tienda';subT=s;refresh();$('body').scrollTop=0};
 const sinFoco=()=>{if(conFoco){conFoco=false;mira=null;zoomA=0;zoom=1;pan=[0,0]}};
 function refresh(){if(S){const L=SUBT();if(!L.some(x=>x[0]==subT))subT=L[0][0];if(!S.C&&!S.K)vista=0;else if(!busy&&!playing)vista=enTienda()&&!enSede()?0:1}if(S&&at!='arena')setScene(playing?at:homeScene());hud();if(!S||busy||playing||!enTienda()||/^(cartas|dia)$/.test(subT))sinFoco();const eq=!!S&&!busy&&!playing&&enTienda()&&enSede();$('dock').classList.toggle('eq',eq);if(eq)tinte();document.body.classList.toggle('enmenu',enMenu==1);document.body.classList.toggle('bar1',!!S&&!enMenu&&!playing&&(tab=='hoy'||!TABS().some(t=>t[0]==tab)));if(enMenu)return menuP();if(!S)return creator();if(playing)return;
@@ -148,7 +146,7 @@ function refresh(){if(S){const L=SUBT();if(!L.some(x=>x[0]==subT))subT=L[0][0];i
   const aviso=S.K?S.K.ros.includes(null):foundReq().every(r=>r[1]),marca=(S.C||S.K)&&hayMarca();$('byo').className=aviso||marca?'dot':'';$('byo').setAttribute('aria-pressed',YO.includes(tab));
   $('tabs').replaceChildren(...[...BOT(),...T.filter(t=>/^(ajustes|fich)$/.test(t[0])).map(([k,n])=>[k,n,'',SVG(TI_[k]),0])].map(([k,n,s,ic,d])=>{const on=s?grupo()==k:k==tab,b=el('button',(d?'dot ':'')+(k=='casa'&&(S.C||S.K)?'escu':''));b.id='b-'+k;b.innerHTML=ic;b.setAttribute('aria-label',n);b.title=n;b.setAttribute('aria-pressed',on);b.onclick=()=>{if(busy)return;beep(420,.05,.03);if(s&&!on)return irTienda(s);tab=on?'hoy':k;refresh();$('body').scrollTop=0};return b}));
   $('body').replaceChildren(...PAN[tab]());avisos();$('dock').querySelector('.top')?.remove();if(tab!='hoy'){const x=el('button');x.id='cerrar';x.innerHTML=SVG('<path d="M6 6l12 12M18 6 6 18"/>');x.setAttribute('aria-label','Cerrar');x.onclick=()=>{if(!busy){tab='hoy';refresh()}};if(YO.includes(tab))subYo=tab;
-   $('dock').prepend(el('div','top',YO.includes(tab)?el('div','seg dos',...YO.filter(k=>T.some(t=>t[0]==k)).map(k=>{const b=el('button',k=='equipo'&&aviso||k=='marcas'&&marca?'dot':'',T.find(t=>t[0]==k)[1]);b.setAttribute('aria-pressed',k==tab);b.onclick=()=>{if(busy||k==tab)return;tab=k;beep(420,.05,.03);refresh();$('body').scrollTop=0};return b})):enTienda()?el('div','tit',eq&&crestMe(),el('h2','',BOT().find(b=>b[0]==grupo())[1])):el('h2','',T.find(t=>t[0]==tab)[1]),x))}
+   $('dock').prepend(el('div','top',YO.includes(tab)?el('div','seg dos',...YO.filter(k=>T.some(t=>t[0]==k)).map(k=>{const b=el('button',k=='equipo'&&aviso||k=='marcas'&&marca?'dot':'',T.find(t=>t[0]==k)[1]);b.setAttribute('aria-pressed',k==tab);b.onclick=()=>{if(busy||k==tab)return;tab=k;beep(420,.05,.03);refresh();$('body').scrollTop=0};return b})):enTienda()?el('div','tit',eq&&crestMe(),el('h2','',subT=='setup'&&(S.C||S.K)?'Mi setup':BOT().find(b=>b[0]==grupo())[1])):el('h2','',T.find(t=>t[0]==tab)[1]),x))}
   entra()}
 /* Transiciones cortas: la hoja sube al abrirse y su contenido aparece; al cambiar entre tú y el equipo se desliza */
 let antes='';function entra(){const k=tab+'|'+vista+'|'+subT;if(k==antes)return;const[a,v]=antes.split('|'),op={duration:240,easing:'cubic-bezier(.2,.8,.2,1)'};antes=k;if(calm||!a||busy)return;
@@ -166,7 +164,8 @@ function avisos(){const c=$('avisos');if(!S||busy||playing||tab!='hoy'){c.replac
   if(regaloOk())L.unshift(['rg','regalo','Regalo de '+regaloDe(),'Te espera bajo el árbol. Tócalo para abrirlo',ir(0,abreN)]);
   if(S.energy<tired(ACT.solo.e))L.unshift(['en','energia','Tu jugador está agotado','Recupera energía para seguir jugando',ir(0,energia)]);
   const vi=v.vi=v.vi||{};let nuevo=0;for(const a of L)if(!vi[a[0]]){vi[a[0]]=1;nuevo=1}for(const k in vi)if(!L.some(a=>a[0]==k))delete vi[k];if(nuevo)chime();
-  c.replaceChildren(...L.slice(0,2).map(a=>{const b=el('button','aviso'),i=el('i');i.innerHTML=SVG(TI_[a[1]]);b.id='av-'+a[0];b.append(i,el('span','',el('b','',a[2]),el('small','',a[3])));b.onclick=a[4];return b}))}
+  /* Botones redondos a la izquierda */
+  const ya=Object.fromEntries([...c.children].map(b=>[b.id,b]));c.replaceChildren(...L.slice(0,4).map(a=>{const id='av-'+a[0];if(ya[id]){ya[id].onclick=a[4];return ya[id]}const b=el('button','aviso'),i=el('i');i.innerHTML=SVG(TI_[a[1]]);b.id=id;b.title=a[2]+'. '+a[3];b.setAttribute('aria-label',b.title);b.append(i);b.onclick=a[4];return b}))}
 const pips=(n,m=3)=>el('div','pips',...Array.from({length:m},(_,i)=>el('i',i<n?'on':'')));
 const statBars=p=>el('div','stats',...STATS.map(k=>el('div','',el('span','',STATN[k],el('b','',''+Math.round(p[k]))),bar(p[k],p[k]<35?'#ef7a57':p[k]<65?'#e0a81f':'#2f9e6c'))));
 const row=(pic,t,s,...r)=>el('div','row',pic,el('div','',el('b','',t),...[].concat(s).map(x=>typeof x=='string'?el('small','',x):x)),...r);
@@ -181,7 +180,7 @@ const paga=(c,k,f,n)=>{if(busy||S.cash<c){beep(180,.15,.05,'square');return}S.ca
 /* Colores del equipo en su tienda: se oscurecen hasta que el texto blanco se lea bien */
 function tinte(){const l=c=>dot(lin(c),[.2126,.7152,.0722]);let c=S.K?S.K.c:S.C.c;for(let i=0;i<14&&1.05/(l(c)+.05)<5.6;i++)c=hx(c,.9);const st=$('dock').style;st.setProperty('--eq',hex(c));st.setProperty('--eq2',hex(hx(c,.72)))}
 /* ================= Tu cuarto ================= */
-const segT=(L=SUBT().filter(x=>grupo()=='casa'&&/^club/.test(x[0])))=>L.length<2?'':el('div','seg tds',...L.map(([k,n])=>{const x=el('button','',n);x.id='t-'+k;x.setAttribute('aria-pressed',subT==k);x.onclick=()=>{if(busy||subT==k)return;subT=k;beep(420,.05,.03);refresh();$('body').scrollTop=0};return x}));
+const segT=(L=SUBT().filter(x=>grupo()=='casa'&&!/^(cartas|dia)$/.test(x[0])))=>L.length<2?'':el('div','seg tds',...L.map(([k,n])=>{const x=el('button','',n);x.id='t-'+k;x.setAttribute('aria-pressed',subT==k);x.onclick=()=>{if(busy||subT==k)return;subT=k;beep(420,.05,.03);refresh();$('body').scrollTop=0};return x}));
 const hogarC=k=>HOGAR[k].c[hogar()[k]],hogarOk=k=>{const c=hogarC(k);return c!=null&&S.cash>=c&&casaNv()>=pideNv(hogar()[k])};
 const hayMarca=()=>{const E=conMarcas();return!!E.spo.length&&E.sp.length<spSlots()};
 const hayGear=()=>Object.keys(GEAR).some(k=>{const c=GEAR[k].c[S.gear[k]];return c!=null&&c<S.cash*.35});
@@ -203,15 +202,15 @@ function clubShop(){const K=S.K;return[segT(),...(subT=='club'?vitrina('club',Ob
   vitrina('club',Object.keys(STAFF).map(k=>{const l=K.staff[k],D=STAFF[k],c=D.c[l],f=l&&btn('Despedir',()=>{K.staff[k]=0;save();refresh()},'s alt');return{k,n:CORTO[k],ef:D.d+(l?'. Pagas '+usd(D.c[l-1])+' por semana':''),l,c,pone:0,x:f||'',b:[l?'Mejorar':'Contratar',()=>paga(0,k,()=>K.staff[k]++)]}})))]}
 const miles=n=>Math.floor(n).toLocaleString('es-MX');
 function cartasP(){const c=col(),ad=globalThis.Anuncios?.listo()&&adSobre(),n=Object.keys(c.c).length,g=c.soe?'soe':c.sob?'sob':'',b=btn(g?(g=='soe'?'Abrir sobre de Élite':'Abrir sobre gratis')+(c[g]>1?' ('+c[g]+')':''):'Abrir por '+SOBRE+' diamantes',()=>abre(g||'dia'));b.id='abrir';const v=btn('Conseguir diamantes',()=>irTienda('dia'),'alt');v.id='venta';b.disabled=!g&&c.dia<SOBRE;const a=ad?btn('Ver anuncio y abrir uno (quedan '+ad+' hoy)',porAnuncio,'sun'):'';if(a)a.id='ad-sobre';
-  return[el('div','caja',el('span','sobre mini'+(g=='soe'?' el':'')),el('div','',el('b','','Sobre de pros'),el('small','','Trae '+TRES+' cartas. '+(PIEDAD-c.pit>1?'Leyenda o mejor asegurada en '+(PIEDAD-c.pit)+' sobres':'El siguiente trae Leyenda o mejor'))),gema(c.dia.toLocaleString('es-MX'))),b,a,v,!g&&c.dia<SOBRE?el('p','nota','Gana diamantes con el premio diario, ganando partidas y subiendo de rango.'):'',
+  return[el('div','caja',el('span','sobre mini'+(g=='soe'?' el':'')),el('div','',el('b','','Sobre de pros'),el('small','','Trae una carta. '+(PIEDAD-c.pit>1?'Leyenda o mejor asegurada en '+(PIEDAD-c.pit)+' sobres':'El siguiente trae Leyenda o mejor'))),gema(c.dia.toLocaleString('es-MX'))),b,a,v,!g&&c.dia<SOBRE?el('p','nota','Gana diamantes con el premio diario, ganando partidas y subiendo de rango.'):'',
    el('h3','','Premio diario'),tira(),el('h3','','Tus pros: '+n+' de '+PROS.length),el('div','album',...PROS.map(p=>{const e=carta(p.id);e.id='p-'+p.id;e.onclick=()=>detalle(p.id);return e})),
-   el('p','nota','Junta cartas iguales para desbloquear a cada pro: '+RAR.map(r=>r.n+' '+r.j).join(', ')+'. Con otras tantas sube de nivel, hasta '+NVMAX+', y después dan diamantes. '+ODDS()+'. En cada '+PIEDAD+' sobres sale al menos una Leyenda o mejor; en los sobres de Élite, una de las tres es Élite o mejor.')]}
+   el('p','nota','Junta cartas iguales para desbloquear a cada pro: '+RAR.map(r=>r.n+' '+r.j).join(', ')+'. Con otras tantas sube de nivel, hasta '+NVMAX+', y después dan diamantes. '+ODDS()+'. En cada '+PIEDAD+' sobres sale al menos una Leyenda o mejor; los sobres de Élite siempre traen Élite o mejor.')]}
 /* Diamantes: siempre se ven. Si no se pueden comprar aquí, se dice por qué */
 function diaP(){const C=globalThis.Compras,L=C?C.lista():[],n=[segT(),el('p','tengo',gema('Tienes '+col().dia.toLocaleString('es-MX')))];
   if(C)n.push(...DIAM.map(d=>{const p=L.find(x=>x.id==d.id),b=btn(p?p.precio:'Sin precio',()=>{beep(520,.07);comprarD(d.id)},'s');b.id='c-'+d.id;b.disabled=!p||busy;b.setAttribute('aria-label',d.n+' diamantes'+(p?' por '+p.precio:', todavía sin precio'));return el('div','row paq',gema(d.n.toLocaleString('es-MX')),el('div'),b)}));
   if(C&&!L.length){const b=btn('Buscar precios otra vez',async()=>{b.disabled=true;b.textContent='Buscando...';await C.recarga();if(enTienda()&&subT=='dia'&&!busy)refresh()},'alt');b.id='precios';n.push(el('p','','Google Play todavía no entrega los precios. Instala el juego desde Google Play y revisa tu internet. Si los productos son nuevos, pueden tardar unas horas en aparecer.'),C.falla()?el('small','deta','Detalle: '+C.falla()):'',b)}
   if(!C&&!Cuenta.apple)n.push(el('div','caja',gema(''),el('div','',el('b','','Se compran en Google Play'),el('small','','La venta de diamantes solo funciona en la app de Android instalada desde Google Play. Aquí los ganas jugando.'))));
-  return[...n,el('h3','','Gana diamantes gratis'),tira(),el('p','nota','También ganas diamantes en las partidas y al subir de rango. Con '+SOBRE+' abres un sobre con '+TRES+' cartas al azar y con '+E_DIA+' llenas tu energía. '+ODDS()+'.')]}
+  return[...n,el('h3','','Gana diamantes gratis'),tira(),el('p','nota','También ganas diamantes en las partidas y al subir de rango. Con '+SOBRE+' abres un sobre con una carta al azar y con '+E_DIA+' llenas tu energía. '+ODDS()+'.')]}
 /* ================= Menú principal y configuración =================
    enMenu: 1 = menú, 'ajustes' = configuración abierta desde el menú, 0 = jugando */
 const REDES=[['Sitio web','https://sooustudio.com.mx/','<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3.500 6 3.500 9s-.5 6-3.500 9c-3-3-3.500-6-3.500-9S9 6 12 3z"/>']];
@@ -259,16 +258,16 @@ async function cobraD(){if(busy||paused)return;const r=cobraDiario();if(!r)retur
 /* El resultado se guarda antes de la animación: cerrar el juego a la mitad no pierde la carta */
 /* Regalo navideño de una marca: uno al día, desde el aviso o tocando el árbol */
 async function abreN(){if(busy||paused)return;const r=abreRegalo();if(!r)return;save(1);chime();confetti();if(SITIO.arbol)burst(...SITIO.arbol,16);refresh();
-  const s=await card([el('h2','','Regalo de '+r.n),el('div','premio',logoM(r)),el('p','',{cash:()=>'Te mandaron '+usd(r.v)+'.',ene:()=>'Una canasta de botanas: +'+r.v+' de energía.',dia:()=>'Una bolsita con '+r.v+' diamantes.',sob:()=>'Un sobre con tres cartas de pros.'}[r.k]()+' Mañana habrá otro regalo bajo el árbol.')],r.k=='sob'?['Abrir el sobre','Guardarlo']:['¡Gracias!']);if(r.k=='sob'&&s==0)abre('sob')}
+  const s=await card([el('h2','','Regalo de '+r.n),el('div','premio',logoM(r)),el('p','',{cash:()=>'Te mandaron '+usd(r.v)+'.',ene:()=>'Una canasta de botanas: +'+r.v+' de energía.',dia:()=>'Una bolsita con '+r.v+' diamantes.',sob:()=>'Un sobre con la carta de un pro.'}[r.k]()+' Mañana habrá otro regalo bajo el árbol.')],r.k=='sob'?['Abrir el sobre','Guardarlo']:['¡Gracias!']);if(r.k=='sob'&&s==0)abre('sob')}
 async function abre(k){if(busy||paused)return;const r=abreSobre(k);if(!r){beep(180,.15,.05,'square');return}save(1);muestra(r,k=='soe')}
 async function porAnuncio(){if(busy||paused||!globalThis.Anuncios?.listo()||!adSobre())return;let r=null;lock(true);await watch('sob',()=>{r=abreSobre('ad')});tab=S.fase=='club'?'casa':'tienda';subT='cartas';lock(false);if(r)muestra(r)}
 /* L: las cartas del sobre, de la más común a la más rara. directo: comprada, sin sobre que romper */
 function muestra(L,elite,directo){const C=$('card'),hecho=()=>{$('veil').classList.remove('on','abre');paused=false;refresh()},P=r=>PRO[r.id],top=L[L.length-1],nuevo=L.filter(r=>r.nuevo).pop(),sube=L.filter(r=>r.sube).pop(),dia=L.reduce((s,r)=>s+(r.dia||0),0);paused=true;$('veil').classList.add('on','abre');
   const abierto=async()=>{chime();if(nuevo||P(top).r>1)confetti();if(nuevo&&P(nuevo).r==3)for(let i=0;i<8;i++)setTimeout(()=>beep([523,659,784,1047,784,1047,1319,1568][i],.3,.07,'triangle'),i*120);
    const c=col(),eq=plantel(),B=[];if(nuevo&&eq&&dondePro(nuevo.id)<0)B.push(['Fichar a '+P(nuevo).n,()=>{hecho();ficha(nuevo.id)}]);if(!directo&&c.dia>=SOBRE)B.push(['Abrir otro por '+SOBRE+' diamantes',()=>{hecho();abre('dia')}]);B.push([B.length?'Guardar':'Continuar',hecho]);
-   const fila=el('div',directo?'':'trio',...L.map((r,i)=>{const q=carta(r.id,directo,r);q.classList.add('sale');q.style.animationDelay=i*.22+'s';if(r.nuevo||r.sube||r.dia)q.append(el('span','tit',r.nuevo?'¡Desbloqueado!':r.sube?'Nivel '+r.nv:'+'+r.dia+' diamantes'));return q}));
+   const fila=el('div','',...L.map(r=>{const q=carta(r.id,1,r);q.classList.add('sale');if(r.nuevo||r.sube||r.dia)q.append(el('span','tit',r.nuevo?'¡Desbloqueado!':r.sube?'Nivel '+r.nv:'+'+r.dia+' diamantes'));return q}));
    const f=r=>'Suma +'+(RAR[P(r).r].b+r.nv-1)+' de fuerza. '+(eq?'Puede jugar contigo desde hoy.':'Guárdalo para cuando tengas equipo.'),cerca=L.filter(r=>r.van&&!r.nuevo&&!r.sube).sort((a,b)=>(pideJ(a.id)-a.van)-(pideJ(b.id)-b.van))[0],fa=cerca&&pideJ(cerca.id)-cerca.van;
-   C.replaceChildren(el('h2','',nuevo?(P(nuevo).r==3?'¡Desbloqueaste al dios rey!':'¡Desbloqueaste a '+P(nuevo).n+'!'):sube?P(sube).n+' sube a nivel '+sube.nv:'Tus tres cartas'),fila,el('p','',nuevo?f(nuevo):sube?'Ahora suma +'+(RAR[P(sube).r].b+sube.nv-1)+' de fuerza.':cerca?'Te '+(fa==1?'falta 1 carta':'faltan '+fa+' cartas')+' de '+P(cerca).n+(cerca.nv?' para subirlo de nivel.':' para desbloquearlo.'):'Ya están al máximo: recibes '+dia+' diamantes.'),...B.map((x,i)=>btn(x[0],x[1],i?'alt':'')));C.scrollTop=0};
+   C.replaceChildren(el('h2','',nuevo?(P(nuevo).r==3?'¡Desbloqueaste al dios rey!':'¡Desbloqueaste a '+P(nuevo).n+'!'):sube?P(sube).n+' sube a nivel '+sube.nv:'Carta de '+P(top).n),fila,el('p','',nuevo?f(nuevo):sube?'Ahora suma +'+(RAR[P(sube).r].b+sube.nv-1)+' de fuerza.':cerca?'Te '+(fa==1?'falta 1 carta':'faltan '+fa+' cartas')+' de '+P(cerca).n+(cerca.nv?' para subirlo de nivel.':' para desbloquearlo.'):'Ya está al máximo: recibes '+dia+' diamantes.'),...B.map((x,i)=>btn(x[0],x[1],i?'alt':'')));C.scrollTop=0};
   if(directo)return void abierto();
   const s=el('button','sobre'+(elite?' el':''));s.id='sobre';s.setAttribute('aria-label','Abrir el sobre');s.append(el('b','','Be a Pro'),el('small','',elite?'Sobre de Élite':'Sobre de pros'));C.replaceChildren(el('h2','','Toca el sobre'),s);let ya=0;
   s.onclick=async()=>{if(ya)return;ya=1;s.classList.add('rompe');for(let i=0;i<5;i++)setTimeout(()=>beep(260+i*90,.09,.05,'triangle'),i*130);await wait(calm?50:P(top).r>1?1150:750);abierto()}}

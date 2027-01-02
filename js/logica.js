@@ -287,8 +287,8 @@ const CLAVES={'4678':'inmortal','4843':'timido','4326':'barranco','6491':'gorrit
 const claveN=id=>PRO[id]?id:CLAVES[[...id].reduce((x,c)=>(x*31+c.charCodeAt(0))%9973,7)];
 function cartasN(o){const c=o.col;if(c){const n={};for(const id in c.c){const k=claveN(id);if(k)n[k]=Math.max(n[k]||0,c.c[id])}c.c=n;for(const r in c.tit){const k=claveN(c.tit[r]);if(k)c.tit[r]=k;else delete c.tit[r]}}for(const p of[...(o.K?o.K.ros:[]),...(o.C?o.C.mates:[])])if(p&&p.carta){const k=claveN(p.carta);if(k){p.carta=k;p.nick=p.name=PRO[k].n;p.look={...PRO[k].look}}}}
 const SOBRE=100,NVMAX=5,PIEDAD=10,ADSOB=3;
-/* Cada sobre trae TRES cartas. Un pro se desbloquea al juntar las cartas que pide su rareza (j: 3, 5 o 10) y otro tanto sube cada nivel; las que llevas están en pz: {id: cartas} */
-const TRES=3,llevas=id=>(col().pz||{})[id]||0,pideJ=id=>RAR[PRO[id].r].j;
+/* Cada sobre trae una carta. Un pro se desbloquea al juntar las cartas que pide su rareza (j: 3, 5 o 10) y otro tanto sube cada nivel; las que llevas están en pz: {id: cartas} */
+const llevas=id=>(col().pz||{})[id]||0,pideJ=id=>RAR[PRO[id].r].j;
 /* dia: diamantes, sob/soe: sobres normales y de Élite, c: {id: nivel}, tit: {puesto: id}, pit: sobres seguidos sin Leyenda, dd/dn: último día cobrado y cuántos van */
 /* Diamantes que se venden en Google Play: el id es el del producto en Play Console y el precio lo pone Google */
 const DIAM=[{id:'diamantes_250',n:250},{id:'diamantes_700',n:700},{id:'diamantes_1600',n:1600},{id:'diamantes_3600',n:3600}];
@@ -304,9 +304,9 @@ const diaR=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2
 /* Elige rareza y después un pro de esa rareza; m es la rareza mínima */
 function sacaPro(m=0){let t=0;const L=RAR.map((r,i)=>i<m?0:r.p),x=R(L.reduce((a,b)=>a+b));let r=0;for(;r<3;r++){t+=L[r];if(x<t)break}return pick(PROS.filter(p=>p.r==r))}
 function daPro(id,q=1){const c=col(),n=c.c[id]||0,p=PRO[id],z=c.pz=c.pz||{};if(n>=NVMAX){c.dia+=RAR[p.r].d;return{id,nv:n,dia:RAR[p.r].d}}const t=(z[id]||0)+q;if(t<pideJ(id)){z[id]=t;return{id,nv:n,van:t}}delete z[id];c.c[id]=n+1;ponTit();return{id,nv:n+1,van:pideJ(id),nuevo:!n,sube:!!n}}
-/* k: 'dia', 'sob', 'soe' o 'ad'. Devuelve las tres cartas, o null si no alcanza */
+/* k: 'dia', 'sob', 'soe' o 'ad'. Devuelve la carta en una lista, o null si no alcanza */
 function abreSobre(k){const c=col();if(k=='dia'){if(c.dia<SOBRE)return null;c.dia-=SOBRE}else if(k=='ad'){if(!adSobre())return null;c.ad=[diaR(),ADSOB-adSobre()+1]}else{if(!c[k])return null;c[k]--}
-  const L=[sacaPro(c.pit>=PIEDAD-1?2:k=='soe'?1:0)];while(L.length<TRES)L.push(sacaPro());c.pit=L.some(p=>p.r>1)?0:c.pit+1;return L.sort((a,b)=>a.r-b.r).map(p=>daPro(p.id))}
+  const p=sacaPro(c.pit>=PIEDAD-1?2:k=='soe'?1:0);c.pit=p.r>1?0:c.pit+1;return[daPro(p.id)]}
 const adSobre=()=>{const a=col().ad||['',0];return a[0]==diaR()?Math.max(0,ADSOB-a[1]):ADSOB};
 /* Lo que ya juntaste baja el precio de completarlo */
 const precioPro=id=>Math.ceil(RAR[PRO[id].r].c*(1-llevas(id)/pideJ(id))/10)*10;
