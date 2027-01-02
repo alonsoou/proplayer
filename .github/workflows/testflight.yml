@@ -55,11 +55,28 @@ jobs:
           FIN
           xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/opciones.plist" -exportPath "$RUNNER_TEMP/envio" -allowProvisioningUpdates \
             -authenticationKeyPath "$RUNNER_TEMP/llave.p8" -authenticationKeyID "$LLAVE_ID" -authenticationKeyIssuerID "$EMISOR"
+      - name: Vuelve a firmar con el Team ID en lugar del nombre
+        run: |
+          cd "$RUNNER_TEMP"; umask 077; O=/usr/bin/openssl; C="$(uuidgen)"; K="$RUNNER_TEMP/firma.keychain-db"
+          $O req -new -newkey rsa:2048 -nodes -keyout firma.key -out firma.csr -subj '/CN=Be a Pro envio' 2>/dev/null
+          node "$GITHUB_WORKSPACE/herramientas/firma-apple.mjs" crear
+          $O x509 -inform der -in firma.cer -out firma.pem; $O pkcs12 -export -inkey firma.key -in firma.pem -out firma.p12 -passout "pass:$C"
+          security create-keychain -p "$C" "$K"; security set-keychain-settings -t 3600 "$K"; security unlock-keychain -p "$C" "$K"
+          security import firma.p12 -k "$K" -P "$C" -T /usr/bin/codesign >/dev/null; security set-key-partition-list -S apple-tool:,apple: -s -k "$C" "$K" >/dev/null 2>&1
+          security list-keychains -d user -s "$K" $(security list-keychains -d user | tr -d '"')
+          H=$($O x509 -in firma.pem -noout -fingerprint -sha1 | cut -d= -f2 | tr -d :)
+          mkdir nueva; unzip -q envio/*.ipa -d nueva; APP=nueva/Payload/App.app
+          codesign -d --entitlements - --xml $APP > permisos.plist 2>/dev/null; plutil -lint permisos.plist >/dev/null
+          cp firma.mobileprovision $APP/embedded.mobileprovision
+          firma(){ printf 'designated => anchor apple generic and identifier "%s" and certificate leaf[subject.OU] = "%s" and certificate 1[field.1.2.840.113635.100.6.2.1] exists\n' "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$1/Info.plist")" "$EQUIPO" > regla.txt; codesign -f -s "$H" -r regla.txt --generate-entitlement-der "${@:2}" "$1" 2>/dev/null; }
+          for f in $APP/Frameworks/*.framework; do firma "$f"; done
+          firma $APP --entitlements permisos.plist
+          rm envio/*.ipa; (cd nueva && zip -qry ../envio/App.ipa .)
       # Los registros son públicos: de la firma solo se muestra el tipo, nunca el nombre
       - name: Comprueba la firma
         run: |
           cd "$RUNNER_TEMP" && mkdir ver && unzip -q envio/*.ipa -d ver; APP=ver/Payload/App.app; mal=0
-          for f in $APP/Frameworks/* $APP; do t=$(codesign -dvv "$f" 2>&1 | grep -m1 '^Authority=\|^Signature=' | cut -d: -f1 || true); codesign --verify --strict "$f" 2>/dev/null && v=válida || v=rota; echo "$(basename $f): $t, $v"; case "$t" in *Distribution*) [ $v = válida ] || mal=1;; *) mal=1;; esac; done
+          for f in $APP/Frameworks/* $APP; do t=$(codesign -dvv "$f" 2>&1 | grep -m1 '^Authority=\|^Signature=' | cut -d: -f1 || true); n=$(codesign --verify --strict --verbose=2 "$f" 2>&1 || true); case "$n" in *'satisfies its Designated Requirement'*) v=válida;; *) v=rota;; esac; echo "$(basename $f): $t, $v"; case "$t" in *Distribution*) [ $v = válida ] || mal=1;; *) mal=1;; esac; done
           test -f $APP/embedded.mobileprovision && echo 'con perfil' || { echo 'sin perfil'; mal=1; }
           codesign -d --entitlements - $APP 2>/dev/null | grep -q applesignin && echo 'con inicio de Apple' || { echo 'sin inicio de Apple'; mal=1; }
           exit $mal
@@ -68,4 +85,7 @@ jobs:
           mkdir -p ~/.appstoreconnect/private_keys; cp "$RUNNER_TEMP/llave.p8" ~/.appstoreconnect/private_keys/AuthKey_$LLAVE_ID.p8
           xcrun altool --upload-app -t ios -f "$RUNNER_TEMP"/envio/*.ipa --apiKey "$LLAVE_ID" --apiIssuer "$EMISOR"
       - if: always()
-        run: rm -rf "$RUNNER_TEMP/llave.p8" ~/.appstoreconnect/private_keys
+        name: Borra el certificado temporal
+        run: if [ -f "$RUNNER_TEMP/firma.json" ]; then node herramientas/firma-apple.mjs borrar; fi
+      - if: always()
+        run: security delete-keychain "$RUNNER_TEMP/firma.keychain-db" 2>/dev/null; rm -rf "$RUNNER_TEMP"/llave.p8 "$RUNNER_TEMP"/firma.* ~/.appstoreconnect/private_keys
